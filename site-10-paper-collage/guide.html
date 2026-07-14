@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Paper Collage (The vixxiv Paste-Up)</title>
+<meta name="description" content="How the paper collage site was built: SVG feTurbulence torn edges, layered parallax paper, and a self-drawing marker circle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f4ecd9;--cream-2:#efe4c8;--kraft:#c9a876;--kraft-deep:#a8813f;
+    --tomato:#e0432d;--navy:#1e2a4a;--navy-soft:rgba(30,42,74,.72);
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--cream);
+    background-image:radial-gradient(rgba(168,129,63,.06) 1px, transparent 1.5px),
+      linear-gradient(180deg,var(--cream),var(--cream-2));
+    background-size:9px 9px, auto;
+    color:var(--navy);font-family:'Lora',Georgia,serif;line-height:1.7;overflow-x:hidden}
+  .tw{font-family:'Special Elite','Courier New',monospace}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+    padding:clamp(1.2rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{text-decoration:none;color:var(--navy);font-family:'Special Elite',monospace;
+    font-size:1.3rem;letter-spacing:.18em}
+  .wordmark em{font-style:normal;color:var(--tomato)}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2rem);flex-wrap:wrap}
+  nav a{color:var(--navy-soft);text-decoration:none;font-family:'Special Elite',monospace;
+    font-size:.85rem;letter-spacing:.1em;padding:.3rem 0;border-bottom:2px solid transparent;
+    transition:color .4s var(--ease),border-color .4s var(--ease)}
+  nav a:hover{color:var(--tomato);border-color:var(--tomato)}
+  a:focus-visible{outline:2px dashed var(--tomato);outline-offset:4px}
+
+  main{max-width:48rem;margin:0 auto;padding:clamp(2.5rem,6vw,4.5rem) clamp(1.2rem,5vw,3rem) 6rem}
+  .kicker{font-family:'Special Elite',monospace;font-size:.8rem;letter-spacing:.3em;
+    text-transform:uppercase;color:var(--tomato);margin-bottom:1.2rem}
+  h1{font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(2.2rem,6vw,3.8rem);
+    line-height:1.08;margin-bottom:1.2rem}
+  h1 mark{background:var(--tomato);color:var(--cream);padding:0 .18em}
+  h2{font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(1.3rem,3vw,1.8rem);
+    margin:3rem 0 1rem;padding-top:2.2rem;border-top:2px dashed rgba(30,42,74,.3)}
+  p{color:var(--navy-soft);margin-bottom:1rem}
+  strong{color:var(--navy);font-weight:600}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--tomato);
+    background:rgba(224,67,45,.08);padding:.12em .4em;border-radius:3px}
+  ul{margin:0 0 1rem 1.2rem;color:var(--navy-soft)}
+  li{margin-bottom:.55rem}
+
+  .demo-paper{position:relative;isolation:isolate;max-width:22rem;margin:1.6rem 0;padding:1.4rem 1.6rem;
+    font-family:'Special Elite',monospace;font-size:.9rem;color:#3b2f14}
+  .demo-paper::before{content:"";position:absolute;inset:-6px;z-index:-1;background:var(--kraft);
+    filter:url(#torn-demo) drop-shadow(3px 4px 3px rgba(30,42,74,.25))}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1rem;margin:1.4rem 0}
+  .swatch{border:2px solid var(--navy);overflow:hidden;background:#fbf6e9}
+  .swatch .chip{height:4.2rem}
+  .swatch figcaption{padding:.6rem .8rem;font-size:.72rem;letter-spacing:.08em;color:var(--navy-soft)}
+  .swatch figcaption b{display:block;color:var(--navy);font-family:'Special Elite',monospace;
+    letter-spacing:.14em;text-transform:uppercase;font-size:.66rem;margin-bottom:.15rem}
+
+  footer{background:var(--navy);color:rgba(244,236,217,.85);
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.6rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-family:'Special Elite',monospace;font-size:.82rem;letter-spacing:.1em;
+    color:rgba(244,236,217,.85);text-decoration:none;margin:0}
+  footer a:hover{color:var(--tomato)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="torn-demo" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.035" numOctaves="4" seed="8" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="15" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<header>
+  <a class="wordmark" href="./index.html" aria-label="The vixxiv Paste-Up home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The Paste-Up</a>
+    <a href="./stories.html">The Corkboard</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build guide · site 10</p>
+  <h1>Paper <mark>Collage</mark></h1>
+  <p>Concept: <strong>community stories as a handmade editorial paste-up.</strong> vixxiv's community isn't rendered — it's assembled, by hand, by many people, slightly crooked and better for it. So the site is scissors-and-glue: torn cream and kraft paper, typewriter headlines, a corkboard of pinned index cards, and one marker-pen circle around the only thing that matters.</p>
+
+  <div class="demo-paper">every "torn" edge on this site is this trick — including this one. no images were harmed (or used).</div>
+
+  <h2>Techniques (the actual machinery)</h2>
+  <ul>
+    <li><strong>Torn edges without images</strong>: an inline SVG defines four filters pairing <code>feTurbulence</code> (fractalNoise, 3–4 octaves, unique seeds and asymmetric <code>baseFrequency</code>) with <code>feDisplacementMap</code> (scale 12–18). Crucially, the filter is applied to a <code>::before</code> pseudo-element that carries only the paper color — the text sits above, undistorted and crisp. A <code>drop-shadow()</code> chained after the displacement hugs the torn silhouette, not the rectangular box.</li>
+    <li><strong>Hover lift</strong>: each paper holds its tilt in a <code>--rot</code> custom property. On hover the rotation eases to 0° while the element rises 6px and a second, larger shadow (a <code>::after</code> layer) fades in — the physical read is "picked up off the desk."</li>
+    <li><strong>Scroll parallax between layers</strong>: every paper has a <code>data-depth</code>; a single rAF loop lerps each layer's offset toward <code>−scrollY × depth</code> (factor 0.09) and folds the hover-straighten into the same transform writer, so CSS transitions and JS never fight over <code>transform</code>.</li>
+    <li><strong>Marker-pen CTA</strong>: a hand-wobbled SVG ellipse path (drawn with deliberately uneven control points, 1.5 loops like a real pen pass) uses the <code>stroke-dasharray</code>/<code>stroke-dashoffset</code> draw-on technique, triggered by <code>IntersectionObserver</code> when the CTA reaches the viewport.</li>
+    <li><strong>The corkboard</strong> (stories.html): cork is three stacked CSS backgrounds (two dotted radial-gradient grains over a diagonal gradient) inside a fixed inner "frame" border. Index cards get ruled lines from a <code>repeating-linear-gradient</code>, a radial-gradient push-pin with an inset shadow, random per-card rotations, and a staggered pin-on entrance.</li>
+    <li><strong>Paper grain everywhere</strong>: the cream desk itself carries a 9px dotted radial-gradient speckle so even flat areas read as stock, not screen.</li>
+  </ul>
+
+  <h2>Design decisions</h2>
+  <ul>
+    <li><strong>Two voices of type</strong>: Special Elite (typewriter) for anything the community "typed" — headlines, labels, stamps — and Lora (serif) for the human storytelling. The mix is the zine aesthetic.</li>
+    <li><strong>Rotation is content</strong>: nothing sits at 0°. Straightness is the reward state (hover), which quietly says: the community tidies things up together.</li>
+    <li><strong>Red is a stamp, not a theme</strong>: tomato appears as marks a human would make — highlighter marks, pins, rubber stamps, the pen circle.</li>
+  </ul>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#f4ecd9"></div><figcaption><b>Warm cream</b>#F4ECD9</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#c9a876"></div><figcaption><b>Kraft</b>#C9A876</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#b58e5a"></div><figcaption><b>Cork</b>#B58E5A</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#e0432d"></div><figcaption><b>Tomato</b>#E0432D</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#1e2a4a"></div><figcaption><b>Ink navy</b>#1E2A4A</figcaption></figure>
+  </div>
+
+  <h2>Performance notes</h2>
+  <ul>
+    <li>SVG displacement filters are the one genuinely expensive ingredient here, so they're rationed: four filter definitions shared across every paper, applied to color-only pseudo-elements (small paint areas, no text re-rasterization on hover).</li>
+    <li>The parallax loop writes only <code>transform</code> (compositor-friendly), lerps for the soft feel, and pauses on <code>document.hidden</code>.</li>
+    <li><strong>Reduced motion</strong>: parallax never starts, cards appear pre-pinned, hover keeps papers at their resting tilt, and the marker circle renders fully drawn.</li>
+    <li>No images, no canvas, no WebGL — the heaviest asset is a typewriter font. A collage should be light enough to mail.</li>
+  </ul>
+</main>
+
+<footer>
+  <p>vixxiv · Paper Collage build guide</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — vixxiv Hologram Expo</title>
+<meta name="description" content="How the vixxiv Hologram Expo was built: hand-rolled 3D perspective projection, flicker systems, cursor-as-projector.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#010a0f; --holo:#00e5ff; --holo-dim:rgba(0,229,255,.55);
+    --amber:#ffb347; --text:#c9f4fb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--void);color:var(--text);font-family:'Rajdhani',sans-serif;
+    background-image:radial-gradient(ellipse 80% 40% at 50% 0%, rgba(0,229,255,.05), transparent 65%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:repeating-linear-gradient(0deg, rgba(0,229,255,.025) 0 1px, transparent 1px 3px);
+  }
+  a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1rem 1.5rem;border-bottom:1px solid rgba(0,229,255,.18);
+  }
+  .mark{font-weight:700;font-size:1.4rem;letter-spacing:.3em;color:var(--holo);text-decoration:none;text-shadow:0 0 14px rgba(0,229,255,.7);}
+  .mark span{color:var(--amber);}
+  nav{display:flex;gap:1.5rem;}
+  nav a{
+    font-family:'Share Tech Mono',monospace;font-size:.78rem;letter-spacing:.14em;
+    color:var(--holo-dim);text-decoration:none;text-transform:uppercase;
+    transition:color .3s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--holo);text-shadow:0 0 10px rgba(0,229,255,.8);}
+  main{max-width:760px;margin:0 auto;padding:2.6rem 1.4rem 5rem;}
+  .k{font-family:'Share Tech Mono',monospace;font-size:.7rem;letter-spacing:.3em;color:var(--amber);text-transform:uppercase;}
+  h1{
+    font-size:clamp(1.8rem,5vw,2.7rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    text-shadow:0 0 20px rgba(0,229,255,.3);margin:.3rem 0 1rem;
+  }
+  .lede{font-size:1.1rem;line-height:1.65;color:rgba(201,244,251,.8);margin-bottom:2.6rem;}
+  h2{
+    font-size:1.15rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--holo);margin:2.4rem 0 .8rem;padding-top:1.4rem;
+    border-top:1px dashed rgba(0,229,255,.3);
+    text-shadow:0 0 12px rgba(0,229,255,.4);
+  }
+  p{font-size:1.02rem;line-height:1.65;color:rgba(201,244,251,.8);margin-bottom:1rem;}
+  strong{color:var(--text);font-weight:600;}
+  em{color:var(--amber);font-style:normal;}
+  code{
+    font-family:'Share Tech Mono',monospace;font-size:.82rem;
+    background:rgba(0,229,255,.08);padding:.08rem .4rem;color:var(--holo);
+  }
+  ul{margin:0 0 1rem 1.3rem;font-size:1.02rem;line-height:1.65;color:rgba(201,244,251,.8);}
+  li{margin-bottom:.5rem;}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.2rem 0 1.6rem;}
+  .sw{width:130px;}
+  .sw .chip{height:58px;border:1px solid rgba(0,229,255,.35);}
+  .sw p{font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin:.35rem 0 0;color:rgba(201,244,251,.7);}
+  .sw p b{display:block;font-weight:400;color:rgba(0,229,255,.55);}
+  footer{
+    text-align:center;padding:2rem 1.4rem 2.6rem;
+    font-family:'Share Tech Mono',monospace;font-size:.7rem;letter-spacing:.24em;
+    text-transform:uppercase;color:rgba(0,229,255,.4);
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vix<span>x</span>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Expo Hall</a>
+    <a href="./expo.html">Venue Map</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="k">Build Methodology // Doc 23</p>
+  <h1>Projecting the Venue</h1>
+  <p class="lede">Concept: vixxiv runs 17 digital events a year, so the site <em>is</em> the venue — a holographic expo hall that never closes. The hall is rendered with a hand-rolled 3D pipeline on Canvas 2D (no Three.js — the concept needs lines, not meshes), and everything misbehaves slightly on purpose: holograms that don’t flicker aren’t holograms.</p>
+
+  <h2>Hand-rolled perspective</h2>
+  <p>World space is plain right-handed coordinates; the camera is a point with a focal length <code>F ≈ min(W,H) × 0.9</code>. Every vertex projects with the classic pinhole transform — <code>sx = cx + dx·F/dz</code>, <code>sy = cy − dy·F/dz</code> — with a near-plane cull at <code>dz &lt; 24</code>. The floor is two nested line fans (constant-z and constant-x rails at 130-unit pitch) whose alpha falls off with depth, which reads as fog for free. Four booths are wireframe primitives: a 12-edge box, a floating sign frame on posts, and an interior desk — ~22 line segments each, drawn far-to-near.</p>
+
+  <h2>Hologram instability</h2>
+  <ul>
+    <li><strong>Opacity jitter</strong>: each booth runs a lerped random-walk brightness multiplier (target re-rolled every frame between 0.82–1.0), so the structure breathes rather than strobes.</li>
+    <li><strong>Slice glitches</strong>: on a random 1.2–5.7&nbsp;s timer, a booth picks a horizontal band (14–44 world-units tall) and shears every edge whose midpoint falls inside it by up to ±16 units for ~150&nbsp;ms — the classic dropped-scanline offset, computed in world space so it perspective-shrinks with distance.</li>
+    <li><strong>Scanlines</strong>: a CSS <code>repeating-linear-gradient</code> overlay plus a 7&nbsp;s sweeping brightness band; the info panel carries its own scanline pseudo-element so it reads as part of the projection.</li>
+  </ul>
+
+  <h2>The cursor is the projector</h2>
+  <p>Each booth records its projected screen centre and radius every frame. Cursor distance maps to a 0–1 <em>brightness</em> value (300&nbsp;px falloff, lerped at 0.1), which drives line alpha, label glow (<code>shadowBlur</code> 6→20&nbsp;px) and the amber status pip. The camera itself parallaxes ±130 units with the pointer at lerp 0.06, so walking the cursor across the screen feels like panning a projector rig. Clicking a booth eases the camera to a berth 430 units in front of it and the briefing panel <em>materializes</em> — a <code>clip-path: inset()</code> wipe under a scanline veil. Escape, a ✕, or clicking empty floor returns the camera home. Keys 1–4 focus booths without a pointer.</p>
+
+  <h2>The venue map</h2>
+  <p><code>expo.html</code> is the deck plan: all 17 events — three DOruBash conferences, The vixxies, vixx24, and twelve Tuesday 2 meetups — as SVG booth footprints generated from a data array, with corner ticks, hover/focus glow via <code>drop-shadow</code> filters, a cursor-following tooltip, and a plain-text roster table mirroring every booth for screen readers.</p>
+
+  <h2>Type &amp; palette</h2>
+  <p><em>Rajdhani</em> — a squared, terminal-flavoured devanagari-latin face — for structure and headings; <em>Share Tech Mono</em> for HUD chatter. Cyan does the projection; amber is reserved for status and warnings, exactly as a control room would.</p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#010a0f"></div><p>void<b>#010a0f</b></p></div>
+    <div class="sw"><div class="chip" style="background:#00e5ff"></div><p>hologram cyan<b>#00e5ff</b></p></div>
+    <div class="sw"><div class="chip" style="background:#ffb347"></div><p>warning amber<b>#ffb347</b></p></div>
+    <div class="sw"><div class="chip" style="background:#c9f4fb"></div><p>readout<b>#c9f4fb</b></p></div>
+  </div>
+
+  <h2>Performance &amp; accessibility</h2>
+  <ul>
+    <li>~120 line segments per frame, one canvas, <code>devicePixelRatio</code> capped at 2 — trivially 60fps; <code>shadowBlur</code> is applied only to booth passes, never the grid.</li>
+    <li>Loop suspends on <code>document.hidden</code>; resize re-derives focal length and centre (debounced).</li>
+    <li><code>prefers-reduced-motion</code>: flicker, glitches, camera lerp and the scanline sweep all disable; the hall renders steady and panels open instantly.</li>
+    <li>Booths reachable by keyboard (1–4, Escape), panel is <code>aria-live</code>, map booths are focusable with full <code>aria-label</code>s, and the roster table duplicates all map data as text.</li>
+  </ul>
+</main>
+
+<footer>vixxiv.expo // transmission ends // done with you, not for you</footer>
+</body>
+</html>

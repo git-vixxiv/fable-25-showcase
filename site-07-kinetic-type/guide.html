@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Kinetic Type (the vixxiv manifesto)</title>
+<meta name="description" content="How the kinetic typography manifesto was built: Fraunces variable axes, per-letter cursor proximity, scroll-weighted stage words.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&display=swap" rel="stylesheet">
+<style>
+  :root{--bone:#f6f1e7;--ink:#0e0c09;--ink-soft:rgba(14,12,9,.62);--verm:#e5401d;
+    --ease:cubic-bezier(0.16,1,0.3,1)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bone);color:var(--ink);font-family:'Fraunces',Georgia,serif;
+    font-variation-settings:"opsz" 12,"wght" 400;line-height:1.65;overflow-x:hidden}
+  ::selection{background:var(--verm);color:var(--bone)}
+  a:focus-visible{outline:2px solid var(--verm);outline-offset:4px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:1.1rem clamp(1.2rem,4vw,3rem)}
+  .wordmark{font-variation-settings:"opsz" 40,"wght" 640;font-size:1.25rem;letter-spacing:.06em;color:var(--ink);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--verm)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--ink-soft);text-decoration:none;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+    font-variation-settings:"opsz" 9,"wght" 500;border-bottom:1px solid transparent;padding:.3rem 0;
+    transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--ink);border-color:var(--verm)}
+
+  main{max-width:46rem;margin:0 auto;padding:clamp(2.5rem,6vw,5rem) clamp(1.2rem,5vw,3rem) 6rem}
+  .kicker{font-size:.78rem;letter-spacing:.42em;text-transform:uppercase;color:var(--verm);
+    font-variation-settings:"opsz" 9,"wght" 600;margin-bottom:1.2rem}
+  h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;font-variation-settings:"opsz" 144,"wght" 850;margin-bottom:1.2rem}
+  h2{font-size:clamp(1.4rem,3vw,1.9rem);font-variation-settings:"opsz" 100,"wght" 300;
+    margin:3rem 0 1rem;padding-top:2.2rem;border-top:2px solid var(--ink)}
+  p{color:var(--ink);margin-bottom:1rem;font-variation-settings:"opsz" 14,"wght" 390}
+  .soft{color:var(--ink-soft)}
+  strong{font-variation-settings:"opsz" 14,"wght" 700}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--verm);
+    background:rgba(229,64,29,.07);padding:.12em .4em;border-radius:3px}
+  ul{margin:0 0 1rem 1.2rem}
+  li{margin-bottom:.55rem;font-variation-settings:"opsz" 14,"wght" 390}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem;margin:1.4rem 0}
+  .swatch{border:2px solid var(--ink);overflow:hidden}
+  .swatch .chip{height:4.2rem}
+  .swatch figcaption{padding:.6rem .8rem;font-size:.74rem;letter-spacing:.1em;color:var(--ink-soft)}
+  .swatch figcaption b{display:block;color:var(--ink);font-variation-settings:"opsz" 9,"wght" 650;
+    letter-spacing:.18em;text-transform:uppercase;font-size:.68rem;margin-bottom:.15rem}
+
+  .demo{font-size:clamp(2rem,7vw,4.4rem);line-height:1;margin:1.5rem 0;text-align:center}
+  .demo span{display:inline-block;animation:pulse 4s var(--ease) infinite alternate}
+  .demo span:nth-child(2){animation-delay:.5s}.demo span:nth-child(3){animation-delay:1s}
+  .demo span:nth-child(4){animation-delay:1.5s}.demo span:nth-child(5){animation-delay:2s}
+  @keyframes pulse{from{font-variation-settings:"opsz" 144,"wght" 100}to{font-variation-settings:"opsz" 144,"wght" 900}}
+  @media (prefers-reduced-motion:reduce){.demo span{animation:none;font-variation-settings:"opsz" 144,"wght" 500}}
+
+  footer{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.4rem clamp(1.2rem,4vw,3rem);border-top:2px solid var(--ink)}
+  footer p, footer a{font-size:.8rem;letter-spacing:.16em;color:var(--ink-soft);text-decoration:none;
+    font-variation-settings:"opsz" 9,"wght" 480;margin:0}
+  footer a:hover{color:var(--verm)}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv kinetic type home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Front</a>
+    <a href="./manifesto.html">Manifesto</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build guide · site 07</p>
+  <h1>Kinetic Type</h1>
+  <p class="soft">Concept: typography <strong>is</strong> the site. No imagery, no canvas, no WebGL — the entire visual system is one variable font flexing its axes. The vixxiv manifesto rendered as a physical material you push through with your cursor.</p>
+
+  <p class="demo" aria-hidden="true"><span>v</span><span>i</span><span>x</span><span>x</span><span>i</span><span>v</span></p>
+
+  <h2>Concept narrative</h2>
+  <p>"Done with you, not for you" is a sentence about pressure and response — you push, the work pushes back. A variable font is the perfect metaphor: it has no fixed form, only a range it moves through when acted upon. Bone-white paper, ink black, one vermilion accent. Anything more would be decoration, and decoration is what gurus sell.</p>
+
+  <h2>Techniques (the actual machinery)</h2>
+  <ul>
+    <li><strong>Fraunces variable font</strong> served from Google Fonts with two live axes: <code>wght 100–900</code> and <code>opsz 9–144</code>. Optical size is used semantically — tiny text sits near 9, display text at 144, so letterforms change character, not just thickness.</li>
+    <li><strong>Per-letter cursor proximity</strong>: every kinetic block is split into single-letter <code>&lt;span&gt;</code>s. Their document-space centers are cached once (after <code>document.fonts.ready</code>) and again on debounced resize — no per-frame <code>getBoundingClientRect</code>. Each rAF tick, distance to cursor maps through a smoothstep to a target weight, and the current weight lerps toward it at factor 0.14, so letters swell and relax like a wake behind the cursor.</li>
+    <li><strong>Stage words</strong>: one word per viewport section (<code>DO. WITH. SHIP.</code>) whose weight runs 100→900 based on how close the section's center is to the viewport center — hairline at the edges, black at dead center. Letter-spacing counter-animates so the word keeps its measure.</li>
+    <li><strong>Breathing lines</strong>: scroll velocity is smoothed and mapped to hero letter-spacing, so fast scrolls stretch the headline and it exhales back to rest through a lerp.</li>
+    <li><strong>Manifesto reveals</strong> (manifesto.html): each clause's words are wrapped in spans with a staggered <code>--d</code> custom-property delay; an <code>IntersectionObserver</code> flips one class and CSS transitions carry each word from hairline/wide-tracked/transparent to set weight — <code>font-variation-settings</code> is itself transitioned.</li>
+  </ul>
+
+  <h2>Design decisions</h2>
+  <ul>
+    <li><strong>One accent, used like a scalpel</strong>: vermilion appears only on the words that carry the argument ("with", "DOru", clause numerals) and on interaction states.</li>
+    <li><strong>Offscreen letters are skipped</strong> each frame, and letters at rest have their inline style removed entirely so the browser can drop them from the style-recalc set.</li>
+    <li><strong>Touch devices</strong> (no fine pointer) skip the proximity engine and keep the scroll-driven weight systems, which work identically with a thumb.</li>
+  </ul>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#f6f1e7"></div><figcaption><b>Bone</b>#F6F1E7</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#0e0c09"></div><figcaption><b>Ink</b>#0E0C09</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#e5401d"></div><figcaption><b>Vermilion</b>#E5401D</figcaption></figure>
+  </div>
+
+  <h2>Performance notes</h2>
+  <ul>
+    <li>Variable-font axis changes hit layout, so the letter count under animation is bounded: kinetic blocks are the hero and lede passages only (~400 spans), offscreen spans early-out, and writes are skipped when a letter is at rest.</li>
+    <li>Single rAF loop drives all three systems; it pauses on <code>document.hidden</code> and never starts under <code>prefers-reduced-motion</code> (stage words are then set to a fixed readable weight).</li>
+    <li>Zero images, zero canvases, one font family — the whole site is text and two colors of paint.</li>
+  </ul>
+</main>
+
+<footer>
+  <p>vixxiv · Kinetic Type build guide</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+</body>
+</html>

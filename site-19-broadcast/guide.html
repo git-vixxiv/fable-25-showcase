@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Broadcast (site 19)</title>
+<meta name="description" content="How the vixxiv TV station was built: canvas static bursts, horizontal-hold glitches, ticker, deterministic donation totalizer, CRT styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tube:#0a0c10; --bezel:#15181f; --phosphor:#e8f0e8; --dim:#8a94a3; --onair:#ff3b30;
+    --bar-y:#ffd400; --bar-c:#00e5ff; --bar-g:#00e676; --bar-m:#ff4dd2; --bar-r:#ff5252; --bar-b:#3d5afe;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Space Mono',monospace;color:var(--phosphor);
+    background:var(--bezel);padding:clamp(6px,1.2vw,14px);min-height:100vh;
+  }
+  ::selection{background:var(--bar-c);color:#000}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--bar-y);outline-offset:2px}
+  .tube{
+    position:relative;min-height:calc(100vh - 28px);border-radius:10px;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 20%, #101623 0%, var(--tube) 60%);
+    box-shadow:inset 0 0 90px rgba(0,0,0,.9);
+    display:flex;flex-direction:column;
+  }
+  .tube::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px)}
+  .chroma{text-shadow:-1.5px 0 rgba(255,60,60,.55),1.5px 0 rgba(0,229,255,.55)}
+
+  .topbar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+    padding:.7rem clamp(.7rem,2.5vw,1.6rem);font-size:.66rem;letter-spacing:.14em;
+    border-bottom:1px solid rgba(232,240,232,.14)}
+  .chid{font-weight:700;color:var(--bar-y)}
+  .topnav{margin-left:auto;display:flex;gap:1.2rem;text-transform:uppercase;font-size:.6rem;letter-spacing:.2em}
+  .topnav a{text-decoration:none}
+  .topnav a:hover{color:var(--bar-y)}
+
+  main{flex:1;max-width:820px;margin:0 auto;width:100%;padding:clamp(1.6rem,5vh,3.4rem) clamp(1rem,4vw,2rem) 4rem}
+  .slate{font-size:.66rem;letter-spacing:.34em;color:var(--dim);text-transform:uppercase;margin-bottom:1rem}
+  h1{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:clamp(1.9rem,6vw,3.6rem);line-height:1;margin-bottom:1.2rem}
+  .lede{font-size:.9rem;line-height:2;color:#c6cfd9;margin-bottom:1rem}
+  h2{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:clamp(1rem,2.6vw,1.35rem);
+    margin:2.8rem 0 .9rem;padding-top:1.6rem;border-top:1px dashed rgba(232,240,232,.25)}
+  h2::before{content:"■ ";color:var(--bar-y)}
+  p{font-size:.82rem;line-height:2;color:#c6cfd9;margin-bottom:1rem}
+  p b{color:var(--phosphor)}
+  ul{margin:0 0 1rem 1.2rem}
+  li{font-size:.82rem;line-height:1.95;color:#c6cfd9;margin-bottom:.6rem}
+  code{font-size:.86em;color:var(--bar-c);background:rgba(0,229,255,.07);padding:.1em .4em;border-radius:2px}
+  pre{background:#05060a;border:1px solid rgba(232,240,232,.18);border-left:3px solid var(--bar-y);
+    padding:1rem 1.2rem;overflow-x:auto;margin:1.4rem 0;font-size:.72rem;line-height:1.9}
+  pre code{background:none;padding:0}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:rgba(232,240,232,.25);border:1px solid rgba(232,240,232,.25);margin:1.4rem 0}
+  .swatch{background:var(--tube)}
+  .swatch .chip{height:64px}
+  .swatch figcaption{padding:.6rem .7rem;font-size:.56rem;letter-spacing:.12em;line-height:1.8;color:var(--dim)}
+  .swatch b{display:block;color:var(--phosphor)}
+
+  .navrow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1.2rem;
+    padding:.8rem clamp(1rem,3vw,1.6rem);font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+    border-top:2px solid var(--bar-y);background:#05060a}
+  .navrow a{text-decoration:none}
+  .navrow a:hover{color:var(--bar-y)}
+</style>
+</head>
+<body>
+<div class="tube">
+  <div class="topbar">
+    <span class="chid chroma">CH·05 — ENGINEERING</span>
+    <nav class="topnav" aria-label="Site">
+      <a href="./index.html">The Set</a>
+      <a href="./vixx24.html">Pledge Desk</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </div>
+
+  <main>
+    <p class="slate">BUILD METHODOLOGY · SITE 19 · MASTER CONTROL ROOM</p>
+    <h1 class="chroma">How the station stays on air</h1>
+    <p class="lede">Site 19 turns vixxiv's media output — the vixx24 telethon, DOru.tv, the podcast, Tuesday 2 — into what it secretly already is: a scrappy 24/7 TV station. The interface is a CRT master-control feed with four channels, a pledge ticker, and enough analogue misbehaviour to feel loved.</p>
+
+    <h2>Concept narrative</h2>
+    <p>A community that runs seventeen live events a year and a video channel isn't a website; it's a broadcaster. So the homepage doesn't scroll — it <b>tunes</b>. Four channels map to four content pillars, and switching between them is the site's core verb. The static burst between channels does real rhetorical work: it makes each pillar feel like a place you arrive at, not a tab you open.</p>
+
+    <h2>Techniques used</h2>
+    <ul>
+      <li><b>Static-noise burst</b> — a 180×120 canvas stretched full-screen with <code>image-rendering: pixelated</code>. Each frame fills a <code>Uint32Array</code> view of an <code>ImageData</code> buffer with random grey (one write per pixel), then smears a random horizontal band of the canvas onto itself with a ±30px offset via <code>drawImage(self, …)</code> — the "horizontal hold" tear. The burst runs ~380ms on rAF, then the canvas hides itself.</li>
+      <li><b>Horizontal-hold on arrival</b> — the incoming channel gets a <code>steps(3)</code> keyframe animation (<code>translateX</code> + <code>skewX</code>), restarted reliably with the <code>void el.offsetWidth</code> reflow trick.</li>
+      <li><b>Channel switching</b> — buttons plus <code>ArrowUp/ArrowDown</code> keys (wrapping 1–4), with <code>aria-pressed</code> state and per-channel <code>aria-label</code>s. Channels are absolutely-stacked sections; only <code>.active</code> displays, and each scrolls internally so nothing clips at 375×812.</li>
+      <li><b>Deterministic totalizer</b> — the donation total is a pure function of wall-clock time: <code>187424 + mins·0.37 + sin waves</code> from a fixed 2026 epoch. Both pages compute it independently, so the number is <em>consistent across the whole site</em> without any backend — and the displayed value eases toward the target (<code>shown += Δ·0.12</code>) so it visibly counts up. Pledges on vixx24.html add to the local target and nudge the goal meter (width transition on a rainbow gradient).</li>
+      <li><b>Ticker</b> — a flex track of headlines duplicated once and translated <code>0 → −50%</code> over 38s for a seamless loop; <code>will-change: transform</code> keeps it on the compositor.</li>
+      <li><b>CRT dressing</b> — scanlines are a 3px <code>repeating-linear-gradient</code> overlay plus radial vignette; chroma fringe is a two-part <code>text-shadow</code> (red left, cyan right); the whole tube flickers via a 90ms <code>steps(2)</code> opacity keyframe; ON AIR blinks with <code>steps(2)</code>. All are CSS-only and disabled under reduced motion.</li>
+      <li><b>Tuesday 2 countdown</b> — computes the next "second Tuesday, 14:00" by finding the first Tuesday offset <code>(2 − dow + 7) % 7</code> of each month and adding 7 days, scanning forward until the date is in the future.</li>
+      <li><b>Clock + REC</b> — a real <code>&lt;time&gt;</code> element updated each second with zero-padded HH:MM:SS.</li>
+    </ul>
+
+    <h2>The noise loop</h2>
+    <pre><code>var buf = new Uint32Array(img.data.buffer);
+for (var i = 0; i &lt; buf.length; i++){
+  var v = (Math.random() * 255) | 0;
+  buf[i] = (255 &lt;&lt; 24) | (v &lt;&lt; 16) | (v &lt;&lt; 8) | v;   // ABGR grey
+}
+sctx.putImageData(img, 0, 0);
+sctx.drawImage(stat, 0, y, w, bandH, dx, y, w, bandH); // h-hold tear</code></pre>
+
+    <h2>Design decisions</h2>
+    <ul>
+      <li><b>Dark is the set, rainbow is the signal.</b> The base palette is near-black studio tones; the six SMPTE-style bar colours appear only where "signal" does — channel ID, totalizer, tier stripes, the goal meter. Rainbow as data, never as decor.</li>
+      <li><b>Two voices of type.</b> Archivo Black plays the shouty broadcast IDs; Space Mono plays character-generator chyron text. Nothing in between — TV graphics don't do subtle mid-weights.</li>
+      <li><b>The 24 wink.</b> vixx24 runs 24 hours; every pledge tier ends in 24 ($24 / $124 / $624 / $2,424) — the Roman-numeral palindrome VI·XX·IV hiding in the price list.</li>
+      <li><b>No page scroll on the set.</b> The station is an appliance, not a document. Only channel content scrolls, inside the tube.</li>
+    </ul>
+
+    <h2>Palette</h2>
+    <div class="swatches">
+      <figure class="swatch"><div class="chip" style="background:#0a0c10"></div><figcaption><b>#0A0C10</b>TUBE BLACK</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#15181f"></div><figcaption><b>#15181F</b>BEZEL</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#e8f0e8"></div><figcaption><b>#E8F0E8</b>PHOSPHOR</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#ff3b30"></div><figcaption><b>#FF3B30</b>ON AIR</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#ffd400"></div><figcaption><b>#FFD400</b>BAR — CHYRON</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#00e5ff"></div><figcaption><b>#00E5FF</b>BAR — CYAN</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#00e676"></div><figcaption><b>#00E676</b>BAR — GREEN</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#ff4dd2"></div><figcaption><b>#FF4DD2</b>BAR — MAGENTA</figcaption></figure>
+    </div>
+
+    <h2>Performance &amp; resilience</h2>
+    <ul>
+      <li>The noise canvas is 21,600 pixels, not two million — filling it is sub-millisecond, and it only runs during 380ms bursts. Idle cost of the whole set is two 1Hz intervals (clock, countdown) and one 2.5Hz totalizer tween.</li>
+      <li>Ticker, flicker, blink, and EQ bars are pure CSS compositor animations; the rAF burst is cancelled on <code>visibilitychange</code>.</li>
+      <li><b>Reduced motion</b>: channel switches become instant cuts (no static, no h-hold), the ticker becomes static text, blink/flicker/EQ freeze. Everything remains fully operable.</li>
+      <li>Canvas 2D only — no WebGL to fall back from; if 2D context creation ever failed, switching still works because the burst is gated behind the context check.</li>
+      <li>Keyboard and pointer parity: every interaction (channel dial, pledges) is a real <code>&lt;button&gt;</code>.</li>
+    </ul>
+  </main>
+
+  <nav class="navrow" aria-label="Site">
+    <span>vixxiv broadcasting corp — engineering dept.</span>
+    <span>
+      <a href="./index.html">the set</a> ·
+      <a href="./vixx24.html">pledge desk</a> ·
+      <a href="../index.html">← Showcase</a>
+    </span>
+  </nav>
+</div>
+</body>
+</html>

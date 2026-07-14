@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv y2k portal ✦ build guide</title>
+<meta name="description" content="How the Y2K portal was built: SVG chrome type, animated conic holograms, a canvas sparkle trail and confetti physics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @property --holo{ syntax:'<angle>'; inherits:true; initial-value:0deg; }
+  :root{
+    --pink:#ff5ec8; --blue:#7ad1ff; --lime:#c8ff5e; --lilac:#c9a6ff; --ink:#2a2440;
+    --bubble:cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);font-weight:500;line-height:1.65;
+    overflow-x:hidden;--holo:0deg;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,.9), transparent 60%),
+      conic-gradient(from var(--holo) at 50% 30%,
+        #ffd6f2, #e0d6ff, #d6ecff, #d9ffd6, #fff3d6, #ffd6e4, #ffd6f2);
+    background-attachment:fixed;animation:holo 30s linear infinite;
+  }
+  @keyframes holo{to{--holo:360deg}}
+  @media (prefers-reduced-motion: reduce){ body{animation:none} }
+  ::selection{background:var(--pink);color:#fff}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:12px}
+  header{
+    position:sticky;top:.8rem;z-index:100;margin:.8rem auto 0;max-width:1000px;width:calc(100% - 1.6rem);
+    display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+    padding:.5rem .7rem .5rem 1.2rem;border-radius:999px;
+    background:linear-gradient(180deg,#fff 0%,#e8f0f8 45%,#c3d3e2 50%,#f2f8ff 100%);
+    border:2px solid #fff;
+    box-shadow:0 10px 28px rgba(90,80,160,.25), inset 0 -3px 6px rgba(120,140,170,.35);
+  }
+  .wordmark{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.3rem;
+    background:linear-gradient(180deg,#6b7f95,#2a3d52 55%,#8fa8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav{display:flex;gap:.4rem}
+  nav a{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:.8rem;padding:.5rem 1rem;border-radius:999px;
+    background:linear-gradient(180deg,#fff,#e9d5ff 60%,#fff);border:2px solid #fff;
+    box-shadow:0 3px 8px rgba(90,80,160,.2);transition:transform .35s var(--bubble);
+  }
+  nav a:hover{transform:translateY(-3px) rotate(-2deg)}
+  nav a.hub{background:linear-gradient(180deg,#fff,#ffd1ec 60%,#fff)}
+  @media (max-width:560px){ nav a{padding:.45rem .7rem;font-size:.7rem} }
+
+  main{max-width:860px;margin:0 auto;padding:2.6rem 1.2rem 4rem}
+  h1{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;
+    background:linear-gradient(180deg,#6b7f95,#2a3d52 55%,#8fa8c0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:1rem;
+  }
+  .lede{color:#4a4066;max-width:60ch;margin-bottom:2.4rem;font-size:1.02rem}
+  .lede b{color:#d1109a}
+  section{
+    border-radius:26px;padding:1.8rem clamp(1.2rem,3vw,2.2rem);margin-bottom:1.8rem;position:relative;
+    background:rgba(255,255,255,.75);border:3px solid #fff;backdrop-filter:blur(6px);
+    box-shadow:0 12px 30px rgba(90,80,160,.2), inset 0 -4px 10px rgba(150,140,200,.15);
+  }
+  section::before{
+    content:"";position:absolute;left:12px;right:45%;top:8px;height:26px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none;
+  }
+  h2{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.35rem;color:#3a2f5c;margin-bottom:.8rem}
+  h2 .n{color:#d1109a;margin-right:.4rem}
+  p,li{font-size:.92rem;color:#4a4066;max-width:66ch}
+  p{margin-bottom:.8rem}
+  p b,li b{color:#3a2f5c}
+  ul{margin:0 0 .8rem 1.3rem}
+  li{margin-bottom:.45rem}
+  code{
+    font-family:ui-monospace,Consolas,monospace;font-size:.84em;background:#fff;
+    border:1.5px solid #e0d0f0;border-radius:8px;padding:.1em .45em;color:#8a3fd1;
+  }
+  pre{
+    background:#2a2440;border-radius:16px;border:3px solid #fff;box-shadow:0 8px 20px rgba(90,80,160,.25);
+    padding:1.2rem 1.4rem;overflow-x:auto;margin:1.2rem 0;
+  }
+  pre code{background:none;border:none;padding:0;color:#ffd1ec;font-size:.8rem;line-height:1.7}
+  .swatches{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:1rem}
+  .sw{width:128px;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 14px rgba(90,80,160,.2);
+    font-size:.68rem;background:#fff}
+  .sw .chip{height:56px}
+  .sw .lab{padding:.45rem .7rem;color:#5a5178}
+  .sw .lab b{display:block;color:#3a2f5c;font-family:'Fredoka',sans-serif}
+  footer{
+    text-align:center;padding:0 1.2rem 2.4rem;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:.8rem;color:#5a4a80;
+  }
+  footer a{color:#d1109a;border-bottom:2px dotted var(--pink);margin:0 .5rem}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">✦ vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">portal</a>
+    <a href="./vixxies.html">the vixxies</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <h1>how 2 build a Y2K portal ✦</h1>
+  <p class="lede">Concept: the vixxies are a glitter-cannon awards show, so the site is 1999's optimism with 2026's rendering budget — <b>chrome type, holographic air, plastic stickers</b> — and vixxiv's anti-guru copy keeping it from floating away. Every effect below is procedural: no images, no GIFs, no library.</p>
+
+  <section>
+    <h2><span class="n">01</span>chrome bubble type (SVG)</h2>
+    <p>The "vixxiv" and "the vixxies" titles are inline SVG <code>&lt;text&gt;</code> in Fredoka 700 with three stacked tricks:</p>
+    <ul>
+      <li>A <b>banded linearGradient</b> fill — white → steel → dark horizon line at 49–52% → sky reflection → white. That hard mid-stop is what reads as "chrome": it's a fake horizon reflected in polished metal.</li>
+      <li>A darker gradient <b>stroke</b> (2.5px) acting as the machined edge.</li>
+      <li>An SVG <b>filter chain</b> — <code>feGaussianBlur → feSpecularLighting (fePointLight) → feComposite in SourceAlpha → feMerge</code> — that bakes a moving-studio-light specular hotspot onto the glyph tops. Real bevel, no bitmap.</li>
+    </ul>
+    <p>A translucent offset copy underneath is the drop shadow. Because it's all text, it scales losslessly and stays selectable by assistive tech via <code>role="img"</code> + <code>&lt;title&gt;</code>.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>holographic air</h2>
+    <p>The background is an <b>animated conic gradient</b>: seven pastel stops (pink → lilac → baby blue → mint → cream) swept by a custom property registered with <code>@property --holo</code> so the hue-wheel angle itself can animate:</p>
+    <pre><code>@property --holo { syntax:'&lt;angle&gt;'; inherits:true; initial-value:0deg; }
+body { background: conic-gradient(from var(--holo) at 50% 40%, …);
+       animation: holo 26s linear infinite; }
+@keyframes holo { to { --holo:360deg } }</code></pre>
+    <p>A fixed radial white bloom on top gives the "printed foil under a lamp" sheen. Browsers without <code>@property</code> simply show the static gradient — graceful, and <code>prefers-reduced-motion</code> freezes it for everyone who asks.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>sparkle trail &amp; confetti (canvas)</h2>
+    <p>Two small particle engines share one philosophy: spawn cheap, decay fast, never allocate in the render loop beyond the pool cap.</p>
+    <ul>
+      <li><b>Cursor trail (index)</b>: <code>pointermove</code> spawns 2 four-point stars (rotating path fills, 240-particle cap) with slight gravity and 0.022 life decay; <code>pointerdown</code> bursts 10. The rAF loop clears and redraws a transparent full-screen canvas at <code>devicePixelRatio ≤ 2</code>.</li>
+      <li><b>Confetti (vixxies)</b>: each "nominate" click bursts 36 pieces (every fifth click: 90) from the button's <code>getBoundingClientRect()</code> centre — rectangles that "flip" by modulating their drawn height with <code>|sin(2·rotation)|</code>, plus 25% chrome stars. Gravity 0.18, air drag 0.99, 600-piece cap. The loop <b>self-terminates</b> when the last piece dies, so the page idles at zero canvas cost.</li>
+    </ul>
+    <p>Both engines stand down entirely under <code>prefers-reduced-motion</code>; the nominate buttons still respond with their state flip and an <code>aria-live</code> tally, so the interaction never depends on the fireworks.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>stickers, stars &amp; plastic</h2>
+    <ul>
+      <li><b>Sticker cards</b>: translucent white fills over the hologram (<code>backdrop-filter:blur</code>), 3px white borders, an inset bottom shadow for puffiness, and a <code>::before</code> gloss swipe — the anatomy of a puffy sticker.</li>
+      <li><b>Chrome stars</b>: inline SVG ten-point stars with the same banded gradients, rotating via CSS (<code>animation: spin 14–22s linear</code>, reversed on alternates), parked absolutely in the page margins.</li>
+      <li><b>Motion language</b>: every hover uses one overshoot curve — <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> — so buttons and stickers bounce like vinyl toys. The odometer "hit counter" creeps upward every 2.6s for period authenticity.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>palette</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:linear-gradient(180deg,#fff,#cfdcea 45%,#5c7590 50%,#eef6ff 55%,#fff)"></div><div class="lab"><b>chrome</b>banded silver</div></div>
+      <div class="sw"><div class="chip" style="background:#ff5ec8"></div><div class="lab"><b>#ff5ec8</b>hot pink</div></div>
+      <div class="sw"><div class="chip" style="background:#7ad1ff"></div><div class="lab"><b>#7ad1ff</b>baby blue</div></div>
+      <div class="sw"><div class="chip" style="background:#c8ff5e"></div><div class="lab"><b>#c8ff5e</b>lime</div></div>
+      <div class="sw"><div class="chip" style="background:#c9a6ff"></div><div class="lab"><b>#c9a6ff</b>lilac</div></div>
+      <div class="sw"><div class="chip" style="background:#2a2440"></div><div class="lab"><b>#2a2440</b>ink · text</div></div>
+    </div>
+    <p style="margin-top:1rem"><b>Fredoka</b> (rounded, chunky) is the bubble display face; <b>Quicksand</b> keeps body copy soft but legible. Dark-ink text on pastel keeps contrast comfortably past AA despite the candy palette.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span>performance &amp; care</h2>
+    <ul>
+      <li>Conic-gradient animation is a single composited paint; there are no layout-thrashing animations anywhere — transforms and opacity only.</li>
+      <li>Canvas loops pause when <code>document.hidden</code>; confetti loop exits completely when empty; DPR capped at 2.</li>
+      <li>Reduced motion: hologram frozen, stars static, sparkle/confetti off, wobbles off — the page becomes a calm pastel poster.</li>
+      <li>Accessibility: real landmarks, <code>aria-label</code>ed nav, focus rings that survive the candy styling, an <code>aria-live</code> status line announcing each nomination, and SVG titles on decorative-looking-but-meaningful chrome text.</li>
+      <li>Responsive: pill header compresses, sticker grid collapses to one column, chrome titles scale via <code>viewBox</code> — nothing clips at 375×812.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  vixxiv y2k portal · build guide ·
+  <a href="./index.html">portal</a><a href="./vixxies.html">the vixxies</a><a href="../index.html">← Showcase</a>
+</footer>
+</body>
+</html>

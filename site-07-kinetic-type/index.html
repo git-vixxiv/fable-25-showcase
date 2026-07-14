@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — done with you, not for you</title>
+<meta name="description" content="The vixxiv manifesto, set in living type. Weight follows your cursor. Words earn their size.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#f6f1e7;
+    --ink:#0e0c09;
+    --ink-soft:rgba(14,12,9,.62);
+    --verm:#e5401d;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    background:var(--bone);color:var(--ink);
+    font-family:'Fraunces',Georgia,serif;
+    font-variation-settings:"opsz" 12,"wght" 400;
+    line-height:1.55;overflow-x:hidden;
+  }
+  ::selection{background:var(--verm);color:var(--bone)}
+  a:focus-visible{outline:2px solid var(--verm);outline-offset:4px}
+
+  header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+    padding:1.1rem clamp(1.2rem,4vw,3rem);background:linear-gradient(var(--bone) 72%,rgba(246,241,231,0));
+    mix-blend-mode:normal}
+  .wordmark{font-variation-settings:"opsz" 40,"wght" 640;font-size:1.25rem;letter-spacing:.06em;
+    color:var(--ink);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--verm)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--ink-soft);text-decoration:none;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
+    font-variation-settings:"opsz" 9,"wght" 500;
+    border-bottom:1px solid transparent;padding:.3rem 0;
+    transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--ink);border-color:var(--verm)}
+
+  .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;
+    padding:0 clamp(1.2rem,6vw,5rem)}
+  .kicker{font-size:.78rem;letter-spacing:.42em;text-transform:uppercase;color:var(--verm);
+    font-variation-settings:"opsz" 9,"wght" 600;margin-bottom:2rem}
+  .hero-line{font-size:clamp(2.4rem,8.6vw,7.4rem);line-height:1.02;letter-spacing:-.01em;
+    font-variation-settings:"opsz" 144,"wght" 200}
+  .hero-line + .hero-line{margin-top:.4rem}
+  .hero-line .k{display:inline-block;font-variation-settings:inherit;will-change:font-variation-settings}
+  .hero-line .accent, .hero-line .accent .k{color:var(--verm)}
+  .hero-note{margin-top:3rem;max-width:26rem;color:var(--ink-soft);font-size:1rem;
+    font-variation-settings:"opsz" 12,"wght" 420}
+  .hero-note b{font-variation-settings:"opsz" 12,"wght" 700;color:var(--ink)}
+  .hint{margin-top:2.4rem;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* one word per viewport, weight driven by scroll */
+  .word-stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:0 1rem;overflow:hidden}
+  .stage-word{font-size:clamp(4rem,19vw,17rem);line-height:1;letter-spacing:-.02em;text-align:center;
+    font-variation-settings:"opsz" 144,"wght" 100;will-change:font-variation-settings}
+  .stage-word.verm{color:var(--verm)}
+  .stage-cap{position:absolute;transform:translateY(clamp(4rem,12vw,9.5rem));font-size:.78rem;letter-spacing:.4em;
+    text-transform:uppercase;color:var(--ink-soft);font-variation-settings:"opsz" 9,"wght" 520}
+  .word-stage{position:relative}
+
+  .passage{max-width:44rem;margin:0 auto;padding:clamp(4rem,10vw,7rem) clamp(1.2rem,5vw,3rem)}
+  .passage p{font-size:clamp(1.15rem,2.1vw,1.5rem);line-height:1.65;margin-bottom:1.6rem;
+    font-variation-settings:"opsz" 20,"wght" 380}
+  .passage p .k{display:inline-block;will-change:font-variation-settings}
+  .passage .lede{font-size:clamp(1.4rem,2.8vw,2rem);font-variation-settings:"opsz" 60,"wght" 300}
+  .passage em{font-style:italic;color:var(--verm)}
+
+  .rule{width:clamp(4rem,12vw,9rem);height:3px;background:var(--verm);margin:0 auto}
+
+  .cta{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 1.2rem}
+  .cta h2{font-size:clamp(1.9rem,5vw,3.6rem);font-variation-settings:"opsz" 144,"wght" 250;margin-bottom:2.2rem;line-height:1.1}
+  .cta a.big{font-size:clamp(1.1rem,2.4vw,1.6rem);color:var(--bone);background:var(--ink);text-decoration:none;
+    padding:1.1rem 2.6rem;letter-spacing:.08em;font-variation-settings:"opsz" 40,"wght" 560;
+    transition:background .5s var(--ease),transform .5s var(--ease)}
+  .cta a.big:hover{background:var(--verm);transform:translateY(-3px)}
+
+  footer{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.4rem clamp(1.2rem,4vw,3rem);border-top:2px solid var(--ink)}
+  footer p, footer a{font-size:.8rem;letter-spacing:.16em;color:var(--ink-soft);text-decoration:none;
+    font-variation-settings:"opsz" 9,"wght" 480}
+  footer a:hover{color:var(--verm)}
+
+  @media (max-width:640px){
+    header{flex-direction:row}
+    nav{gap:.8rem}
+    .hero{min-height:84vh}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="../index.html" aria-label="vixxiv — back to showcase hub">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./manifesto.html">The Manifesto</a>
+    <a href="./guide.html">How It Was Built</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-h">
+    <p class="kicker">vixxiv · a manifesto in variable weight</p>
+    <h1 id="hero-h">
+      <span class="hero-line" data-kinetic>Done with you,</span><br>
+      <span class="hero-line accent" data-kinetic>not for you.</span>
+    </h1>
+    <p class="hero-note">This page has no pictures. It doesn't need any. <b>The type is the work</b> — move your cursor through the words and feel them push back.</p>
+    <p class="hint" aria-hidden="true">scroll · the words earn their weight</p>
+  </section>
+
+  <section class="word-stage" aria-label="Do">
+    <p class="stage-word" data-stage>DO.</p>
+    <p class="stage-cap">the whole strategy, in one syllable</p>
+  </section>
+
+  <section class="passage">
+    <p class="lede" data-kinetic>We are an AI strategy and digital transformation agency that got tired of watching agencies perform work at people.</p>
+    <p data-kinetic>So we built something else: a community where the plan is written with your hands on the keyboard. Where the branding workshop ends with your brand, not our invoice. Where the person teaching the marketing session ran the campaign last Tuesday — because around here, every teacher is a practitioner first.</p>
+    <p data-kinetic>Guru is a word we only use as a warning. <em>DOru</em> is the word we made to replace it.</p>
+  </section>
+
+  <section class="word-stage" aria-label="With">
+    <p class="stage-word verm" data-stage>WITH.</p>
+    <p class="stage-cap">the most important preposition in business</p>
+  </section>
+
+  <section class="passage">
+    <p data-kinetic>Not yet ready to hire an agency? Good. You're exactly who this is for. Twelve Tuesday 2 meetups a year. Three DOruBash conferences — Primavera, Verano, Invierno. The vixxies. A 24-hour telethon called vixx24 that proves a community can outlast anyone's attention span. Seventeen digital events a year, a forum that actually answers, a podcast, and DOru.tv — video by people who do the things they teach.</p>
+  </section>
+
+  <section class="word-stage" aria-label="Ship">
+    <p class="stage-word" data-stage>SHIP.</p>
+    <p class="stage-cap">the only metric that never lies</p>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <section class="cta">
+    <h2 data-kinetic>Read the whole manifesto.<br>Then come do something about it.</h2>
+    <a class="big" href="./manifesto.html">Open the manifesto →</a>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · VI XX IV · doers, not talkers</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
+
+  /* ---- split kinetic text into per-letter spans ---- */
+  var letters = []; // {el, docX, docY, w, cur}
+  function split(el){
+    var text = el.textContent;
+    el.textContent = '';
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); continue; }
+      var s = document.createElement('span');
+      s.className = 'k';
+      s.textContent = ch;
+      frag.appendChild(s);
+    }
+    el.appendChild(frag);
+  }
+  var kinetics = document.querySelectorAll('[data-kinetic]');
+  kinetics.forEach(split);
+
+  function baseWeight(el){
+    // read the parent's resting weight from computed style
+    var fv = getComputedStyle(el).fontVariationSettings || '';
+    var m = fv.match(/["']wght["']\s+(\d+)/);
+    return m ? parseFloat(m[1]) : 400;
+  }
+
+  function cacheLetters(){
+    letters = [];
+    kinetics.forEach(function(par){
+      var bw = baseWeight(par);
+      par.querySelectorAll('.k').forEach(function(s){
+        var r = s.getBoundingClientRect();
+        letters.push({
+          el: s,
+          docX: r.left + r.width / 2 + window.scrollX,
+          docY: r.top + r.height / 2 + window.scrollY,
+          base: bw,
+          cur: bw
+        });
+      });
+    });
+  }
+
+  var mx = -9999, my = -9999;
+  window.addEventListener('pointermove', function(e){ mx = e.clientX; my = e.clientY; }, {passive:true});
+  window.addEventListener('pointerleave', function(){ mx = -9999; my = -9999; });
+
+  var RADIUS = 200;
+  function tickLetters(){
+    var sx = window.scrollX, sy = window.scrollY;
+    var vh = window.innerHeight;
+    for (var i = 0; i < letters.length; i++) {
+      var L = letters[i];
+      var vx = L.docX - sx, vy = L.docY - sy;
+      if (vy < -80 || vy > vh + 80) continue; // offscreen, skip
+      var dx = vx - mx, dy = vy - my;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var t = Math.max(0, 1 - dist / RADIUS);
+      t = t * t * (3 - 2 * t); // smoothstep
+      var target = L.base + (900 - L.base) * t;
+      L.cur += (target - L.cur) * 0.14;
+      if (Math.abs(L.cur - L.base) < 0.6 && t === 0) {
+        if (L.el.style.fontVariationSettings) L.el.style.fontVariationSettings = '';
+        L.cur = L.base;
+        continue;
+      }
+      L.el.style.fontVariationSettings = '"opsz" 144, "wght" ' + L.cur.toFixed(1);
+    }
+  }
+
+  /* ---- stage words: hairline -> black as they cross viewport center ---- */
+  var stages = [];
+  document.querySelectorAll('[data-stage]').forEach(function(el){
+    stages.push({ el: el, cur: 100 });
+  });
+  function tickStages(){
+    var vh = window.innerHeight;
+    for (var i = 0; i < stages.length; i++) {
+      var S = stages[i];
+      var r = S.el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) continue;
+      var center = r.top + r.height / 2;
+      var d = Math.abs(center - vh / 2) / (vh * 0.62);
+      var t = Math.max(0, 1 - d);
+      t = t * t * (3 - 2 * t);
+      var target = 100 + 800 * t;
+      S.cur += (target - S.cur) * 0.1;
+      S.el.style.fontVariationSettings = '"opsz" 144, "wght" ' + S.cur.toFixed(1);
+      S.el.style.letterSpacing = ((1 - t) * 0.06 - 0.02) + 'em';
+    }
+  }
+
+  /* ---- breathing: scroll velocity stretches hero tracking ---- */
+  var lastY = window.scrollY, vel = 0, stretch = 0;
+  var heroLines = document.querySelectorAll('.hero-line');
+  function tickBreath(){
+    var y = window.scrollY;
+    vel += ((y - lastY) - vel) * 0.2;
+    lastY = y;
+    var target = Math.min(Math.abs(vel) * 0.004, 0.06);
+    stretch += (target - stretch) * 0.08;
+    if (stretch > 0.0005) {
+      heroLines.forEach(function(el){ el.style.letterSpacing = (stretch - 0.01) + 'em'; });
+    }
+  }
+
+  var raf = null;
+  function loop(){
+    raf = requestAnimationFrame(loop);
+    if (fine) tickLetters();
+    tickStages();
+    tickBreath();
+  }
+
+  function start(){
+    cacheLetters();
+    if (reduced) {
+      // static composition: settle stage words at readable weights
+      stages.forEach(function(S){ S.el.style.fontVariationSettings = '"opsz" 144, "wght" 700'; });
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+      else if (!raf) { raf = requestAnimationFrame(loop); }
+    });
+  }
+
+  var resizeT = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeT);
+    resizeT = setTimeout(cacheLetters, 180);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(start);
+  } else {
+    window.addEventListener('load', start);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — vixxiv Metamorphosis</title>
+<meta name="description" content="How the vixxiv Metamorphosis site was built: a raymarched fbm blob in raw WebGL, five chapter states driven entirely by scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f0ede6; --dim:rgba(240,237,230,.66); --gold:#e8c777;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#101014;color:var(--ink);
+    font-family:'Inter',sans-serif;font-weight:300;line-height:1.75;
+    background-image:
+      radial-gradient(circle at 85% 8%, rgba(232,199,119,.07), transparent 34%),
+      radial-gradient(circle at 10% 90%, rgba(160,108,196,.06), transparent 38%);
+    min-height:100vh;
+  }
+  a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.1rem 1.6rem;
+  }
+  .mark{font-family:'Fraunces',serif;font-weight:700;font-size:1.3rem;letter-spacing:.08em;color:var(--ink);text-decoration:none;}
+  nav{display:flex;gap:1.5rem;}
+  nav a{
+    font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--dim);text-decoration:none;transition:color .3s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--ink);}
+  main{max-width:680px;margin:0 auto;padding:3.4rem 1.5rem 6rem;}
+  .k{
+    font-family:'Fraunces',serif;font-style:italic;font-size:.9rem;
+    letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:500;
+    font-size:clamp(2.2rem,6.4vw,3.6rem);line-height:1.06;margin:.6rem 0 1.1rem;
+  }
+  .lede{color:var(--dim);font-size:1.08rem;margin-bottom:3rem;}
+  h2{
+    font-family:'Fraunces',serif;font-weight:500;font-size:1.5rem;line-height:1.25;
+    margin:2.8rem 0 .9rem;padding-top:1.7rem;
+    border-top:1px solid rgba(240,237,230,.14);
+  }
+  p{color:var(--dim);font-size:1rem;margin-bottom:1rem;}
+  strong{color:var(--ink);font-weight:500;}
+  em{color:var(--gold);font-style:italic;}
+  code{
+    font-family:ui-monospace,Consolas,monospace;font-size:.84rem;
+    background:rgba(240,237,230,.08);padding:.08rem .4rem;border-radius:3px;color:var(--gold);
+  }
+  ul{margin:0 0 1rem 1.3rem;color:var(--dim);font-size:1rem;}
+  li{margin-bottom:.55rem;}
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:.8rem;margin:1.4rem 0 1.8rem;}
+  .st{
+    border:1px solid rgba(240,237,230,.14);border-radius:8px;padding:.9rem .8rem;
+    text-align:center;
+  }
+  .st .dot{width:34px;height:34px;border-radius:50%;margin:0 auto .6rem;
+    background:radial-gradient(circle at 35% 30%, var(--o1), var(--o2) 60%, #0c0c10);
+    box-shadow:0 0 20px var(--halo);
+  }
+  .st p{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--ink);}
+  .st span{font-size:.66rem;color:var(--dim);display:block;margin-top:.2rem;letter-spacing:.02em;text-transform:none;}
+  .st.a{--o1:#8a8a95;--o2:#3c3c46;--halo:rgba(138,138,149,.3);}
+  .st.b{--o1:#8f4ca0;--o2:#3c2450;--halo:rgba(143,76,160,.35);}
+  .st.c{--o1:#ffb877;--o2:#a2522a;--halo:rgba(255,184,119,.35);}
+  .st.d{--o1:#85ecd9;--o2:#177065;--halo:rgba(133,236,217,.3);}
+  .st.e{--o1:#fff4dc;--o2:#c9a250;--halo:rgba(232,199,119,.45);}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.2rem 0 1.6rem;}
+  .sw{width:118px;}
+  .sw .chip{height:54px;border-radius:6px;border:1px solid rgba(240,237,230,.14);}
+  .sw p{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;margin:.35rem 0 0;color:var(--dim);}
+  .sw p b{display:block;font-family:ui-monospace,Consolas,monospace;font-weight:400;font-size:.68rem;color:rgba(240,237,230,.4);}
+  footer{
+    text-align:center;padding:2.2rem 1.4rem 2.8rem;
+    font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);
+  }
+  @media (max-width:700px){
+    header{padding:.9rem 1rem;}
+    nav{gap:.9rem;}
+    nav a{font-size:.64rem;letter-spacing:.1em;}
+    .mark{font-size:1.05rem;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The Shape</a>
+    <a href="./story.html">The Story</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="k">Build Methodology · Site 25</p>
+  <h1>One shape, five states</h1>
+  <p class="lede">Concept: the brand transformation story with no scenes and no cuts — a single living form, fixed centre-screen, that <em>becomes</em> five different things as you scroll. Chaos, knots, dawn, crystal, radiance: the five stages every business goes through with vixxiv, played on one continuous surface.</p>
+
+  <h2>The blob: raymarched fbm displacement</h2>
+  <p>The canvas runs a single full-screen fragment shader in <strong>raw WebGL 1</strong> — no Three.js, one big triangle, ~90 lines of GLSL. The signed distance field is a unit sphere displaced along its radial direction by <em>domain-warped fbm</em>: four octaves of trilinear value noise, sampled at <code>fbm(samp + vec3(w·1.6, −w·1.1, w·0.7))</code> where <code>w</code> is itself an fbm of the same domain. The marcher takes up to 64 steps with a 0.65 step relaxation (displaced SDFs lie about distance, so we walk carefully), hit tolerance scaling with ray depth. Normals come from central differences; shading is one key light, a wrapped back-light, a fresnel rim, and a tight specular pow.</p>
+
+  <h2>Scroll drives everything</h2>
+  <p>The page is a 560vh scroll track. Scroll position maps to a chapter progress value <code>p ∈ [0,4]</code>, lerped every frame at 0.075 — the shape always <em>eases</em> into where you are, never jumps. Each chapter is a row in a parameter table:</p>
+  <div class="stages" aria-hidden="true">
+    <div class="st a"><div class="dot"></div><p>Static</p><span>amp .40 · freq 3.4 · jitter 1</span></div>
+    <div class="st b"><div class="dot"></div><p>The Knot</p><span>amp .55 · freq 1.9</span></div>
+    <div class="st c"><div class="dot"></div><p>First Light</p><span>amp .27 · freq 1.45</span></div>
+    <div class="st d"><div class="dot"></div><p>Structure</p><span>facet 1.0 · amp .17</span></div>
+    <div class="st e"><div class="dot"></div><p>Radiance</p><span>amp .075 · glow 1.15</span></div>
+  </div>
+  <ul>
+    <li><strong>Static</strong> — high-frequency noise plus a per-pixel hash jitter re-rolled 22×/s: television snow made solid.</li>
+    <li><strong>The Knot</strong> — frequency drops, amplitude peaks; the warp field ties the surface into slow tangles.</li>
+    <li><strong>First Light</strong> — amplitude halves and the flow calms; the surface still moves, but one way.</li>
+    <li><strong>Structure</strong> — the <code>u_facet</code> uniform quantizes the noise-sampling direction (<code>floor(dir·2.6+0.5)/2.6</code>), snapping the organic displacement into crystalline plates.</li>
+    <li><strong>Radiance</strong> — near-sphere, fresnel glow at full strength, white-gold.</li>
+  </ul>
+  <p>All eleven uniforms — amplitude, frequency, facet, jitter, flow, glow, and the three palette vectors — are interpolated <strong>in JavaScript</strong> between adjacent rows with a smoothstep on the fractional progress, then uploaded once per frame. Keeping the interpolation on the CPU keeps the shader branch-free and lets the palette (grays → bruised purple → dawn orange → clear teal → white-gold) also tint the page’s real <code>background-color</code>, so the DOM and the GL world never disagree.</p>
+
+  <h2>The copy layer</h2>
+  <p>Chapter text lives in a fixed overlay; each block’s opacity is <code>max(0, 1 − |p − i|·1.7)</code> with a small counter-scroll translate, so prose crossfades through the shape exactly on beat. A five-dot rail scrolls to any stage (and announces each stage to assistive tech via labelled buttons); the “scroll to transform” hint retires itself at <code>p &gt; 0.12</code>, and the closing CTA materializes past <code>p &gt; 3.72</code>.</p>
+
+  <h2>Type</h2>
+  <p><em>Fraunces</em> — a warm, slightly wonky display serif with old-style italics — gives the narrative its storybook authority; <em>Inter</em> light carries captions and UI. The pairing is deliberate: the story is human, the machinery is quiet.</p>
+
+  <h2>Palette (chapter endpoints)</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#57575f"></div><p>static gray<b>#57575f</b></p></div>
+    <div class="sw"><div class="chip" style="background:#4a295e"></div><p>bruise purple<b>#4a295e</b></p></div>
+    <div class="sw"><div class="chip" style="background:#d1703b"></div><p>dawn orange<b>#d1703b</b></p></div>
+    <div class="sw"><div class="chip" style="background:#218f82"></div><p>clear teal<b>#218f82</b></p></div>
+    <div class="sw"><div class="chip" style="background:#f2e1b8"></div><p>white-gold<b>#f2e1b8</b></p></div>
+    <div class="sw"><div class="chip" style="background:#e8c777"></div><p>accent gold<b>#e8c777</b></p></div>
+  </div>
+
+  <h2>Performance, fallback, accessibility</h2>
+  <ul>
+    <li><code>devicePixelRatio</code> capped at 2 (1.5 under 700&nbsp;px wide — raymarching pays per pixel); the render loop halts on <code>document.hidden</code>.</li>
+    <li>Film grain is a one-line hash in the shader — no post-processing pass.</li>
+    <li><strong>WebGL fallback</strong>: if context creation <em>or shader compilation</em> fails, the body gets a <code>nogl</code> class — the five chapters reflow into a readable static article beneath a CSS-gradient blob. Never a blank page.</li>
+    <li><code>prefers-reduced-motion</code>: shader time runs at 12% and surface jitter is zeroed — the form still responds to scroll (user-initiated motion) but never churns on its own; smooth-scroll and the rail animation switch off.</li>
+    <li>Landmarks, labelled rail buttons, focus-visible gold outlines; the same five chapters exist as plain prose on <a href="./story.html" style="color:var(--gold)">the story page</a>.</li>
+  </ul>
+</main>
+
+<footer>vixxiv · the shape was yours all along</footer>
+</body>
+</html>

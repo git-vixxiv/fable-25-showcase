@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The vixxiv Method — Drawing Set SHT 2</title>
+<meta name="description" content="The vixxiv done-with-you method as a numbered technical drawing set: survey, draft, build-with, hand over, inspect.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base:#0b3d91; --base-deep:#082e70; --grid:#1155cc; --grid-major:#2a6be0;
+    --ink:#eaf2ff; --ink-dim:#a8c4f0; --accent:#ffd166;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    font-family:'Space Grotesk',sans-serif;color:var(--ink);background-color:var(--base);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(rgba(17,85,204,.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17,85,204,.55) 1px, transparent 1px);
+    background-size:120px 120px,120px 120px,12px 12px,12px 12px;
+    cursor:crosshair;overflow-x:hidden;
+  }
+  ::selection{background:var(--ink);color:var(--base)}
+  a{color:inherit}
+  :focus-visible{outline:2px dashed var(--accent);outline-offset:3px}
+
+  .xh{position:fixed;background:rgba(234,242,255,.35);pointer-events:none;z-index:60;display:none}
+  .xh-v{top:0;bottom:0;width:1px;left:0}
+  .xh-h{left:0;right:0;height:1px;top:0}
+  #readout{position:fixed;z-index:61;pointer-events:none;display:none;
+    font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.08em;
+    color:var(--ink);background:var(--base-deep);border:1px solid var(--ink);padding:.25rem .5rem;white-space:nowrap}
+  @media (hover:hover) and (pointer:fine){.xh,#readout{display:block}}
+
+  .sheet{max-width:1180px;margin:1.4rem auto 0;border:2px solid var(--ink);position:relative}
+  .sheet::before{content:"";position:absolute;inset:6px;border:1px solid rgba(234,242,255,.4);pointer-events:none}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;
+    border-bottom:1px solid var(--ink);padding:1.1rem clamp(1rem,3.5vw,2.4rem)}
+  .wordmark{font-weight:700;font-size:1.35rem;letter-spacing:.1em;text-decoration:none}
+  .wordmark span{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:.6rem;letter-spacing:.3em;color:var(--ink-dim);display:block}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,1.6rem);font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+  nav a{text-decoration:none;border-bottom:1px dashed transparent;padding:.3rem 0;transition:all .4s cubic-bezier(.16,1,.3,1)}
+  nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+  .intro{padding:clamp(2.4rem,7vh,4.5rem) clamp(1rem,3.5vw,2.4rem) 1.4rem}
+  .fig-label{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.3em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:1rem}
+  h1{font-size:clamp(2rem,5.6vw,4rem);font-weight:700;line-height:1.04;max-width:18ch;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--accent)}
+  .intro p{margin-top:1.4rem;max-width:56ch;font-weight:300;line-height:1.9;color:var(--ink-dim);font-size:.96rem}
+
+  /* figures */
+  .fig{border-top:1px solid rgba(234,242,255,.35);padding:clamp(2rem,5vh,3.6rem) clamp(1rem,3.5vw,2.4rem);
+    display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,2fr);gap:clamp(1.4rem,4vw,3rem);align-items:center}
+  .fig:nth-of-type(even){grid-template-columns:minmax(240px,2fr) minmax(0,3fr)}
+  .fig:nth-of-type(even) .fig-art{order:2}
+  @media (max-width:760px){
+    .fig,.fig:nth-of-type(even){grid-template-columns:1fr}
+    .fig:nth-of-type(even) .fig-art{order:0}
+  }
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  svg text{font-family:'IBM Plex Mono',monospace;fill:var(--ink);letter-spacing:.12em}
+  .blue-line{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+  .blue-line.thin{stroke-width:1;opacity:.75}
+  .blue-line.dashed{stroke-dasharray:5 5 !important}
+  .node-fill{fill:rgba(234,242,255,.06)}
+  .dim{stroke:var(--accent);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+  .dim-text{fill:var(--accent) !important;font-size:10px}
+  .draw{transition:stroke-dashoffset 2.2s cubic-bezier(.16,1,.3,1)}
+  .fade-label{opacity:0;transition:opacity 1.2s ease .8s}
+  .drawn .fade-label{opacity:1}
+
+  .fig-copy .no{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.32em;color:var(--accent)}
+  .fig-copy h2{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:500;margin:.7rem 0 .8rem}
+  .fig-copy p{font-weight:300;font-size:.9rem;line-height:1.9;color:var(--ink-dim);margin-bottom:.8rem}
+  .fig-copy p strong{color:var(--ink);font-weight:500}
+  .fig-copy .spec{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.16em;color:var(--ink-dim);
+    border:1px dashed rgba(234,242,255,.4);padding:.6rem .8rem;margin-top:.6rem;text-transform:uppercase}
+
+  .titleblock{border-top:2px solid var(--ink);display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+    font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase}
+  .tb-cell{border-right:1px solid rgba(234,242,255,.5);border-bottom:1px solid rgba(234,242,255,.5);padding:.55rem .8rem}
+  .tb-cell:nth-child(4n){border-right:none}
+  .tb-cell b{display:block;font-weight:500;font-size:.78rem;letter-spacing:.08em;margin-top:.25rem;color:var(--ink)}
+  .tb-cell span{color:var(--ink-dim);font-size:.52rem}
+  .tb-cell a{text-decoration:none;border-bottom:1px dashed var(--ink-dim)}
+  .tb-cell a:hover{color:var(--accent);border-color:var(--accent)}
+  @media (max-width:700px){
+    .titleblock{grid-template-columns:1fr 1fr}
+    .tb-cell:nth-child(4n){border-right:1px solid rgba(234,242,255,.5)}
+    .tb-cell:nth-child(2n){border-right:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="xh xh-v" id="xhv" aria-hidden="true"></div>
+<div class="xh xh-h" id="xhh" aria-hidden="true"></div>
+<div id="readout" aria-hidden="true">X 0000 · Y 0000</div>
+
+<div class="sheet">
+  <header>
+    <a class="wordmark" href="./index.html" aria-label="vixxiv — sheet 1">vixxiv<span>DWG SET VI-XX-IV</span></a>
+    <nav aria-label="Site">
+      <a href="./index.html">Sheet 1</a>
+      <a href="./guide.html">Build Guide</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <p class="fig-label">SHEET 2 OF 3 — THE VIXXIV METHOD · FIVE FIGURES</p>
+      <h1>Done-with-you, issued as a <em>numbered set</em>.</h1>
+      <p>Five figures. Each one is a stage of how vixxiv works alongside a business that isn't ready to hire an agency — and doesn't need to be. Read them in order; build them in order too.</p>
+    </div>
+
+    <!-- FIG 01 SURVEY -->
+    <article class="fig" aria-labelledby="f1h">
+      <div class="fig-art">
+        <svg viewBox="0 0 420 300" role="img" aria-labelledby="f1t">
+          <title id="f1t">Figure 01: survey — a theodolite sighting a business outline, with measurement rays</title>
+          <path class="blue-line draw" d="M20 260 H400"/>
+          <path class="blue-line draw node-fill" d="M60 260 V220 L80 200 L100 220 V260"/>
+          <path class="blue-line draw thin" d="M80 200 V180 M70 190 H90"/>
+          <circle class="blue-line draw" cx="80" cy="172" r="8"/>
+          <rect class="blue-line draw node-fill" x="250" y="150" width="130" height="110"/>
+          <path class="blue-line draw thin" d="M250 186 H380 M250 222 H380 M293 150 V260 M336 150 V260"/>
+          <path class="blue-line draw dashed thin" d="M88 168 L250 150 M88 172 L250 205 M88 176 L250 260"/>
+          <text class="fade-label" x="80" y="285" text-anchor="middle" font-size="9">SURVEY STN</text>
+          <text class="fade-label" x="315" y="140" text-anchor="middle" font-size="9">YOUR BUSINESS, AS FOUND</text>
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#ffd166"/>
+            </marker>
+          </defs>
+          <path class="dim draw" marker-start="url(#a1)" marker-end="url(#a1)" d="M60 40 H380"/>
+          <text class="dim-text fade-label" x="220" y="32" text-anchor="middle">FIG 01 — EXISTING CONDITION SURVEY</text>
+        </svg>
+      </div>
+      <div class="fig-copy">
+        <p class="no">FIG 01 / 05</p>
+        <h2 id="f1h">Survey the existing condition.</h2>
+        <p><strong>No proposals before measurements.</strong> We sit inside your operation — tools, workflows, data, people — and draw what's actually there, not what the org chart claims. You do this with us; nobody knows your building like you do.</p>
+        <p class="spec">Output: as-found drawing · 2 weeks · your team + one vixxiv strategist</p>
+      </div>
+    </article>
+
+    <!-- FIG 02 DRAFT -->
+    <article class="fig" aria-labelledby="f2h">
+      <div class="fig-art">
+        <svg viewBox="0 0 420 300" role="img" aria-labelledby="f2t">
+          <title id="f2t">Figure 02: draft — existing outline beside proposed outline with revision cloud</title>
+          <path class="blue-line draw" d="M20 260 H400"/>
+          <rect class="blue-line draw dashed node-fill" x="50" y="170" width="110" height="90"/>
+          <text class="fade-label" x="105" y="160" text-anchor="middle" font-size="9">EXISTING</text>
+          <rect class="blue-line draw node-fill" x="240" y="110" width="140" height="150"/>
+          <path class="blue-line draw thin" d="M240 148 H380 M240 186 H380 M240 224 H380"/>
+          <path class="blue-line draw" d="M240 110 L310 70 L380 110"/>
+          <text class="fade-label" x="310" y="58" text-anchor="middle" font-size="9">PROPOSED</text>
+          <path class="blue-line draw dashed" d="M160 215 C190 215 200 185 232 185"/>
+          <!-- revision cloud -->
+          <path class="blue-line draw thin" d="M300 156 a8 8 0 0 1 14 -6 a8 8 0 0 1 14 2 a8 8 0 0 1 6 12 a8 8 0 0 1 -12 8 a8 8 0 0 1 -14 -2 a8 8 0 0 1 -8 -14 z"/>
+          <text class="fade-label" x="322" y="200" text-anchor="middle" font-size="8" fill="#ffd166">REV A</text>
+          <path class="dim draw" marker-start="url(#a1)" marker-end="url(#a1)" d="M50 40 H380" id="f2dim"/>
+          <text class="dim-text fade-label" x="215" y="32" text-anchor="middle">FIG 02 — PROPOSED CONDITION, DRAFTED TOGETHER</text>
+        </svg>
+      </div>
+      <div class="fig-copy">
+        <p class="no">FIG 02 / 05</p>
+        <h2 id="f2h">Draft the proposed condition.</h2>
+        <p><strong>The AI strategy is a drawing, not a manifesto.</strong> Which processes get AI, which get left alone, what it costs, what it returns, in what order. You hold the pen for half of it — that's the done-with-you part — so you can redraw it when the market moves.</p>
+        <p class="spec">Output: strategy set w/ revision clouds · 3 weeks · reviewed on the forum</p>
+      </div>
+    </article>
+
+    <!-- FIG 03 BUILD WITH -->
+    <article class="fig" aria-labelledby="f3h">
+      <div class="fig-art">
+        <svg viewBox="0 0 420 300" role="img" aria-labelledby="f3t">
+          <title id="f3t">Figure 03: build — scaffolding around a rising structure with two figures on it</title>
+          <path class="blue-line draw" d="M20 260 H400"/>
+          <rect class="blue-line draw node-fill" x="140" y="120" width="140" height="140"/>
+          <path class="blue-line draw thin" d="M140 155 H280 M140 190 H280 M140 225 H280"/>
+          <!-- scaffold -->
+          <path class="blue-line draw thin" d="M110 260 V100 H310 V260 M110 140 H310 M110 180 H310 M110 220 H310 M110 100 L310 260 M310 100 L110 260"/>
+          <!-- two stick figures: you + vixxiv -->
+          <g>
+            <circle class="blue-line draw thin" cx="120" cy="128" r="6"/>
+            <path class="blue-line draw thin" d="M120 134 V150 M120 138 L112 146 M120 138 L128 146 M120 150 L114 160 M120 150 L126 160"/>
+            <circle class="blue-line draw thin" cx="300" cy="168" r="6"/>
+            <path class="blue-line draw thin" d="M300 174 V190 M300 178 L292 186 M300 178 L308 186 M300 190 L294 200 M300 190 L306 200"/>
+          </g>
+          <text class="fade-label" x="120" y="118" text-anchor="middle" font-size="8">YOU</text>
+          <text class="fade-label" x="300" y="158" text-anchor="middle" font-size="8">VIXXIV</text>
+          <path class="dim draw" marker-start="url(#a1)" marker-end="url(#a1)" d="M110 40 H310"/>
+          <text class="dim-text fade-label" x="210" y="32" text-anchor="middle">FIG 03 — CONSTRUCTION, JOINT OCCUPANCY</text>
+        </svg>
+      </div>
+      <div class="fig-copy">
+        <p class="no">FIG 03 / 05</p>
+        <h2 id="f3h">Build it together, on shared scaffolding.</h2>
+        <p><strong>We climb the scaffolding with you.</strong> Weekly working sessions, real tools, real data. When something breaks, it breaks on a DOru.tv-style screen share where everyone learns from it — like guru, but made by people who actually DO the things they teach.</p>
+        <p class="spec">Output: working systems · 6–10 weeks · weekly build sessions</p>
+      </div>
+    </article>
+
+    <!-- FIG 04 HAND OVER -->
+    <article class="fig" aria-labelledby="f4h">
+      <div class="fig-art">
+        <svg viewBox="0 0 420 300" role="img" aria-labelledby="f4t">
+          <title id="f4t">Figure 04: handover — a key and a rolled drawing passing between two hands</title>
+          <path class="blue-line draw" d="M20 260 H400"/>
+          <rect class="blue-line draw node-fill" x="150" y="120" width="120" height="140"/>
+          <path class="blue-line draw" d="M150 120 L210 84 L270 120"/>
+          <rect class="blue-line draw thin" x="192" y="196" width="36" height="64"/>
+          <circle class="blue-line draw thin" cx="222" cy="228" r="3"/>
+          <!-- key -->
+          <g>
+            <circle class="blue-line draw" cx="80" cy="150" r="14"/>
+            <path class="blue-line draw" d="M94 150 H138 M120 150 V162 M130 150 V158"/>
+          </g>
+          <path class="blue-line draw dashed thin" d="M140 150 C160 150 170 170 190 190"/>
+          <!-- rolled drawings -->
+          <g>
+            <rect class="blue-line draw" x="316" y="140" width="70" height="16" rx="8"/>
+            <path class="blue-line draw thin" d="M330 140 V156 M348 140 V156"/>
+          </g>
+          <path class="blue-line draw dashed thin" d="M316 152 C290 160 280 180 252 196"/>
+          <text class="fade-label" x="80" y="128" text-anchor="middle" font-size="8">KEYS</text>
+          <text class="fade-label" x="351" y="130" text-anchor="middle" font-size="8">AS-BUILT DWGS</text>
+          <text class="fade-label" x="210" y="285" text-anchor="middle" font-size="9">YOURS. ALL OF IT.</text>
+          <path class="dim draw" marker-start="url(#a1)" marker-end="url(#a1)" d="M66 40 H386"/>
+          <text class="dim-text fade-label" x="226" y="32" text-anchor="middle">FIG 04 — HANDOVER, NO LOCK-IN</text>
+        </svg>
+      </div>
+      <div class="fig-copy">
+        <p class="no">FIG 04 / 05</p>
+        <h2 id="f4h">Hand over the keys and the drawings.</h2>
+        <p><strong>You keep everything.</strong> The prompts, the pipelines, the playbooks, the brand system — documented like as-built drawings. An agency's business model is dependence; a community's is graduation. We're proudly the second one.</p>
+        <p class="spec">Output: as-built documentation · yours forever · zero retainer required</p>
+      </div>
+    </article>
+
+    <!-- FIG 05 INSPECT -->
+    <article class="fig" aria-labelledby="f5h">
+      <div class="fig-art">
+        <svg viewBox="0 0 420 300" role="img" aria-labelledby="f5t">
+          <title id="f5t">Figure 05: inspection loop — the annual event calendar orbiting the finished structure</title>
+          <path class="blue-line draw" d="M20 260 H400"/>
+          <rect class="blue-line draw node-fill" x="165" y="140" width="90" height="120"/>
+          <path class="blue-line draw" d="M165 140 L210 108 L255 140"/>
+          <ellipse class="blue-line draw dashed" cx="210" cy="185" rx="150" ry="80"/>
+          <circle class="blue-line draw thin node-fill" cx="60" cy="185" r="12"/>
+          <circle class="blue-line draw thin node-fill" cx="210" cy="105" r="12"/>
+          <circle class="blue-line draw thin node-fill" cx="360" cy="185" r="12"/>
+          <circle class="blue-line draw thin node-fill" cx="210" cy="265" r="12"/>
+          <text class="fade-label" x="60" y="164" text-anchor="middle" font-size="8">TUESDAY 2</text>
+          <text class="fade-label" x="210" y="88" text-anchor="middle" font-size="8">DORUBASH ×3</text>
+          <text class="fade-label" x="360" y="164" text-anchor="middle" font-size="8">THE VIXXIES</text>
+          <text class="fade-label" x="210" y="292" text-anchor="middle" font-size="8">VIXX24</text>
+          <path class="dim draw" marker-start="url(#a1)" marker-end="url(#a1)" d="M60 40 H360"/>
+          <text class="dim-text fade-label" x="210" y="32" text-anchor="middle">FIG 05 — MAINTENANCE ORBIT, 17 EVENTS / YR</text>
+        </svg>
+      </div>
+      <div class="fig-copy">
+        <p class="no">FIG 05 / 05</p>
+        <h2 id="f5h">Inspect on a public schedule.</h2>
+        <p><strong>Buildings need inspections; so do strategies.</strong> The community calendar is the maintenance contract: Tuesday 2 every month, three DOruBash conferences, the vixxies to celebrate what got built, and vixx24 to fund what's next. You're never more than a few weeks from a room that will look at your work honestly.</p>
+        <p class="spec">Output: momentum · 17 events / yr · community forum always open</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="titleblock" aria-label="Drawing title block">
+    <div class="tb-cell"><span>Project</span><b>The vixxiv method — five figures</b></div>
+    <div class="tb-cell"><span>Project No.</span><b>VI-XX-IV</b></div>
+    <div class="tb-cell"><span>Scale</span><b>NTS</b></div>
+    <div class="tb-cell"><span>Sheet</span><b>2 / 3</b></div>
+    <div class="tb-cell"><span>Drawn by</span><b>The community</b></div>
+    <div class="tb-cell"><span>Checked by</span><b>Doers, not gurus</b></div>
+    <div class="tb-cell"><span>Revision</span><b>REV C — 2026</b></div>
+    <div class="tb-cell"><span>Index</span><b><a href="./index.html">SHT 1</a> · <a href="./guide.html">SHT 3</a> · <a href="../index.html">← Showcase</a></b></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var xv = document.getElementById('xhv'),
+      xh = document.getElementById('xhh'),
+      ro = document.getElementById('readout');
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', function (e) {
+      var x = e.clientX, y = e.clientY;
+      xv.style.transform = 'translateX(' + x + 'px)';
+      xh.style.transform = 'translateY(' + y + 'px)';
+      var rx = x + 14, ry = y + 14;
+      if (rx > window.innerWidth - 130) rx = x - 130;
+      if (ry > window.innerHeight - 40) ry = y - 40;
+      ro.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
+      ro.textContent = 'X ' + String(Math.round(x)).padStart(4, '0') +
+                       ' · Y ' + String(Math.round(y + window.scrollY)).padStart(4, '0') + ' MM';
+    }, { passive: true });
+  }
+
+  var strokes = Array.prototype.slice.call(document.querySelectorAll('.draw'));
+  strokes.forEach(function (el) {
+    var len = 0;
+    try { len = el.getTotalLength(); } catch (err) { len = 0; }
+    if (!len) {
+      try { var b = el.getBBox(); len = 2 * (b.width + b.height) || 300; }
+      catch (err2) { len = 300; }
+    }
+    if (!reduced) {
+      el.style.strokeDasharray = len + ' ' + len;
+      el.style.strokeDashoffset = len;
+    }
+  });
+
+  if (reduced) {
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (s) { s.classList.add('drawn'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.fade-label'), function (t) { t.style.transition = 'none'; });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var svg = entry.target;
+        svg.classList.add('drawn');
+        Array.prototype.forEach.call(svg.querySelectorAll('.draw'), function (el, i) {
+          el.style.transitionDelay = (i * 0.09) + 's';
+          el.style.strokeDashoffset = '0';
+        });
+        io.unobserve(svg);
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(document.querySelectorAll('svg'), function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

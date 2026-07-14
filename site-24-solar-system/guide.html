@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — vixxiv Orbital Year</title>
+<meta name="description" content="How the vixxiv Orbital Year was built: Three.js sprites, Kepler-scaled orbits, hand-rolled camera controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unica+One&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --space:#05060f; --sun:#ffd27a; --lav:#e8e6f5;
+    --dim:rgba(232,230,245,.6); --line:rgba(232,230,245,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--space);color:var(--lav);
+    font-family:'Space Grotesk',sans-serif;font-weight:300;
+    background-image:radial-gradient(circle at 80% 6%, rgba(255,210,122,.08), transparent 34%);
+    min-height:100vh;
+  }
+  a:focus-visible{outline:2px solid var(--sun);outline-offset:3px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.1rem 1.6rem;border-bottom:1px solid var(--line);
+  }
+  .mark{
+    font-family:'Unica One',sans-serif;font-size:1.5rem;letter-spacing:.34em;
+    color:var(--sun);text-decoration:none;text-shadow:0 0 22px rgba(255,210,122,.55);
+  }
+  nav{display:flex;gap:1.5rem;}
+  nav a{
+    font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--dim);text-decoration:none;transition:color .3s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--lav);}
+  main{max-width:740px;margin:0 auto;padding:2.8rem 1.4rem 5rem;}
+  .k{font-size:.68rem;letter-spacing:.34em;text-transform:uppercase;color:var(--sun);}
+  h1{
+    font-family:'Unica One',sans-serif;font-weight:400;
+    font-size:clamp(1.9rem,5.4vw,2.9rem);letter-spacing:.14em;text-transform:uppercase;
+    margin:.3rem 0 1rem;
+  }
+  .lede{font-size:1.08rem;line-height:1.7;color:var(--dim);margin-bottom:2.6rem;}
+  h2{
+    font-family:'Unica One',sans-serif;font-weight:400;font-size:1.2rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--lav);
+    margin:2.5rem 0 .9rem;padding-top:1.6rem;border-top:1px solid var(--line);
+  }
+  p{font-size:1rem;line-height:1.7;color:var(--dim);margin-bottom:1rem;}
+  strong{color:var(--lav);font-weight:500;}
+  em{color:var(--sun);font-style:normal;}
+  code{
+    font-family:ui-monospace,Consolas,monospace;font-size:.83rem;
+    background:rgba(232,230,245,.07);padding:.08rem .4rem;color:var(--sun);border-radius:3px;
+  }
+  ul{margin:0 0 1rem 1.3rem;font-size:1rem;line-height:1.7;color:var(--dim);}
+  li{margin-bottom:.5rem;}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.2rem 0 1.6rem;}
+  .sw{width:120px;}
+  .sw .chip{height:56px;border-radius:4px;border:1px solid var(--line);}
+  .sw p{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin:.35rem 0 0;color:var(--dim);}
+  .sw p b{display:block;font-family:ui-monospace,Consolas,monospace;font-weight:400;font-size:.7rem;color:rgba(232,230,245,.4);}
+  footer{
+    text-align:center;padding:2rem 1.4rem 2.6rem;border-top:1px solid var(--line);
+    font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);
+  }
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The System</a>
+    <a href="./orbits.html">Ephemeris</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="k">Build Methodology · Site 24</p>
+  <h1>Assembling the System</h1>
+  <p class="lede">Concept: the vixxiv calendar is literally a system of bodies held by one gravity — twelve small fast rituals, three seasonal planets, one ringed ceremony, one comet that swings close for 24 hours and leaves a tail. Three.js r128 renders it; everything else — controls, physics, textures — is hand-rolled.</p>
+
+  <h2>The sun without a shader</h2>
+  <p>The vixxiv sun is <strong>three additive-blended sprites</strong> sharing two canvas-generated radial-gradient textures (a hot 256px core, a warm halo). The middle layer breathes at 1.4&nbsp;Hz while the outer counter-breathes (<code>2 − pulse</code>), which reads as coronal shimmer for the cost of two <code>scale.set</code> calls. A <code>PointLight</code> at the origin lights the Lambert bodies, so every planet has a genuine day side facing the community.</p>
+
+  <h2>Seventeen bodies, Kepler-ish</h2>
+  <ul>
+    <li><strong>12 moons (Tuesday 2)</strong> — 0.85-unit spheres at radii 22→50.6, phased 30° apart like clock numerals.</li>
+    <li><strong>3 planets (DOruBash)</strong> — Primavera (spring green, r=72), Verano (amber, r=90), Invierno (ice blue, r=108).</li>
+    <li><strong>The vixxies</strong> — an amethyst jewel at r=132 wearing a gold <code>RingGeometry</code> tilted 20°.</li>
+    <li><strong>vixx24</strong> — a comet on a true ellipse (a=165, e=0.62) evaluated with the conic equation <code>r = a(1−e²)/(1+e·cosθ)</code>, angular rate scaled ≈1/r<sup>3/2</sup> so it whips through perihelion — equal-areas behaviour, eyeballed honestly.</li>
+  </ul>
+  <p>Circular bodies obey <em>Kepler’s third law</em>: <code>ω = k·r<sup>−3/2</sup></code>. The time-flow slider (0–8×) multiplies one global <code>dt</code>, so relative periods always stay lawful. Orbits are faint <code>LineLoop</code> rings; the comet’s ellipse is sampled from the same conic at 200 points.</p>
+
+  <h2>The comet tail</h2>
+  <p>A 90-slot ring buffer of past positions feeds a dynamic <code>BufferGeometry</code> rendered as additive <code>Points</code> with per-vertex colors fading warm-white → nothing along the history. Because additive blending treats dark as transparent, vertex color <em>is</em> the alpha ramp — no custom shader required.</p>
+
+  <h2>Hand-rolled controls (no OrbitControls)</h2>
+  <p>The camera lives in spherical coordinates <code>(yaw, pitch, dist)</code> with lerped targets (k=0.085). Pointer events drive it: one pointer drags yaw/pitch (pitch clamped ±1.35&nbsp;rad), two pointers pinch-zoom via inter-pointer distance ratio, and <code>wheel</code> zooms multiplicatively, clamped 46–520. The two starfield layers (1,400 far / 500 near points, spherical-shell distributed) counter-rotate at 2% and 6% of camera yaw — cheap, convincing parallax.</p>
+
+  <h2>Hover ephemeris cards</h2>
+  <p>A <code>Raycaster</code> tests the 17 pickable meshes once per frame (only when the pointer actually moved); the hit body’s event card — name, class, human copy — follows the cursor as a DOM element, springing in with a cubic-bezier scale/fade.</p>
+
+  <h2>Type &amp; palette</h2>
+  <p><em>Unica One</em> — condensed instrument-panel caps — for headings and the wordmark; <em>Space Grotesk</em> light for running text. The palette is one warm sun against cold space, with each body class keeping its own signal color.</p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#05060f"></div><p>deep space<b>#05060f</b></p></div>
+    <div class="sw"><div class="chip" style="background:#ffd27a"></div><p>sun gold<b>#ffd27a</b></p></div>
+    <div class="sw"><div class="chip" style="background:#a8d8e8"></div><p>moon ice<b>#a8d8e8</b></p></div>
+    <div class="sw"><div class="chip" style="background:#6fd98a"></div><p>primavera<b>#6fd98a</b></p></div>
+    <div class="sw"><div class="chip" style="background:#ffb347"></div><p>verano<b>#ffb347</b></p></div>
+    <div class="sw"><div class="chip" style="background:#8fc9ff"></div><p>invierno<b>#8fc9ff</b></p></div>
+    <div class="sw"><div class="chip" style="background:#b06ee8"></div><p>vixxies<b>#b06ee8</b></p></div>
+    <div class="sw"><div class="chip" style="background:#e8e6f5"></div><p>readout<b>#e8e6f5</b></p></div>
+  </div>
+
+  <h2>Performance, fallback, accessibility</h2>
+  <ul>
+    <li><code>setPixelRatio</code> capped at 2; ~1,900 star points and 17 low-poly spheres render far under budget; the loop halts on <code>document.hidden</code>.</li>
+    <li><strong>WebGL fallback</strong>: a pre-flight <code>getContext('webgl')</code> probe (plus a THREE presence check) swaps the canvas for a styled static roster of all 17 events — never a blank page.</li>
+    <li><code>prefers-reduced-motion</code>: time flow starts at 0× (the system holds station; the slider can still wake it deliberately), sun breathing and axial spin stop.</li>
+    <li>Canvas has a descriptive <code>aria-label</code>; the slider is a real labelled <code>input[type=range]</code>; the ephemeris page repeats every body as an honest data table.</li>
+  </ul>
+</main>
+
+<footer>vixxiv · seventeen lights in orbit · done with you, not for you</footer>
+</body>
+</html>

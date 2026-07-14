@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Zen Garden (site 20)</title>
+<meta name="description" content="How the raked-sand zen garden was built: raw WebGL sine-field shader, trail-texture raking, canvas enso, and a breathing motion language.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;600&family=Karla:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sand:#ece7da; --sand-deep:#ddd6c4;
+    --ink:#1f1d1a; --ink-soft:#57524a;
+    --vermilion:#d34e2a; --stone:#8d8a7f;
+    --breath:cubic-bezier(.4,0,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Karla',sans-serif;font-weight:300;color:var(--ink);overflow-x:hidden;
+    background:
+      repeating-linear-gradient(94deg, rgba(31,29,26,.04) 0 2px, transparent 2px 14px),
+      radial-gradient(140% 110% at 50% 0%, var(--sand) 55%, var(--sand-deep));
+    background-attachment:fixed;
+  }
+  ::selection{background:var(--vermilion);color:#fff}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--vermilion);outline-offset:5px}
+
+  header{display:flex;justify-content:space-between;align-items:baseline;padding:2rem clamp(1.4rem,5vw,4rem)}
+  .wordmark{font-family:'Zen Old Mincho',serif;font-weight:600;font-size:1.25rem;letter-spacing:.24em;text-decoration:none}
+  nav{display:flex;gap:clamp(1.1rem,3vw,2.4rem);font-size:.66rem;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft)}
+  nav a{text-decoration:none;padding-bottom:.3em;border-bottom:1px solid transparent;transition:border-color 1.2s var(--breath),color 1.2s var(--breath)}
+  nav a:hover{border-color:var(--vermilion);color:var(--ink)}
+
+  main{max-width:700px;margin:0 auto;padding:clamp(2.5rem,8vh,5rem) 1.4rem 7rem}
+  .kicker{font-size:.66rem;letter-spacing:.5em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:1.8rem}
+  h1{font-family:'Zen Old Mincho',serif;font-weight:400;font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.32;margin-bottom:1.6rem;text-wrap:balance}
+  h1 b{font-weight:600}
+  .lede{font-size:1rem;line-height:2.2;color:var(--ink-soft);margin-bottom:2rem}
+  h2{
+    font-family:'Zen Old Mincho',serif;font-weight:400;font-size:clamp(1.3rem,3vw,1.8rem);
+    margin:3.6rem 0 1.1rem;padding-top:2.4rem;border-top:1px solid rgba(31,29,26,.18);
+  }
+  h2 span{display:block;font-family:'Karla',sans-serif;font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:var(--vermilion);margin-bottom:.7rem}
+  p{font-size:.92rem;line-height:2.15;color:var(--ink-soft);margin-bottom:1.1rem}
+  p b{color:var(--ink);font-weight:500}
+  ul{margin:0 0 1.1rem 1.15rem}
+  li{font-size:.92rem;line-height:2.05;color:var(--ink-soft);margin-bottom:.7rem}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.84em;background:rgba(31,29,26,.07);padding:.12em .45em;border-radius:2px}
+  pre{
+    background:rgba(31,29,26,.05);border-left:2px solid var(--vermilion);
+    padding:1.1rem 1.3rem;overflow-x:auto;margin:1.6rem 0;font-size:.78rem;line-height:1.9;
+  }
+  pre code{background:none;padding:0}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin:1.8rem 0}
+  .swatch{border:1px solid rgba(31,29,26,.2);background:rgba(236,231,218,.5)}
+  .swatch .chip{height:70px}
+  .swatch figcaption{padding:.65rem .8rem;font-size:.64rem;letter-spacing:.1em;line-height:1.9;color:var(--ink-soft)}
+  .swatch b{display:block;color:var(--ink);font-weight:500}
+
+  footer{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    padding:2.4rem clamp(1.4rem,5vw,4rem) 3rem;
+    font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  footer a{text-decoration:none;border-bottom:1px solid transparent;transition:all 1.2s var(--breath)}
+  footer a:hover{color:var(--ink);border-color:var(--vermilion)}
+  @media (max-width:640px){nav{gap:.8rem;font-size:.58rem;letter-spacing:.22em}}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv — garden home">vixxiv</a>
+  <nav aria-label="Site">
+    <a href="./index.html">The Garden</a>
+    <a href="./approach.html">The Path</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">build methodology · site 20</p>
+  <h1>Raking light across sand: <b>how the garden was built.</b></h1>
+  <p class="lede">Site 20 makes vixxiv's calmest claim — that digital transformation should move at a breathing pace — physically true. The whole viewport is a raked-sand shader; your cursor is the rake; the grooves heal slowly, on their own schedule. Nothing on this site moves faster than four seconds.</p>
+
+  <h2><span>note 01</span>Concept narrative</h2>
+  <p>A karesansui garden is maintained transformation: the same sand, endlessly re-raked with intention. That's the anti-launch-date argument vixxiv makes to businesses panicked about AI. So the interaction budget is tiny and deliberate — rake the sand, watch it heal, read one breathing line of copy at a time. The enso, drawn imperfect and nearly closed on load, is the thesis mark: complete enough, on purpose.</p>
+
+  <h2><span>note 02</span>The sand shader</h2>
+  <p>The sand is a single full-screen triangle rendered with <b>raw WebGL</b> (no Three.js) and one fragment shader:</p>
+  <ul>
+    <li><b>Parallel ripple ridges via layered sine fields</b> — a base band function <code>sin(dot(p, dir) · 78 + warp · 2.4)</code>, where <code>dir</code> rotates slowly across the plane (value-noise-driven angle, ±0.42 rad) so the rake lines meander like real strokes, and <code>warp</code> is two octaves of value noise (2.6× and 6×) that kinks the ridges organically. <code>pow(ridge, 1.5)</code> sharpens crests.</li>
+    <li><b>Soft top light</b> — crests are lightened, valleys receive a cool shadow tint; a wide radial vignette (<code>smoothstep</code> on distance from a point above centre) keeps the garden's light coming gently from the top.</li>
+    <li><b>Grain</b> — a per-fragment hash subtracts up to 4.5% brightness, giving the sand its tooth without any texture asset.</li>
+  </ul>
+
+  <h2><span>note 03</span>Raking and healing</h2>
+  <p>The cursor's grooves live in a 256×256 offscreen 2D canvas — white strokes on black — uploaded each frame as a <code>LUMINANCE</code> texture the shader samples:</p>
+  <pre><code>// three tines of the rake, offset along the stroke normal
+for (k = -1; k <= 1; k++) drawLine(prev + n·k·4.5, curr + n·k·4.5);
+
+// healing: the garden slowly forgets (per frame)
+tctx.fillStyle = 'rgba(0,0,0,0.016)';
+tctx.fillRect(0, 0, 256, 256);</code></pre>
+  <p>In the shader, the mask value deepens the sand (<code>col *= 1 − m·0.24</code>) while its screen-space gradient (four extra texture taps) lights the groove's upper lip and shades the lower — instant embossing with no normal map. Because healing is an exponential fade, fresh grooves are crisp and old ones dissolve back into the ripple pattern over ~40 seconds, matching the copy's claim that "the garden heals in its own time". Pointer events drive it, so a finger drag rakes on touch screens too.</p>
+
+  <h2><span>note 04</span>The enso</h2>
+  <p>Drawn on load onto a transparent 440px canvas: ~300 overlapping vermilion discs placed along a wobbling arc (radius perturbed by two incommensurate sines), with width shaped by a soft-entry <code>sin</code> ramp and a "dry brush" decay over the final 18% of the sweep, plus off-axis bristle flecks every third step. The reveal animates over 2.6s with cubic ease-out, drawing only the newly-revealed arc span each frame (no redraws). The circle stops at 1.86π — the enso's gap, left open by tradition and by us.</p>
+
+  <h2><span>note 05</span>Motion language</h2>
+  <ul>
+    <li><b>Nothing under four seconds.</b> Copy phrases breathe in and out on a 12s cycle with 4s opacity transitions (<code>cubic-bezier(0.4, 0, 0.2, 1)</code>); scroll reveals take 4s; hover states take 1.2–1.4s. The only "fast" thing on the site is the user's own hand.</li>
+    <li><b>Stones as punctuation</b> — soft SVG blobs (radial-gradient fills, hand-drawn béziers) with long skewed radial-gradient shadows anchor the composition; the path page reuses them as the five method steps, each carrying a single kanji (座 観 耕 放 帰 — sit, see, tend, release, return).</li>
+    <li><b>Enormous whitespace</b> — the hero column occupies under a third of the viewport; sections are separated by 16vh+ of raked sand doing nothing, audibly on purpose.</li>
+  </ul>
+
+  <h2><span>note 06</span>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#ece7da"></div><figcaption><b>#ECE7DA</b>sand</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#ddd6c4"></div><figcaption><b>#DDD6C4</b>sand, shaded</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#1f1d1a"></div><figcaption><b>#1F1D1A</b>sumi ink</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#57524a"></div><figcaption><b>#57524A</b>soft ink</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#8d8a7f"></div><figcaption><b>#8D8A7F</b>stone grey</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#d34e2a"></div><figcaption><b>#D34E2A</b>vermilion — enso only</figcaption></figure>
+  </div>
+  <p>Vermilion appears exactly where a seal would: the enso, rules, and focus states. Everything else is sand and ink.</p>
+
+  <h2><span>note 07</span>Type system</h2>
+  <p><b>Zen Old Mincho</b> carries headlines and the wordmark — a Mincho whose brush-rooted strokes sit naturally beside an enso without pastiche. <b>Karla 300</b> handles body copy and spaced-caps wayfinding, keeping the prose modern and unsentimental. Kanji on the path stones are set in the Mincho at weight 600, one character per stone.</p>
+
+  <h2><span>note 08</span>Performance &amp; resilience</h2>
+  <ul>
+    <li>One draw call per frame (a single triangle); the fragment shader costs 4 noise evaluations + 5 texture taps. The 256² trail upload is ~65 KB/frame — trivial. <code>devicePixelRatio</code> capped at 2.</li>
+    <li>rAF loop cancelled on <code>document.hidden</code>; the enso animation self-terminates; interval-driven copy breathing is the only persistent timer.</li>
+    <li><b>Reduced motion</b>: the shader renders one static frame (raked, unrakeable), the enso draws instantly and completely, copy shows a single phrase, reveals are pre-revealed. Stillness is, conveniently, this site's aesthetic.</li>
+    <li><b>WebGL fallback</b>: a CSS layer of repeating diagonal ripple gradients over the sand radial sits permanently beneath the canvas; if context creation or shader compilation fails, the canvas hides and the garden remains — flat, but present. Shader compile status is actually checked, not assumed.</li>
+    <li>approach.html and this page are CSS-only (the ripple background is the same fallback gradient), so the content pages cost nothing and still read as the same garden.</li>
+  </ul>
+</main>
+
+<footer>
+  <span>© 2026 vixxiv · vi—xx—iv · the same forwards and back</span>
+  <span><a href="./index.html">the garden</a> · <a href="./approach.html">the path</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+</body>
+</html>

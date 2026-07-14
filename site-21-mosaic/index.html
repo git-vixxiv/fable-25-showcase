@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — The Mosaic</title>
+<meta name="description" content="vixxiv as a living mosaic — every sponsor, every event, every member a hand-set tessera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grout:#0d0b10;
+    --emerald:#0f6e57;
+    --sapphire:#1d4e8f;
+    --amethyst:#663d9e;
+    --ruby:#8d1e3e;
+    --gold:#d4af37;
+    --gold-bright:#f0d67a;
+    --ivory:#efe8d8;
+    --panel:rgba(13,11,16,0.78);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--grout);
+    color:var(--ivory);
+    font-family:'Cormorant Garamond',serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  canvas#mosaic{position:fixed;inset:0;display:block;cursor:pointer;}
+  /* ---------- chrome ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.1rem 1.6rem;
+    pointer-events:none;
+  }
+  header a{pointer-events:auto;}
+  .wordmark{
+    font-family:'Cinzel',serif;font-weight:700;font-size:1.35rem;
+    letter-spacing:.22em;color:var(--gold);text-decoration:none;
+    text-shadow:0 1px 0 rgba(0,0,0,.8);
+  }
+  .wordmark small{
+    display:block;font-family:'Cormorant Garamond',serif;font-weight:500;
+    font-size:.62rem;letter-spacing:.5em;color:var(--ivory);opacity:.65;margin-top:.15rem;
+  }
+  nav{display:flex;gap:1.4rem;align-items:center;}
+  nav a{
+    font-variant:small-caps;font-size:1.02rem;letter-spacing:.14em;
+    color:var(--ivory);text-decoration:none;opacity:.8;
+    border-bottom:1px solid transparent;transition:all .35s cubic-bezier(.16,1,.3,1);
+    pointer-events:auto;
+  }
+  nav a:hover,nav a:focus-visible{opacity:1;color:var(--gold-bright);border-bottom-color:var(--gold);}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  /* ---------- content panel ---------- */
+  .stage{
+    position:fixed;z-index:10;left:50%;bottom:11vh;transform:translateX(-50%);
+    width:min(620px,calc(100vw - 2.4rem));
+    background:var(--panel);
+    border:1px solid rgba(212,175,55,.35);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    padding:1.8rem 2.2rem 1.6rem;
+    text-align:center;
+    box-shadow:0 22px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.5);
+    transition:opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1);
+  }
+  .stage.hidden-panel{opacity:0;transform:translateX(-50%) translateY(18px);pointer-events:none;}
+  .stage::before,.stage::after{
+    content:"";position:absolute;width:9px;height:9px;background:var(--gold);
+    transform:rotate(45deg);top:-5px;
+  }
+  .stage::before{left:calc(50% - 4.5px);}
+  .stage::after{bottom:-5px;top:auto;left:calc(50% - 4.5px);}
+  .stage .kicker{
+    font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.55em;
+    color:var(--gold);text-transform:uppercase;margin-bottom:.7rem;
+  }
+  .stage h1,.stage h2{
+    font-family:'Cinzel',serif;font-weight:600;
+    font-size:clamp(1.5rem,3.6vw,2.3rem);
+    letter-spacing:.08em;line-height:1.15;margin-bottom:.7rem;color:var(--ivory);
+  }
+  .stage p{
+    font-size:clamp(1.02rem,2.2vw,1.18rem);line-height:1.55;
+    color:rgba(239,232,216,.86);font-weight:500;
+  }
+  .stage p em{color:var(--gold-bright);font-style:italic;}
+  .stage .cta{
+    display:inline-block;margin-top:1rem;
+    font-variant:small-caps;letter-spacing:.2em;font-size:1.05rem;
+    color:var(--gold-bright);text-decoration:none;
+    border:1px solid rgba(212,175,55,.5);padding:.45rem 1.4rem;
+    transition:all .35s cubic-bezier(.16,1,.3,1);
+  }
+  .stage .cta:hover,.stage .cta:focus-visible{background:rgba(212,175,55,.14);border-color:var(--gold);}
+  /* ---------- footer controls ---------- */
+  .controls{
+    position:fixed;z-index:20;left:50%;bottom:2.6vh;transform:translateX(-50%);
+    display:flex;align-items:center;gap:1.1rem;
+  }
+  .controls button{
+    background:none;border:1px solid rgba(239,232,216,.35);color:var(--ivory);
+    font-family:'Cinzel',serif;font-size:.85rem;width:2.3rem;height:2.3rem;
+    cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);
+  }
+  .controls button:hover{border-color:var(--gold);color:var(--gold-bright);}
+  .dots{display:flex;gap:.55rem;}
+  .dots span{width:7px;height:7px;transform:rotate(45deg);background:rgba(239,232,216,.28);transition:background .4s;}
+  .dots span.on{background:var(--gold);}
+  .hint{
+    position:fixed;z-index:20;top:5.4rem;left:50%;transform:translateX(-50%);
+    font-variant:small-caps;letter-spacing:.3em;font-size:.95rem;
+    color:rgba(239,232,216,.55);pointer-events:none;
+    animation:hintPulse 3.4s ease-in-out infinite;
+    text-align:center;white-space:nowrap;
+  }
+  @keyframes hintPulse{0%,100%{opacity:.35}50%{opacity:.85}}
+  .roman{
+    position:fixed;z-index:20;right:1.6rem;bottom:2.2rem;
+    font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.5em;
+    color:rgba(212,175,55,.55);pointer-events:none;
+    writing-mode:vertical-rl;
+  }
+  @media (max-width:640px){
+    header{padding:.9rem 1rem;}
+    nav{gap:.85rem;}
+    nav a{font-size:.9rem;letter-spacing:.08em;}
+    .wordmark{font-size:1.1rem;}
+    .stage{padding:1.2rem 1.1rem 1.1rem;bottom:13vh;}
+    .roman{display:none;}
+    .hint{top:auto;bottom:.7rem;font-size:.78rem;letter-spacing:.2em;}
+    .controls{bottom:5.2vh;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hint{animation:none;opacity:.6;}
+  }
+</style>
+</head>
+<body>
+<canvas id="mosaic" aria-hidden="true"></canvas>
+
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">vixxiv<small>VI · XX · IV</small></a>
+  <nav aria-label="Primary">
+    <a href="./sponsors.html">Sponsors</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<p class="hint" id="hint">click the mosaic to turn the page</p>
+
+<main class="stage" id="stage" aria-live="polite">
+  <p class="kicker" id="stageKicker">The Atrium</p>
+  <h1 id="stageTitle">Every piece, set by hand.</h1>
+  <p id="stageBody">vixxiv is an AI strategy &amp; digital transformation agency built as a <em>done-with-you</em> community. No single stone carries the picture — but step back, and there we all are.</p>
+  <a class="cta" id="stageCta" href="./sponsors.html">View the sponsor medallions</a>
+</main>
+
+<div class="controls" role="group" aria-label="Mosaic sections">
+  <button id="prevBtn" aria-label="Previous section">‹</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button id="nextBtn" aria-label="Next section">›</button>
+</div>
+
+<div class="roman" aria-hidden="true">VI · XX · IV</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('mosaic');
+  var ctx = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+
+  /* ---------------- content sections ---------------- */
+  var SECTIONS = [
+    { kicker:"The Atrium", title:"Every piece, set by hand.",
+      body:'vixxiv is an AI strategy & digital transformation agency built as a <em>done-with-you</em> community. No single stone carries the picture — but step back, and there we all are.',
+      cta:{label:"View the sponsor medallions", href:"./sponsors.html"} },
+    { kicker:"The Community", title:"Doers, not gurus.",
+      body:'An active blog, a working forum, the vixxiv podcast and DOru.tv — video made by people who actually <em>do</em> the things they teach. Done with you, never for you.',
+      cta:null },
+    { kicker:"The Calendar", title:"Seventeen lights a year.",
+      body:'Twelve <em>Tuesday 2</em> meetups. Three DOruBash conferences — Primavera, Verano, Invierno. The vixxies awards. And vixx24, our 24-hour telethon. Each one a tessera in the year.',
+      cta:null },
+    { kicker:"The Workshop", title:"Strategy you can stand on.",
+      body:'AI strategy, digital transformation, branding, marketing — practiced like a craft, laid like stone. We work beside businesses that aren’t ready for an agency, until they are.',
+      cta:null },
+    { kicker:"The Patrons", title:"Sponsors in the stone.",
+      body:'The SaaS and AI companies who back vixxiv don’t buy banner space — they <em>teach</em>. Their names are set into the largest tesserae, where the light hits first.',
+      cta:{label:"Meet the sponsors", href:"./sponsors.html"} }
+  ];
+  var SPONSORS = ["LOOMWELD","STACKFERN","QUILLBASE","VANTORRA","HELIODESK","PRAXA AI","NODEWISE","BRAMBLE"];
+
+  /* ---------------- palette ---------------- */
+  // jewel families: [base hue, sat, light range]
+  var FAMILIES = [
+    {h:160,s:62,l:[16,30]},  // emerald
+    {h:214,s:58,l:[18,33]},  // sapphire
+    {h:268,s:44,l:[20,34]},  // amethyst
+    {h:340,s:60,l:[16,29]}   // ruby
+  ];
+  var GROUT = "#0d0b10";
+
+  /* ---------------- voronoi ---------------- */
+  var seeds = [], cells = [];
+  function rand(a,b){ return a + Math.random()*(b-a); }
+
+  function buildSeeds(){
+    seeds = [];
+    var target = (W < 700 ? 64 : 150);
+    // poisson-ish: jittered grid
+    var aspect = W / H;
+    var cols = Math.round(Math.sqrt(target * aspect));
+    var rows = Math.round(target / cols);
+    var cw = W / cols, ch = H / rows;
+    for (var r=0; r<rows; r++){
+      for (var c=0; c<cols; c++){
+        seeds.push({ x: (c+0.5)*cw + rand(-cw*0.42, cw*0.42),
+                     y: (r+0.5)*ch + rand(-ch*0.42, ch*0.42) });
+      }
+    }
+  }
+
+  function clipPoly(poly, mx, my, nx, ny){
+    var out = [];
+    for (var k=0; k<poly.length; k++){
+      var a = poly[k], b = poly[(k+1)%poly.length];
+      var da = (a.x-mx)*nx + (a.y-my)*ny;
+      var db = (b.x-mx)*nx + (b.y-my)*ny;
+      if (da <= 0) out.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)){
+        var t = da / (da - db);
+        out.push({ x: a.x + (b.x-a.x)*t, y: a.y + (b.y-a.y)*t });
+      }
+    }
+    return out;
+  }
+
+  function buildCells(){
+    cells = [];
+    var i, j;
+    for (i=0; i<seeds.length; i++){
+      var s = seeds[i];
+      var poly = [{x:-60,y:-60},{x:W+60,y:-60},{x:W+60,y:H+60},{x:-60,y:H+60}];
+      for (j=0; j<seeds.length; j++){
+        if (i === j) continue;
+        var o = seeds[j];
+        var dx = o.x - s.x, dy = o.y - s.y;
+        var d2 = dx*dx + dy*dy;
+        if (d2 > 260000) continue; // far seeds rarely clip; keep a safety margin
+        poly = clipPoly(poly, (s.x+o.x)/2, (s.y+o.y)/2, dx, dy);
+        if (poly.length === 0) break;
+      }
+      if (poly.length < 3) continue;
+      // centroid + area
+      var cx=0, cy=0, area=0;
+      for (j=0; j<poly.length; j++){
+        var p = poly[j], q = poly[(j+1)%poly.length];
+        var cross = p.x*q.y - q.x*p.y;
+        area += cross; cx += (p.x+q.x)*cross; cy += (p.y+q.y)*cross;
+      }
+      area /= 2; cx /= (6*area); cy /= (6*area);
+      var fam = FAMILIES[(Math.random()*FAMILIES.length)|0];
+      var l = rand(fam.l[0], fam.l[1]);
+      cells.push({
+        poly: poly, cx: cx, cy: cy, area: Math.abs(area),
+        h: fam.h + rand(-9,9), s: fam.s + rand(-8,8), l: l,
+        lift: 0, liftT: 0,
+        sh: Math.random(),          // shatter randomness
+        rotSeed: rand(-1,1),
+        label: null
+      });
+    }
+    // assign sponsor names to the largest cells (avoid edges + panel zone)
+    var candidates = cells.slice().sort(function(a,b){ return b.area - a.area; });
+    var placed = 0;
+    for (i=0; i<candidates.length && placed<SPONSORS.length; i++){
+      var cl = candidates[i];
+      if (cl.cx < 90 || cl.cx > W-90 || cl.cy < 100 || cl.cy > H-70) continue;
+      cl.label = SPONSORS[placed++];
+    }
+  }
+
+  /* ---------------- shatter / assemble ---------------- */
+  var phase = "idle";       // idle | out | in
+  var phaseT = 0;           // 0..1
+  var clickPt = {x:0, y:0};
+  var current = 0;
+  var pendingSection = 0;
+
+  function easeOutExpo(t){ return t === 1 ? 1 : 1 - Math.pow(2, -10*t); }
+  function easeInCubic(t){ return t*t*t; }
+
+  function setSection(idx){
+    current = ((idx % SECTIONS.length) + SECTIONS.length) % SECTIONS.length;
+    var s = SECTIONS[current];
+    document.getElementById('stageKicker').textContent = s.kicker;
+    var titleEl = document.getElementById('stageTitle');
+    titleEl.textContent = s.title;
+    document.getElementById('stageBody').innerHTML = s.body;
+    var cta = document.getElementById('stageCta');
+    if (s.cta){ cta.style.display = 'inline-block'; cta.textContent = s.cta.label; cta.href = s.cta.href; }
+    else { cta.style.display = 'none'; }
+    var dots = document.getElementById('dots').children;
+    for (var i=0;i<dots.length;i++) dots[i].className = (i===current ? 'on' : '');
+  }
+
+  function shatterTo(idx, px, py){
+    if (reduceMotion){
+      // gentle crossfade only
+      var st = document.getElementById('stage');
+      st.classList.add('hidden-panel');
+      setTimeout(function(){ setSection(idx); st.classList.remove('hidden-panel'); }, 320);
+      // re-tint tiles instantly
+      retint();
+      return;
+    }
+    if (phase !== 'idle') return;
+    pendingSection = idx;
+    clickPt.x = px; clickPt.y = py;
+    phase = 'out'; phaseT = 0;
+    document.getElementById('stage').classList.add('hidden-panel');
+    var hint = document.getElementById('hint');
+    if (hint) hint.style.display = 'none';
+  }
+
+  function retint(){
+    for (var i=0;i<cells.length;i++){
+      var fam = FAMILIES[(Math.random()*FAMILIES.length)|0];
+      cells[i].h = fam.h + rand(-9,9);
+      cells[i].s = fam.s + rand(-8,8);
+      cells[i].l = rand(fam.l[0], fam.l[1]);
+    }
+  }
+
+  /* ---------------- pointer ---------------- */
+  var mouse = {x:-9999, y:-9999};
+  canvas.addEventListener('pointermove', function(e){
+    mouse.x = e.clientX; mouse.y = e.clientY;
+  });
+  canvas.addEventListener('pointerleave', function(){ mouse.x = -9999; mouse.y = -9999; });
+  canvas.addEventListener('pointerdown', function(e){
+    shatterTo(current + 1, e.clientX, e.clientY);
+  });
+  document.getElementById('nextBtn').addEventListener('click', function(){ shatterTo(current+1, W/2, H/2); });
+  document.getElementById('prevBtn').addEventListener('click', function(){ shatterTo(current-1, W/2, H/2); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight') shatterTo(current+1, W/2, H/2);
+    if (e.key === 'ArrowLeft') shatterTo(current-1, W/2, H/2);
+  });
+
+  /* ---------------- draw ---------------- */
+  function drawCell(c, now){
+    var poly = c.poly;
+    // hover lift target
+    var dx = mouse.x - c.cx, dy = mouse.y - c.cy;
+    var dist = Math.sqrt(dx*dx + dy*dy);
+    var R = 170;
+    var target = dist < R ? (1 - dist/R) : 0;
+    target = target*target*(3-2*target); // smoothstep
+    c.lift += (target - c.lift) * (reduceMotion ? 1 : 0.12);
+
+    // shatter transform
+    var ox = 0, oy = 0, rot = 0, alpha = 1, scale = 1 + c.lift*0.055;
+    if (phase !== 'idle'){
+      var t = (phase === 'out') ? easeInCubic(phaseT) : (1 - easeOutExpo(phaseT));
+      var ddx = c.cx - clickPt.x, ddy = c.cy - clickPt.y;
+      var dd = Math.sqrt(ddx*ddx + ddy*ddy) || 1;
+      var force = 190 + c.sh*260;
+      ox = (ddx/dd) * t * force;
+      oy = (ddy/dd) * t * force + t*t*120*c.sh; // slight gravity
+      rot = t * c.rotSeed * 1.4;
+      alpha = 1 - t*0.92;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(c.cx + ox, c.cy + oy);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    ctx.translate(-c.cx, -c.cy);
+
+    ctx.beginPath();
+    ctx.moveTo(poly[0].x, poly[0].y);
+    for (var k=1; k<poly.length; k++) ctx.lineTo(poly[k].x, poly[k].y);
+    ctx.closePath();
+
+    var l = c.l + c.lift*14;
+    ctx.fillStyle = 'hsl(' + c.h + ',' + c.s + '%,' + l + '%)';
+    ctx.fill();
+
+    // inner bevel sheen
+    var grad = ctx.createLinearGradient(c.cx-40, c.cy-40, c.cx+40, c.cy+40);
+    grad.addColorStop(0, 'rgba(255,255,255,' + (0.10 + c.lift*0.10) + ')');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // grout line
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = GROUT;
+    ctx.stroke();
+
+    // gilded edge near cursor
+    if (c.lift > 0.02){
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(212,175,55,' + (c.lift*0.95) + ')';
+      ctx.stroke();
+    }
+
+    // engraved sponsor name
+    if (c.label){
+      var fs = Math.max(10, Math.min(15, Math.sqrt(c.area)/7));
+      ctx.font = '600 ' + fs + 'px Cinzel, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillText(c.label, c.cx, c.cy + 1);
+      ctx.fillStyle = 'rgba(240,214,122,' + (0.5 + c.lift*0.5) + ')';
+      ctx.fillText(c.label, c.cx, c.cy);
+    }
+    ctx.restore();
+  }
+
+  var lastTime = 0;
+  var running = true;
+  function frame(now){
+    if (!running) return;
+    requestAnimationFrame(frame);
+    var dt = Math.min(34, now - lastTime) / 1000;
+    lastTime = now;
+
+    if (phase === 'out'){
+      phaseT += dt / 0.62;
+      if (phaseT >= 1){
+        phaseT = 0; phase = 'in';
+        setSection(pendingSection);
+        retint();
+      }
+    } else if (phase === 'in'){
+      phaseT += dt / 0.85;
+      if (phaseT >= 1){
+        phaseT = 0; phase = 'idle';
+        document.getElementById('stage').classList.remove('hidden-panel');
+      }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = GROUT;
+    ctx.fillRect(0, 0, W, H);
+    for (var i=0; i<cells.length; i++) drawCell(cells[i], now);
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ running = false; }
+    else if (!running){ running = true; lastTime = performance.now(); requestAnimationFrame(frame); }
+  });
+
+  /* ---------------- init / resize ---------------- */
+  var resizeTimer = null;
+  function layout(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildSeeds();
+    buildCells();
+  }
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layout, 180);
+  });
+
+  // dots
+  var dotsWrap = document.getElementById('dots');
+  for (var d=0; d<SECTIONS.length; d++){
+    var sp = document.createElement('span');
+    if (d === 0) sp.className = 'on';
+    dotsWrap.appendChild(sp);
+  }
+
+  layout();
+  setSection(0);
+  if (reduceMotion){
+    // single static-ish render loop still runs but without lerp churn; fine.
+    document.getElementById('hint').textContent = 'use ‹ › to turn the page';
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

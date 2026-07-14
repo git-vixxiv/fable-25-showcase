@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Episodes — the vixxiv podcast</title>
+<meta name="description" content="Every episode of the vixxiv podcast, each with its own generated waveform fingerprint.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0d0620;--plum:#1d0f3d;--mist:#e8e2f7;--mist-dim:rgba(232,226,247,.6);
+    --coral:#ff5a66;--violet:#8c6bff;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(120% 90% at 50% -10%,#241247 0%,var(--void) 55%) fixed;
+    color:var(--mist);font-family:'Space Grotesk',system-ui,sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:clamp(1.1rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:700;letter-spacing:.3em;font-size:1.05rem;color:var(--mist);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--coral)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--mist-dim);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+    padding:.3rem 0;border-bottom:1px solid transparent;transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--mist);border-color:var(--coral)}
+  a:focus-visible{outline:2px solid var(--coral);outline-offset:4px;border-radius:4px}
+
+  .masthead{padding:clamp(3rem,7vw,5.5rem) clamp(1.2rem,6vw,5rem) 1.6rem;max-width:56rem}
+  .kicker{font-size:.76rem;letter-spacing:.5em;text-transform:uppercase;color:var(--coral);margin-bottom:1.2rem}
+  h1{font-weight:700;font-size:clamp(2.1rem,6vw,4.2rem);line-height:1.06;letter-spacing:-.01em}
+  .masthead p{margin-top:1.2rem;max-width:34rem;color:var(--mist-dim)}
+
+  .list{max-width:56rem;margin:0 auto;padding:1.5rem clamp(1.2rem,4vw,3rem) 5rem}
+  .ep{display:grid;grid-template-columns:3.4rem minmax(0,1fr) minmax(9rem,13rem) 4.2rem;gap:1.2rem;align-items:center;
+    padding:1.4rem .8rem;border-bottom:1px solid rgba(232,226,247,.12);
+    transition:background .5s var(--ease),transform .5s var(--ease)}
+  .ep:hover{background:rgba(140,107,255,.07);transform:translateX(6px)}
+  .ep .no{font-weight:700;color:var(--violet);font-size:1rem;letter-spacing:.05em}
+  .ep h2{font-weight:500;font-size:1.06rem;letter-spacing:0;margin-bottom:.25rem}
+  .ep .who{font-size:.8rem;color:var(--mist-dim)}
+  .ep canvas{width:100%;height:44px;display:block}
+  .ep .dur{font-size:.8rem;color:var(--mist-dim);text-align:right;font-variant-numeric:tabular-nums}
+  .ep:hover h2{color:var(--coral)}
+
+  .note{max-width:56rem;margin:0 auto;padding:0 clamp(1.2rem,4vw,3rem) 5rem;color:var(--mist-dim);font-size:.85rem}
+  .note b{color:var(--mist);font-weight:500}
+  .note a{color:var(--coral)}
+
+  footer{border-top:1px solid rgba(232,226,247,.12);display:flex;justify-content:space-between;gap:1.5rem;
+    flex-wrap:wrap;padding:2.4rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-size:.78rem;letter-spacing:.14em;color:var(--mist-dim);text-decoration:none}
+  footer a:hover{color:var(--coral)}
+
+  @media (max-width:720px){
+    .ep{grid-template-columns:2.6rem minmax(0,1fr) 4rem;grid-template-rows:auto auto}
+    .ep .wavecell{grid-column:1 / -1;grid-row:2}
+    header{flex-direction:column;gap:.9rem;align-items:flex-start}
+    nav{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="the vixxiv podcast home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The Instrument</a>
+    <a href="./guide.html">How It Was Built</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="masthead">
+    <p class="kicker">the vixxiv podcast · season three</p>
+    <h1>Every voice leaves a different wave</h1>
+    <p>No two conversations vibrate the same way, so no two episode rows here look the same — each waveform below is generated from the episode number itself. Hover a row and its wave comes alive.</p>
+  </section>
+
+  <section class="list" aria-label="Episode list">
+    <article class="ep">
+      <span class="no">31</span>
+      <div><h2>The Rebrand That Took Four Tuesdays</h2><p class="who">with Marisol V., community member &amp; bakery-chain owner</p></div>
+      <div class="wavecell"><canvas data-seed="31" aria-hidden="true"></canvas></div>
+      <span class="dur">48:12</span>
+    </article>
+    <article class="ep">
+      <span class="no">30</span>
+      <div><h2>Your CRM Is Lying to You</h2><p class="who">with a sponsor engineer who fixed 40 member pipelines</p></div>
+      <div class="wavecell"><canvas data-seed="30" aria-hidden="true"></canvas></div>
+      <span class="dur">41:07</span>
+    </article>
+    <article class="ep">
+      <span class="no">29</span>
+      <div><h2>AI Strategy for a Twelve-Person Company</h2><p class="who">with Deb &amp; Kofi, live from DOruBash Verano</p></div>
+      <div class="wavecell"><canvas data-seed="29" aria-hidden="true"></canvas></div>
+      <span class="dur">55:33</span>
+    </article>
+    <article class="ep">
+      <span class="no">28</span>
+      <div><h2>We Read Your Landing Pages On Air</h2><p class="who">the community roast, moderated with love</p></div>
+      <div class="wavecell"><canvas data-seed="28" aria-hidden="true"></canvas></div>
+      <span class="dur">62:48</span>
+    </article>
+    <article class="ep">
+      <span class="no">27</span>
+      <div><h2>What vixx24 Taught Us About Stamina</h2><p class="who">the 24-hour telethon debrief, hour by hour</p></div>
+      <div class="wavecell"><canvas data-seed="27" aria-hidden="true"></canvas></div>
+      <span class="dur">44:19</span>
+    </article>
+    <article class="ep">
+      <span class="no">26</span>
+      <div><h2>The Anti-Guru Reading List</h2><p class="who">DOru.tv crossover · books by people who ship</p></div>
+      <div class="wavecell"><canvas data-seed="26" aria-hidden="true"></canvas></div>
+      <span class="dur">38:56</span>
+    </article>
+    <article class="ep">
+      <span class="no">25</span>
+      <div><h2>Winning a vixxie Without a Marketing Budget</h2><p class="who">with last year's Digital Award winners</p></div>
+      <div class="wavecell"><canvas data-seed="25" aria-hidden="true"></canvas></div>
+      <span class="dur">51:24</span>
+    </article>
+    <article class="ep">
+      <span class="no">24</span>
+      <div><h2>Done With You: the Episode</h2><p class="who">the founders on why "for you" was never on the menu</p></div>
+      <div class="wavecell"><canvas data-seed="24" aria-hidden="true"></canvas></div>
+      <span class="dur">59:02</span>
+    </article>
+  </section>
+
+  <p class="note"><b>Want the sound behind the show?</b> The front page of this site synthesizes the podcast's drone live in your browser — <a href="./index.html">go press play</a>.</p>
+</main>
+
+<footer>
+  <p>vixxiv · the podcast · episodes</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Each episode gets a fingerprint: bars whose heights come from
+     a seeded PRNG shaped by two low-frequency envelopes. */
+  var waves = [];
+  document.querySelectorAll('canvas[data-seed]').forEach(function(cv){
+    var seed = parseInt(cv.getAttribute('data-seed'), 10);
+    var rnd = mulberry32(seed * 2654435761);
+    var n = 64, heights = [], f1 = 1 + rnd() * 3, f2 = 5 + rnd() * 6, ph = rnd() * Math.PI * 2;
+    for (var i = 0; i < n; i++) {
+      var x = i / n;
+      var env = 0.35 + 0.65 * Math.abs(Math.sin(x * Math.PI * f1 + ph));
+      var jag = 0.4 + 0.6 * rnd();
+      var mid = 0.5 + 0.5 * Math.sin(x * Math.PI * 2 * f2 + ph * 2);
+      heights.push(Math.max(0.06, env * jag * (0.55 + 0.45 * mid)));
+    }
+    waves.push({ cv: cv, heights: heights, hover: 0, t: rnd() * 10, raf: null });
+  });
+
+  function draw(w, anim){
+    var cv = w.cv;
+    var rect = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cw = Math.max(1, Math.floor(rect.width * dpr)), ch = Math.floor(44 * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var Wd = rect.width, Hd = 44;
+    ctx.clearRect(0, 0, Wd, Hd);
+    var n = w.heights.length;
+    var bw = Wd / n;
+    for (var i = 0; i < n; i++) {
+      var h = w.heights[i];
+      if (anim) h *= 0.75 + 0.25 * Math.sin(w.t * 6 + i * 0.55);
+      var hh = Math.max(2, h * (Hd - 6));
+      var x = i * bw + bw * 0.22;
+      var y = (Hd - hh) / 2;
+      var mix = w.hover;
+      ctx.fillStyle = mix > 0.02
+        ? 'rgba(255,90,102,' + (0.45 + 0.55 * mix) + ')'
+        : 'rgba(140,107,255,.6)';
+      ctx.fillRect(x, y, bw * 0.56, hh);
+    }
+  }
+
+  waves.forEach(function(w){ draw(w, false); });
+  window.addEventListener('resize', function(){ waves.forEach(function(w){ draw(w, false); }); });
+
+  if (reduced) {
+    // static fingerprints; hover just recolors once
+    waves.forEach(function(w){
+      var row = w.cv.closest('.ep');
+      row.addEventListener('pointerenter', function(){ w.hover = 1; draw(w, false); });
+      row.addEventListener('pointerleave', function(){ w.hover = 0; draw(w, false); });
+    });
+    return;
+  }
+
+  waves.forEach(function(w){
+    var row = w.cv.closest('.ep');
+    var active = false;
+    function loop(){
+      if (!active && w.hover < 0.02) { w.raf = null; draw(w, false); return; }
+      w.raf = requestAnimationFrame(loop);
+      w.t += 0.016;
+      w.hover += ((active ? 1 : 0) - w.hover) * 0.12;
+      draw(w, true);
+    }
+    function kick(){ if (!w.raf) w.raf = requestAnimationFrame(loop); }
+    row.addEventListener('pointerenter', function(){ active = true; kick(); });
+    row.addEventListener('pointerleave', function(){ active = false; kick(); });
+    row.addEventListener('focusin', function(){ active = true; kick(); });
+    row.addEventListener('focusout', function(){ active = false; kick(); });
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) {
+      waves.forEach(function(w){ if (w.raf) { cancelAnimationFrame(w.raf); w.raf = null; } });
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — The Orbital Year</title>
+<meta name="description" content="The vixxiv calendar as a solar system: 17 events in orbit around one glowing community.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unica+One&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --space:#05060f;
+    --sun:#ffd27a;
+    --lav:#e8e6f5;
+    --dim:rgba(232,230,245,.6);
+    --line:rgba(232,230,245,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--space);color:var(--lav);
+    font-family:'Space Grotesk',sans-serif;font-weight:300;
+    overflow:hidden;
+  }
+  canvas#space{position:fixed;inset:0;display:block;cursor:grab;}
+  canvas#space.dragging{cursor:grabbing;}
+  a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--sun);outline-offset:3px;}
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.1rem 1.6rem;pointer-events:none;
+  }
+  header a{pointer-events:auto;}
+  .mark{
+    font-family:'Unica One',sans-serif;font-size:1.5rem;letter-spacing:.34em;
+    color:var(--sun);text-decoration:none;text-shadow:0 0 22px rgba(255,210,122,.55);
+  }
+  nav{display:flex;gap:1.5rem;}
+  nav a{
+    font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--dim);text-decoration:none;transition:color .3s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--lav);}
+  .intro{
+    position:fixed;z-index:20;left:1.6rem;bottom:6.6rem;max-width:320px;pointer-events:none;
+  }
+  .intro h1{
+    font-family:'Unica One',sans-serif;font-weight:400;
+    font-size:clamp(1.5rem,3.6vw,2.3rem);letter-spacing:.14em;line-height:1.25;
+    text-transform:uppercase;
+  }
+  .intro p{margin-top:.55rem;font-size:.92rem;line-height:1.65;color:var(--dim);}
+  .intro p b{color:var(--sun);font-weight:500;}
+  /* time console */
+  .console{
+    position:fixed;z-index:20;left:50%;bottom:1.3rem;transform:translateX(-50%);
+    display:flex;align-items:center;gap:1rem;
+    background:rgba(5,6,15,.72);border:1px solid var(--line);
+    padding:.65rem 1.2rem;border-radius:100px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .console label{
+    font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);
+    white-space:nowrap;
+  }
+  .console input[type=range]{
+    -webkit-appearance:none;appearance:none;width:150px;height:2px;
+    background:linear-gradient(90deg, rgba(255,210,122,.15), rgba(255,210,122,.7));
+    border-radius:2px;cursor:pointer;
+  }
+  .console input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--sun);box-shadow:0 0 12px rgba(255,210,122,.8);
+  }
+  .console input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;border:none;
+    background:var(--sun);box-shadow:0 0 12px rgba(255,210,122,.8);
+  }
+  .console output{
+    font-size:.72rem;letter-spacing:.1em;color:var(--sun);min-width:3.2em;text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  .hint{
+    position:fixed;z-index:20;right:1.6rem;bottom:6.6rem;text-align:right;pointer-events:none;
+    font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);line-height:2;
+  }
+  /* hover card */
+  .card{
+    position:fixed;z-index:30;pointer-events:none;opacity:0;
+    transform:translate(-50%,-120%) scale(.96);
+    transition:opacity .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1);
+    background:rgba(8,10,24,.92);border:1px solid rgba(255,210,122,.4);
+    border-radius:6px;padding:.8rem 1rem;max-width:250px;
+    box-shadow:0 12px 40px rgba(0,0,0,.6);
+  }
+  .card.show{opacity:1;transform:translate(-50%,-130%) scale(1);}
+  .card .ck{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--sun);}
+  .card .cn{font-family:'Unica One',sans-serif;font-size:1.15rem;letter-spacing:.1em;margin:.15rem 0 .3rem;text-transform:uppercase;}
+  .card .cd{font-size:.82rem;line-height:1.5;color:var(--dim);}
+  /* fallback */
+  .fallback{
+    display:none;position:fixed;inset:0;z-index:15;overflow:auto;
+    padding:7rem 1.6rem 4rem;
+    background:radial-gradient(circle at 50% 32%, rgba(255,210,122,.14), transparent 40%), var(--space);
+  }
+  .fallback.on{display:block;}
+  .fallback .fwrap{max-width:640px;margin:0 auto;}
+  .fallback h2{font-family:'Unica One',sans-serif;font-size:1.8rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1rem;}
+  .fallback p{color:var(--dim);line-height:1.7;margin-bottom:1.6rem;}
+  .fallback ul{list-style:none;}
+  .fallback li{
+    border-top:1px solid var(--line);padding:.8rem .2rem;font-size:.95rem;
+    display:flex;justify-content:space-between;gap:1rem;
+  }
+  .fallback li b{font-weight:500;color:var(--lav);}
+  .fallback li span{color:var(--dim);}
+  @media (max-width:700px){
+    header{padding:.9rem 1rem;}
+    nav{gap:.9rem;}
+    nav a{font-size:.66rem;letter-spacing:.1em;}
+    .mark{font-size:1.15rem;letter-spacing:.22em;}
+    .intro{left:1rem;bottom:7.4rem;max-width:230px;}
+    .intro p{font-size:.82rem;}
+    .hint{display:none;}
+    .console{gap:.6rem;padding:.55rem .9rem;width:calc(100vw - 2rem);justify-content:center;}
+    .console input[type=range]{width:34vw;}
+  }
+</style>
+</head>
+<body>
+<canvas id="space" aria-label="Interactive 3D orbital map of the vixxiv year. Drag to rotate, scroll or pinch to zoom, hover a body for its event."></canvas>
+
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./orbits.html">Ephemeris</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<div class="intro">
+  <h1>The Orbital Year</h1>
+  <p>Seventeen events in orbit around one community. <b>12 moons</b> of Tuesday 2, <b>3 planets</b> of DOruBash, the ringed <b>vixxies</b>, and comet <b>vixx24</b> on its long ellipse. Done with you — the gravity holds.</p>
+</div>
+
+<p class="hint" aria-hidden="true">drag · rotate<br>scroll · zoom<br>hover · event data</p>
+
+<div class="console">
+  <label for="timeScale">Time flow</label>
+  <input type="range" id="timeScale" min="0" max="8" step="0.1" value="1" aria-label="Simulation time scale">
+  <output id="timeOut" for="timeScale">1.0×</output>
+</div>
+
+<div class="card" id="card" aria-hidden="true">
+  <p class="ck" id="cardK"></p>
+  <p class="cn" id="cardN"></p>
+  <p class="cd" id="cardD"></p>
+</div>
+
+<div class="fallback" id="fallback">
+  <div class="fwrap">
+    <h2>The Orbital Year</h2>
+    <p>Your browser couldn’t start WebGL, so the live system stays parked in the hangar — but the ephemeris still holds. Seventeen vixxiv events in orbit around one community:</p>
+    <ul>
+      <li><b>Tuesday 2 × 12</b><span>monthly moons · 2nd Tuesday, 2pm</span></li>
+      <li><b>DOruBash Primavera</b><span>spring conference</span></li>
+      <li><b>DOruBash Verano</b><span>summer conference</span></li>
+      <li><b>DOruBash Invierno</b><span>winter conference</span></li>
+      <li><b>The vixxies</b><span>ringed awards livestream</span></li>
+      <li><b>vixx24</b><span>24-hour telethon comet</span></li>
+    </ul>
+    <p style="margin-top:1.6rem"><a href="./orbits.html" style="color:var(--sun)">Read the full ephemeris →</a></p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('space');
+
+  /* ---------- WebGL check ---------- */
+  var glOK = false;
+  try {
+    var testGl = document.createElement('canvas').getContext('webgl');
+    glOK = !!testGl && typeof THREE !== 'undefined';
+  } catch(e){ glOK = false; }
+  if (!glOK){
+    canvas.style.display = 'none';
+    document.getElementById('fallback').classList.add('on');
+    return;
+  }
+
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x05060f, 1);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(52, 1, 0.1, 4000);
+
+  /* ---------- canvas textures ---------- */
+  function glowTexture(inner, outer, size){
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var x = c.getContext('2d');
+    var g = x.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+    g.addColorStop(0, inner);
+    g.addColorStop(0.35, outer);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, size, size);
+    var t = new THREE.CanvasTexture(c);
+    return t;
+  }
+  var softDot = glowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.28)', 64);
+  var sunCore = glowTexture('rgba(255,246,222,1)', 'rgba(255,190,90,0.55)', 256);
+  var sunHalo = glowTexture('rgba(255,205,110,0.85)', 'rgba(255,140,60,0.22)', 256);
+
+  /* ---------- the vixxiv sun ---------- */
+  var sunGroup = new THREE.Group();
+  var s1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunCore, blending: THREE.AdditiveBlending, depthWrite: false }));
+  s1.scale.set(30, 30, 1);
+  var s2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunHalo, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8 }));
+  s2.scale.set(64, 64, 1);
+  var s3 = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunHalo, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35 }));
+  s3.scale.set(110, 110, 1);
+  sunGroup.add(s1, s2, s3);
+  scene.add(sunGroup);
+  scene.add(new THREE.PointLight(0xffd9a0, 1.6, 0, 2));
+  scene.add(new THREE.AmbientLight(0x30345a, 0.9));
+
+  /* ---------- starfield (2 parallax layers) ---------- */
+  function makeStars(count, spread, size, opacity){
+    var geo = new THREE.BufferGeometry();
+    var pos = new Float32Array(count * 3);
+    for (var i=0; i<count; i++){
+      // spherical shell distribution
+      var r = spread * (0.55 + Math.random()*0.45);
+      var th = Math.random()*Math.PI*2;
+      var ph = Math.acos(2*Math.random() - 1);
+      pos[i*3]   = r*Math.sin(ph)*Math.cos(th);
+      pos[i*3+1] = r*Math.cos(ph);
+      pos[i*3+2] = r*Math.sin(ph)*Math.sin(th);
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    var mat = new THREE.PointsMaterial({
+      map: softDot, size: size, transparent: true, opacity: opacity,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+    });
+    return new THREE.Points(geo, mat);
+  }
+  var starsFar = makeStars(1400, 1600, 3.2, 0.55);
+  var starsNear = makeStars(500, 900, 4.5, 0.8);
+  scene.add(starsFar, starsNear);
+
+  /* ---------- bodies ---------- */
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var bodies = [];   // {mesh, r, theta, omega, data} or comet special
+  var pickMeshes = [];
+
+  function addOrbitRing(radius, opacity, segments, eccentric){
+    var pts = [];
+    var n = segments || 128;
+    for (var i=0; i<n; i++){
+      var a = (i/n) * Math.PI*2;
+      if (eccentric){
+        var rr = eccentric.a * (1 - eccentric.e*eccentric.e) / (1 + eccentric.e * Math.cos(a));
+        pts.push(new THREE.Vector3(Math.cos(a)*rr, 0, Math.sin(a)*rr));
+      } else {
+        pts.push(new THREE.Vector3(Math.cos(a)*radius, 0, Math.sin(a)*radius));
+      }
+    }
+    var geo = new THREE.BufferGeometry().setFromPoints(pts);
+    var ring = new THREE.LineLoop(geo, new THREE.LineBasicMaterial({
+      color: 0xe8e6f5, transparent: true, opacity: opacity
+    }));
+    scene.add(ring);
+    return ring;
+  }
+
+  var KEPLER = 34; // omega = KEPLER / r^1.5
+
+  function addBody(opts){
+    var geo = new THREE.SphereGeometry(opts.size, 24, 18);
+    var mat = new THREE.MeshLambertMaterial({ color: opts.color, emissive: opts.emissive || 0x000000 });
+    var mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+    addOrbitRing(opts.r, opts.ringOpacity || 0.07);
+    var b = {
+      mesh: mesh, r: opts.r,
+      theta: opts.theta !== undefined ? opts.theta : Math.random()*Math.PI*2,
+      omega: KEPLER / Math.pow(opts.r, 1.5),
+      data: opts.data, comet: false
+    };
+    mesh.userData.body = b;
+    bodies.push(b);
+    pickMeshes.push(mesh);
+    return b;
+  }
+
+  // 12 Tuesday 2 moons
+  for (var m=0; m<12; m++){
+    addBody({
+      size: 0.85, color: 0xa8d8e8, r: 22 + m*2.6, theta: (m/12)*Math.PI*2,
+      data: { k:'Moon '+(m+1)+' of 12 · monthly meetup', n:'Tuesday 2 · '+MONTHS[m],
+              d:'Second Tuesday of '+MONTHS[m]+', 2:00pm. The community heartbeat — bring a problem, leave with a plan.' }
+    });
+  }
+  // 3 DOruBash planets
+  addBody({ size: 3.4, color: 0x6fd98a, r: 72, theta: 0.7,
+    data:{ k:'Planet · spring conference', n:'DOruBash Primavera', d:'The spring DOruBash. New strategies planted by people who actually do the work.' }});
+  addBody({ size: 3.9, color: 0xffb347, r: 90, theta: 2.6,
+    data:{ k:'Planet · summer conference', n:'DOruBash Verano', d:'The summer DOruBash. Full-sun sessions on AI strategy and transformation in the wild.' }});
+  addBody({ size: 3.2, color: 0x8fc9ff, r: 108, theta: 4.4,
+    data:{ k:'Planet · winter conference', n:'DOruBash Invierno', d:'The winter DOruBash. The year reviewed, the next one armed.' }});
+
+  // The vixxies — ringed jewel
+  var vx = addBody({ size: 4.4, color: 0xb06ee8, emissive: 0x2a0f45, r: 132, theta: 1.6,
+    data:{ k:'Ringed jewel · annual awards', n:'The vixxies', d:'The digital awards livestream. One night a year the work itself gets a trophy.' }});
+  var ringGeo = new THREE.RingGeometry(6.2, 10.5, 48);
+  var ringMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
+  var vRing = new THREE.Mesh(ringGeo, ringMat);
+  vRing.rotation.x = Math.PI/2 - 0.35;
+  vx.mesh.add(vRing);
+
+  // vixx24 — comet
+  var COMET = { a: 165, e: 0.62 };
+  addOrbitRing(0, 0.05, 200, COMET);
+  var cometMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.6, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xfff6de })
+  );
+  scene.add(cometMesh);
+  var cometGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: sunHalo, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8
+  }));
+  cometGlow.scale.set(10, 10, 1);
+  cometMesh.add(cometGlow);
+  var comet = {
+    mesh: cometMesh, theta: 2.2, comet: true,
+    data: { k:'Comet · 24-hour telethon', n:'vixx24', d:'The 24-hour fundraising telethon livestream. It swings close once a year, burns bright, and leaves a tail everyone remembers.' }
+  };
+  cometMesh.userData.body = comet;
+  bodies.push(comet);
+  pickMeshes.push(cometMesh);
+
+  // comet tail: dynamic points
+  var TAIL_N = 90;
+  var tailGeo = new THREE.BufferGeometry();
+  var tailPos = new Float32Array(TAIL_N * 3);
+  var tailCol = new Float32Array(TAIL_N * 3);
+  tailGeo.setAttribute('position', new THREE.BufferAttribute(tailPos, 3));
+  tailGeo.setAttribute('color', new THREE.BufferAttribute(tailCol, 3));
+  var tailMat = new THREE.PointsMaterial({
+    map: softDot, size: 3.4, vertexColors: true, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  var tail = new THREE.Points(tailGeo, tailMat);
+  scene.add(tail);
+  var tailHistory = [];
+
+  function cometRadius(theta){
+    return COMET.a * (1 - COMET.e*COMET.e) / (1 + COMET.e * Math.cos(theta));
+  }
+
+  /* ---------- custom pointer controls ---------- */
+  var yaw = 0.6, pitch = 0.42, dist = 210;
+  var tYaw = yaw, tPitch = pitch, tDist = dist;
+  var dragging = false, lastX = 0, lastY = 0;
+  var pointers = {};      // pinch tracking
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function(e){
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 1){
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.classList.add('dragging');
+      canvas.setPointerCapture(e.pointerId);
+    } else if (ids.length === 2){
+      dragging = false;
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+  });
+  canvas.addEventListener('pointermove', function(e){
+    mouseX = e.clientX; mouseY = e.clientY; mouseFresh = true;
+    if (!pointers[e.pointerId]){ return; }
+    pointers[e.pointerId].x = e.clientX;
+    pointers[e.pointerId].y = e.clientY;
+    var ids = Object.keys(pointers);
+    if (ids.length === 2){
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0){
+        tDist *= pinchDist / d;
+        tDist = Math.max(46, Math.min(520, tDist));
+      }
+      pinchDist = d;
+    } else if (dragging){
+      tYaw   -= (e.clientX - lastX) * 0.0052;
+      tPitch += (e.clientY - lastY) * 0.0042;
+      tPitch = Math.max(-1.35, Math.min(1.35, tPitch));
+      lastX = e.clientX; lastY = e.clientY;
+    }
+  });
+  function endPointer(e){
+    delete pointers[e.pointerId];
+    if (Object.keys(pointers).length === 0){
+      dragging = false;
+      canvas.classList.remove('dragging');
+    }
+    pinchDist = 0;
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function(e){
+    e.preventDefault();
+    tDist *= 1 + e.deltaY * 0.0011;
+    tDist = Math.max(46, Math.min(520, tDist));
+  }, { passive: false });
+
+  /* ---------- hover raycast ---------- */
+  var raycaster = new THREE.Raycaster();
+  raycaster.params.Points = { threshold: 2 };
+  var mouseNDC = new THREE.Vector2();
+  var mouseX = -1, mouseY = -1, mouseFresh = false;
+  var card = document.getElementById('card');
+  var hovered = null;
+
+  function updateHover(){
+    if (!mouseFresh) return;
+    mouseFresh = false;
+    mouseNDC.x = (mouseX / window.innerWidth) * 2 - 1;
+    mouseNDC.y = -(mouseY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouseNDC, camera);
+    var hits = raycaster.intersectObjects(pickMeshes, false);
+    var hit = hits.length ? hits[0].object.userData.body : null;
+    if (hit !== hovered){
+      hovered = hit;
+      if (hit){
+        document.getElementById('cardK').textContent = hit.data.k;
+        document.getElementById('cardN').textContent = hit.data.n;
+        document.getElementById('cardD').textContent = hit.data.d;
+        card.classList.add('show');
+      } else {
+        card.classList.remove('show');
+      }
+    }
+    if (hovered){
+      card.style.left = mouseX + 'px';
+      card.style.top = mouseY + 'px';
+    }
+  }
+
+  /* ---------- time console ---------- */
+  var timeScale = reduceMotion ? 0 : 1;
+  var slider = document.getElementById('timeScale');
+  var out = document.getElementById('timeOut');
+  if (reduceMotion){ slider.value = '0'; out.textContent = '0.0×'; }
+  slider.addEventListener('input', function(){
+    timeScale = parseFloat(slider.value);
+    out.textContent = timeScale.toFixed(1) + '×';
+  });
+
+  /* ---------- loop ---------- */
+  var running = true;
+  var prev = performance.now();
+  function frame(now){
+    if (!running) return;
+    requestAnimationFrame(frame);
+    var dt = Math.min(50, now - prev) / 1000;
+    prev = now;
+    var t = now / 1000;
+
+    // ease camera
+    var k = 0.085;
+    yaw += (tYaw - yaw) * k;
+    pitch += (tPitch - pitch) * k;
+    dist += (tDist - dist) * k;
+    camera.position.set(
+      dist * Math.cos(pitch) * Math.sin(yaw),
+      dist * Math.sin(pitch),
+      dist * Math.cos(pitch) * Math.cos(yaw)
+    );
+    camera.lookAt(0, 0, 0);
+
+    // starfield parallax: near layer counter-rotates slightly
+    starsNear.rotation.y = -yaw * 0.06;
+    starsNear.rotation.x = -pitch * 0.04;
+    starsFar.rotation.y = -yaw * 0.02;
+
+    // sun breathing
+    if (!reduceMotion){
+      var pulse = 1 + Math.sin(t * 1.4) * 0.05;
+      s2.scale.set(64*pulse, 64*pulse, 1);
+      s3.scale.set(110*(2-pulse), 110*(2-pulse), 1);
+    }
+
+    // bodies
+    for (var i=0; i<bodies.length; i++){
+      var b = bodies[i];
+      if (b.comet){
+        var r = cometRadius(b.theta);
+        // equal-areas-ish: faster when close
+        b.theta += dt * timeScale * 9 / (r * Math.sqrt(r) / 10 + 6);
+        b.mesh.position.set(Math.cos(b.theta)*r, 0, Math.sin(b.theta)*r);
+        // tail history
+        if (timeScale > 0 || tailHistory.length === 0){
+          tailHistory.unshift(b.mesh.position.clone());
+          if (tailHistory.length > TAIL_N) tailHistory.pop();
+        }
+        for (var ti=0; ti<TAIL_N; ti++){
+          var p = tailHistory[Math.min(ti, tailHistory.length-1)] || b.mesh.position;
+          tailPos[ti*3] = p.x; tailPos[ti*3+1] = p.y; tailPos[ti*3+2] = p.z;
+          var f = 1 - ti/TAIL_N;
+          tailCol[ti*3] = f;        // warm white → transparent-ish via additive
+          tailCol[ti*3+1] = f*0.86;
+          tailCol[ti*3+2] = f*0.6;
+        }
+        tailGeo.attributes.position.needsUpdate = true;
+        tailGeo.attributes.color.needsUpdate = true;
+      } else {
+        b.theta += dt * timeScale * b.omega;
+        b.mesh.position.set(Math.cos(b.theta)*b.r, 0, Math.sin(b.theta)*b.r);
+        if (!reduceMotion) b.mesh.rotation.y += dt * 0.4;
+      }
+    }
+
+    updateHover();
+    renderer.render(scene, camera);
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ running = false; }
+    else if (!running){ running = true; prev = performance.now(); requestAnimationFrame(frame); }
+  });
+
+  /* ---------- sizing ---------- */
+  function layout(){
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', layout);
+  layout();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

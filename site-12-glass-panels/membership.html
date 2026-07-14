@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — membership · three panes of glass</title>
+<meta name="description" content="Compare vixxiv membership tiers — Clear, Frosted, Prism — as stacked glass cards you can tilt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base:#0d1117; --slate:#161c26; --ink:#e8edf5; --dim:#8b96a8;
+    --iris-blue:#5b8cff; --iris-violet:#9b6bff; --iris-rose:#ff6bb5;
+    --edge:rgba(255,255,255,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    background:var(--base);color:var(--ink);font-family:'Outfit',sans-serif;font-weight:300;
+    overflow-x:hidden;min-height:100vh;
+  }
+  ::selection{background:var(--iris-violet);color:#fff}
+  :focus-visible{outline:2px solid var(--iris-blue);outline-offset:3px}
+  em.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+
+  .field{position:fixed;inset:-20%;z-index:0;filter:blur(90px) saturate(1.3);pointer-events:none}
+  .blob{position:absolute;border-radius:50%;opacity:.45;will-change:transform}
+  .blob.b1{width:50vw;height:50vw;left:0;top:4%;background:radial-gradient(circle, #3f6cff, transparent 66%);animation:drift1 36s ease-in-out infinite alternate}
+  .blob.b2{width:44vw;height:44vw;right:0;top:34%;background:radial-gradient(circle, #8a5cff, transparent 66%);animation:drift2 44s ease-in-out infinite alternate}
+  .blob.b3{width:38vw;height:38vw;left:30%;bottom:0;background:radial-gradient(circle, #ff5ca8, transparent 66%);animation:drift3 50s ease-in-out infinite alternate}
+  @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(12vw,10vh) scale(1.2)}}
+  @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-14vw,12vh) scale(.9)}}
+  @keyframes drift3{from{transform:translate(0,0) scale(1)}to{transform:translate(10vw,-10vh) scale(1.25)}}
+  @media (prefers-reduced-motion: reduce){.blob{animation:none !important}}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .glass{
+    position:relative;
+    background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.035) 45%, rgba(255,255,255,.07));
+    backdrop-filter:blur(22px) saturate(1.5);
+    -webkit-backdrop-filter:blur(22px) saturate(1.5);
+    border-radius:22px;border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 var(--edge), inset 0 -1px 0 rgba(0,0,0,.25);
+  }
+  .glass::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(120% 60% at 8% 0%, rgba(255,255,255,.15), transparent 55%);
+  }
+
+  header.nav{
+    position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:20;
+    display:flex;align-items:center;gap:clamp(.9rem,3vw,2.2rem);
+    padding:.65rem 1.4rem;border-radius:100px;
+    background:rgba(22,28,38,.55);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 10px 34px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18);
+    white-space:nowrap;max-width:calc(100vw - 1.6rem);
+  }
+  .nav .wordmark{font-weight:500;font-size:1.15rem;letter-spacing:.04em;text-decoration:none;color:var(--ink)}
+  .nav .wordmark span{background:linear-gradient(90deg,var(--iris-blue),var(--iris-violet),var(--iris-rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav a.link{color:var(--dim);text-decoration:none;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;transition:color .35s}
+  .nav a.link:hover{color:var(--ink)}
+
+  main{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:8.5rem clamp(1.2rem,5vw,3rem) 5rem}
+  .head{text-align:center;margin-bottom:4rem}
+  .head .kicker{font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;color:var(--dim);margin-bottom:1.2rem}
+  .head h1{font-size:clamp(2.3rem,6.5vw,4.4rem);font-weight:200;line-height:1.15}
+  .head p{color:var(--dim);max-width:56ch;margin:1.5rem auto 0;line-height:1.95}
+  .head p strong{color:var(--ink);font-weight:500}
+
+  .tilt-hint{font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:var(--dim);margin-top:1.6rem}
+
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.8rem;perspective:1100px}
+  .tier{
+    padding:2.4rem 2rem 2.2rem;transform-style:preserve-3d;will-change:transform;
+    transition:box-shadow .5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .tier:hover{box-shadow:0 44px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.32)}
+  .tier .lay{font-size:.68rem;letter-spacing:.4em;text-transform:uppercase;margin-bottom:1rem}
+  .tier h2{font-size:2rem;font-weight:200;margin-bottom:.2rem}
+  .tier .price{font-size:.95rem;color:var(--dim);margin-bottom:1.8rem}
+  .tier .price b{color:var(--ink);font-weight:500;font-size:1.5rem}
+  .tier ul{list-style:none;margin-bottom:2rem}
+  .tier li{
+    padding:.62rem 0 .62rem 1.7rem;position:relative;color:var(--dim);font-size:.88rem;line-height:1.65;
+    border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  .tier li strong{color:var(--ink);font-weight:500}
+  .tier li::before{
+    content:"";position:absolute;left:0;top:.98em;width:9px;height:9px;border-radius:50%;
+    background:linear-gradient(135deg, var(--tint,#5b8cff), rgba(255,255,255,.7));
+    box-shadow:0 0 10px var(--tint,#5b8cff);
+  }
+  .tier li.off{opacity:.38}
+  .tier li.off::before{background:rgba(255,255,255,.2);box-shadow:none}
+  .tier .join{
+    display:block;text-align:center;text-decoration:none;color:var(--ink);font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;
+    padding:.95rem;border-radius:100px;border:1px solid rgba(255,255,255,.24);
+    background:linear-gradient(135deg, color-mix(in srgb, var(--tint,#5b8cff) 26%, transparent), rgba(255,255,255,.05));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+    transition:all .4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .tier .join:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 14px 34px color-mix(in srgb, var(--tint,#5b8cff) 30%, transparent)}
+  .tier.blue{--tint:#5b8cff} .tier.violet{--tint:#9b6bff} .tier.rose{--tint:#ff6bb5}
+  .tier.blue .lay{color:var(--iris-blue)} .tier.violet .lay{color:var(--iris-violet)} .tier.rose .lay{color:var(--iris-rose)}
+  .tier .shine{ /* moving specular highlight driven by JS */
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+    background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.14), transparent 60%);
+  }
+  .tier:hover .shine{opacity:1}
+
+  /* comparison strip */
+  .compare{margin-top:5rem}
+  .compare h2{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:200;margin-bottom:.6rem}
+  .compare .kicker{font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;color:var(--dim);margin-bottom:1.1rem}
+  .table-wrap{overflow-x:auto;margin-top:2rem;border-radius:22px}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  thead th{
+    text-align:left;font-weight:400;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);
+    padding:1.1rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.14);
+  }
+  thead th.blue{color:var(--iris-blue)} thead th.violet{color:var(--iris-violet)} thead th.rose{color:var(--iris-rose)}
+  tbody th{
+    text-align:left;font-weight:400;color:var(--ink);font-size:.9rem;padding:1rem 1.2rem;
+    border-bottom:1px solid rgba(255,255,255,.07);
+  }
+  tbody td{
+    padding:1rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.07);font-size:.88rem;color:var(--dim);
+  }
+  tbody td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#5b8cff,#ff6bb5);box-shadow:0 0 10px rgba(155,107,255,.7)}
+  tbody td .dash{color:rgba(255,255,255,.2)}
+  tbody tr:hover td, tbody tr:hover th{background:rgba(255,255,255,.035)}
+
+  footer{
+    position:relative;z-index:2;text-align:center;padding:4rem 1.5rem 4.5rem;color:var(--dim);
+    font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;line-height:2.6;
+  }
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2)}
+  footer a:hover{border-bottom-color:var(--iris-rose)}
+
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    .tier{transition:none}
+    .tier .shine{display:none}
+  }
+  @media (max-width:600px){
+    .nav a.link{font-size:.66rem;letter-spacing:.08em}
+    .nav{gap:.8rem;padding:.6rem 1rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="field" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="wordmark" href="./index.html"><span>vixxiv</span></a>
+  <a class="link" href="./index.html">Home</a>
+  <a class="link" href="./guide.html">Guide</a>
+  <a class="link" href="../index.html">← Showcase</a>
+</header>
+
+<main id="main">
+  <div class="head reveal">
+    <p class="kicker">Membership</p>
+    <h1>Pick your <em class="serif">pane</em></h1>
+    <p>Every layer sees the same community. The only thing that changes is <strong>how close we're standing when the work happens.</strong> Upgrade, downgrade, pause — the glass never locks behind you.</p>
+    <p class="tilt-hint">Move your cursor over a card — the glass tilts to meet you</p>
+  </div>
+
+  <div class="tiers" role="list">
+    <article class="glass tier blue reveal" id="clear" role="listitem">
+      <div class="shine" aria-hidden="true"></div>
+      <p class="lay">Layer 01</p>
+      <h2>Clear</h2>
+      <p class="price"><b>Free</b> / forever</p>
+      <ul>
+        <li><strong>Community forum</strong> — active daily, answered by doers</li>
+        <li><strong>The blog</strong> — playbooks published after the work ships</li>
+        <li><strong>Tuesday 2</strong> — every second Tuesday, 2pm, twelve times a year</li>
+        <li class="off">DOru.tv full library</li>
+        <li class="off">DOruBash conferences</li>
+        <li class="off">Done-with-you sessions</li>
+      </ul>
+      <a class="join" href="./index.html">Start clear</a>
+    </article>
+
+    <article class="glass tier violet reveal" id="frosted" role="listitem">
+      <div class="shine" aria-hidden="true"></div>
+      <p class="lay">Layer 02</p>
+      <h2>Frosted</h2>
+      <p class="price"><b>Member</b> / month</p>
+      <ul>
+        <li>Everything in <strong>Clear</strong>, plus…</li>
+        <li><strong>DOru.tv</strong> — the full library of real builds, "like guru, but by people who actually DO"</li>
+        <li><strong>All 17 live events</strong> — DOruBash Primavera, Verano &amp; Invierno, the vixxies, vixx24</li>
+        <li><strong>Podcast backstage</strong> — extended cuts and member AMAs</li>
+        <li class="off">Done-with-you sessions</li>
+      </ul>
+      <a class="join" href="./index.html">Frost the glass</a>
+    </article>
+
+    <article class="glass tier rose reveal" id="prism" role="listitem">
+      <div class="shine" aria-hidden="true"></div>
+      <p class="lay">Layer 03</p>
+      <h2>Prism</h2>
+      <p class="price"><b>Done-with-you</b> / engagement</p>
+      <ul>
+        <li>Everything in <strong>Frosted</strong>, plus…</li>
+        <li><strong>Working sessions with our strategists</strong> — same doc, same screen, your keyboard</li>
+        <li><strong>AI strategy &amp; transformation sprints</strong> built beside your team</li>
+        <li><strong>Brand &amp; marketing reviews</strong> that end with you holding the pen</li>
+        <li><strong>Graduation plan</strong> — we measure success by your independence</li>
+      </ul>
+      <a class="join" href="./index.html">Split the light</a>
+    </article>
+  </div>
+
+  <section class="compare reveal" aria-label="Tier comparison">
+    <p class="kicker">Side by side</p>
+    <h2>The full refraction <em class="serif">table</em></h2>
+    <div class="glass table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">What you get</th>
+            <th scope="col" class="blue">Clear</th>
+            <th scope="col" class="violet">Frosted</th>
+            <th scope="col" class="rose">Prism</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Forum + blog</th><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">Tuesday 2 monthly meetup (×12)</th><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">DOru.tv full library</th><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">DOruBash Primavera · Verano · Invierno</th><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">The vixxies + vixx24 access</th><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">Podcast backstage feed</th><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">Done-with-you strategy sessions</th><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+          <tr><th scope="row">Sponsor workshops (SaaS &amp; AI partners)</th><td><span class="dash" aria-label="Not included">—</span></td><td><span class="dot" aria-label="Included"></span></td><td><span class="dot" aria-label="Included"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · done with you, not for you</p>
+  <p><a href="./index.html">Home</a> · <a href="./guide.html">Build Guide</a> · <a href="../index.html">← Showcase</a></p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- per-card lerped tilt ---- */
+  var tiers = Array.prototype.slice.call(document.querySelectorAll('.tier'));
+  var states = tiers.map(function(){ return {tx:0, ty:0, cx:0, cy:0, active:false}; });
+  var rafId = null, running = false;
+
+  tiers.forEach(function(card, i){
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      states[i].tx = (px - 0.5) * 2;   /* -1 .. 1 */
+      states[i].ty = (py - 0.5) * 2;
+      states[i].active = true;
+      card.querySelector('.shine').style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      card.querySelector('.shine').style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    });
+    card.addEventListener('pointerleave', function(){
+      states[i].tx = 0; states[i].ty = 0; states[i].active = false;
+    });
+  });
+
+  function frame(){
+    rafId = requestAnimationFrame(frame);
+    for(var i = 0; i < tiers.length; i++){
+      var s = states[i];
+      s.cx += (s.tx - s.cx) * 0.1;
+      s.cy += (s.ty - s.cy) * 0.1;
+      if(Math.abs(s.cx) > 0.001 || Math.abs(s.cy) > 0.001 || s.active){
+        tiers[i].style.transform = 'rotateY(' + (s.cx * 7).toFixed(3) + 'deg) rotateX(' + (-s.cy * 7).toFixed(3) + 'deg) translateZ(' + (s.active ? 14 : 0) + 'px)';
+      } else {
+        tiers[i].style.transform = '';
+      }
+    }
+  }
+  function start(){ if(running || reduced) return; running = true; rafId = requestAnimationFrame(frame); }
+  function stop(){ running = false; if(rafId) cancelAnimationFrame(rafId); rafId = null; }
+  if(!reduced){
+    start();
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden) stop(); else start();
+    });
+  }
+
+  /* ---- reveals ---- */
+  var els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold:0.12});
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

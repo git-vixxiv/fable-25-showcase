@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — vixxiv Ink</title>
+<meta name="description" content="How the vixxiv sumi-e site was built: procedural rice paper, dispersing ink trails, stroke-order glyph animation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{ --paper:#f2ead8; --sumi:#1c1a17; --sumi-soft:#3a362f; --seal:#b3272d; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--paper);color:var(--sumi);
+    font-family:'Zen Kaku Gothic New',sans-serif;font-weight:300;line-height:1.7;
+    overflow-x:hidden;
+  }
+  #paper{position:fixed;inset:0;z-index:-2;}
+  ::selection{background:var(--seal);color:var(--paper);}
+  a:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.2rem 1.8rem;
+  }
+  .mark{font-family:'Shippori Mincho',serif;font-weight:700;font-size:1.3rem;letter-spacing:.32em;color:var(--sumi);text-decoration:none;}
+  nav{display:flex;gap:1.6rem;}
+  nav a{
+    font-size:.82rem;letter-spacing:.24em;text-transform:uppercase;color:var(--sumi-soft);
+    text-decoration:none;border-bottom:1px solid transparent;
+    transition:border-color .4s cubic-bezier(.16,1,.3,1);
+  }
+  nav a:hover,nav a:focus-visible{border-bottom-color:var(--seal);color:var(--sumi);}
+  main{max-width:740px;margin:0 auto;padding:3rem 1.4rem 6rem;}
+  .kicker{font-size:.75rem;letter-spacing:.5em;text-transform:uppercase;color:var(--seal);margin-bottom:.8rem;}
+  h1{
+    font-family:'Shippori Mincho',serif;font-weight:500;
+    font-size:clamp(2rem,5.6vw,3.1rem);letter-spacing:.1em;line-height:1.25;margin-bottom:1rem;
+  }
+  .lede{font-size:1.14rem;color:var(--sumi-soft);margin-bottom:3rem;}
+  h2{
+    font-family:'Shippori Mincho',serif;font-weight:500;font-size:1.35rem;letter-spacing:.14em;
+    margin:2.6rem 0 .9rem;padding-top:1.8rem;position:relative;
+  }
+  h2::before{
+    content:"";position:absolute;top:0;left:0;width:74px;height:5px;
+    background:linear-gradient(90deg,var(--sumi) 60%,transparent);
+    border-radius:3px;opacity:.75;
+  }
+  p{font-size:1.02rem;color:var(--sumi-soft);margin-bottom:1rem;}
+  strong{color:var(--sumi);font-weight:500;}
+  em{color:var(--seal);font-style:normal;}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;background:rgba(28,26,23,.07);padding:.1rem .4rem;}
+  ul{margin:0 0 1rem 1.3rem;font-size:1.02rem;color:var(--sumi-soft);}
+  li{margin-bottom:.5rem;}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.2rem 0 1.6rem;}
+  .sw{width:118px;}
+  .sw .chip{height:60px;border:1px solid rgba(28,26,23,.22);}
+  .sw p{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;margin:.35rem 0 0;}
+  .sw p b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;font-weight:400;color:rgba(58,54,47,.6);letter-spacing:.03em;}
+  footer{text-align:center;padding:0 1.4rem 3rem;font-size:.78rem;letter-spacing:.34em;text-transform:uppercase;color:var(--sumi-soft);}
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<canvas id="paper" aria-hidden="true"></canvas>
+
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Ink</a>
+    <a href="./craft.html">The Craft</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build Methodology</p>
+  <h1>Grinding the Ink</h1>
+  <p class="lede">Concept: vixxiv’s anti-guru philosophy told in sumi-e — the East Asian ink-wash tradition where mastery is measured in strokes practiced, not lectures given. The page is a scroll of rice paper; the cursor is a loaded brush; each section is an ink study drawn in real stroke order as you arrive.</p>
+
+  <h2>Rice paper, procedurally</h2>
+  <p>The background is a fixed full-viewport canvas painted once per resize: a cream base (<code>#f2ead8</code>), roughly one short fiber stroke per 900&nbsp;px² alternating warm-dark and paper-white at 5–7% alpha (the crossed pulp fibers of washi), a scatter of darker flecks, and a soft radial vignette that ages the sheet’s edges. Zero image files — the texture is different on every visit, like every sheet from the mill.</p>
+
+  <h2>The dispersing ink trail</h2>
+  <p>A second fixed canvas (<code>pointer-events:&nbsp;none</code>, above the content) carries the brush. On <code>pointermove</code>, stamps are laid every ~7&nbsp;px along the movement vector with slight jitter. Each stamp is a soft <em>radial-gradient dab</em> whose starting radius is inversely proportional to cursor speed — linger and the ink pools; sweep fast and the line runs dry, exactly like a real brush.</p>
+  <p>Every frame each stamp <strong>grows</strong> (9–23&nbsp;px/s) while its alpha decays with the square of remaining life — ink feathering outward into wet paper, softening as it spreads. Stamps are pooled and capped at 420; the whole layer is a single clear-and-redraw pass, comfortably 60fps.</p>
+
+  <h2>Stroke-order glyphs</h2>
+  <p>Each section carries a kanji-scale ink study — 行 <em>gyō</em> (to do), 共 <em>tomo</em> (together), 会 <em>kai</em> (to meet), and on the Craft page 先 / 化 / 名 / 市 — hand-authored as SVG paths with round caps at 13–16&nbsp;px stroke width. On load, each path measures itself with <code>getTotalLength()</code> and arms <code>stroke-dasharray / dashoffset</code>; an <code>IntersectionObserver</code> at 45% visibility fires the draw, strokes staggered 380&nbsp;ms apart in writing order. The hero ensō draws itself the same way over 2.4&nbsp;s.</p>
+
+  <h2>The hanko</h2>
+  <p>The red seal is inline SVG passed through <code>feTurbulence</code> + <code>feDisplacementMap</code>, roughening its edges the way a stone seal bites unevenly into paper. Seal red is reserved almost exclusively for it — one accent, spent carefully.</p>
+
+  <h2>Type</h2>
+  <p><em>Shippori Mincho</em> — a Japanese Mincho serif with genuine brush-derived terminals — for the wordmark and headings; <em>Zen Kaku Gothic New</em> light for body text, quiet as pencil underdrawing. Wide letterspacing everywhere: negative space is the second pigment of sumi-e.</p>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#f2ead8"></div><p>rice paper<b>#f2ead8</b></p></div>
+    <div class="sw"><div class="chip" style="background:#1c1a17"></div><p>sumi ink<b>#1c1a17</b></p></div>
+    <div class="sw"><div class="chip" style="background:#3a362f"></div><p>diluted ink<b>#3a362f</b></p></div>
+    <div class="sw"><div class="chip" style="background:#b3272d"></div><p>seal red<b>#b3272d</b></p></div>
+  </div>
+
+  <h2>Performance &amp; accessibility</h2>
+  <ul>
+    <li><code>devicePixelRatio</code> capped at 2 on both canvases; paper repaints only on debounced resize.</li>
+    <li>Trail loop suspends on <code>document.hidden</code>; dead stamps are spliced, live count is hard-capped.</li>
+    <li><code>prefers-reduced-motion</code>: the ink trail never attaches, glyphs render fully drawn, the ensō and scroll-behavior animations are disabled.</li>
+    <li>Glyph SVGs carry <code>role="img"</code> with meaning-bearing <code>aria-label</code>s; landmarks, focus-visible seal-red outlines, and text contrast of ink on paper ≈ 12:1.</li>
+  </ul>
+</main>
+
+<footer>vixxiv · doers, not talkers · done with you, not for you</footer>
+
+<script>
+(function(){
+  "use strict";
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var paper = document.getElementById('paper');
+  var pctx = paper.getContext('2d');
+  function drawPaper(){
+    var w = window.innerWidth, h = window.innerHeight;
+    paper.width = w * DPR; paper.height = h * DPR;
+    paper.style.width = w + 'px'; paper.style.height = h + 'px';
+    pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    pctx.fillStyle = '#f2ead8'; pctx.fillRect(0, 0, w, h);
+    var i, n = Math.floor(w * h / 900);
+    for (i=0; i<n; i++){
+      var x = Math.random()*w, y = Math.random()*h;
+      var len = 6 + Math.random()*26, a = Math.random()*Math.PI;
+      pctx.strokeStyle = Math.random() < 0.5 ? 'rgba(120,105,80,0.05)' : 'rgba(255,255,250,0.07)';
+      pctx.lineWidth = 0.7;
+      pctx.beginPath(); pctx.moveTo(x, y);
+      pctx.lineTo(x + Math.cos(a)*len, y + Math.sin(a)*len); pctx.stroke();
+    }
+    n = Math.floor(w * h / 4200);
+    for (i=0; i<n; i++){
+      pctx.fillStyle = 'rgba(96,80,58,' + (0.03 + Math.random()*0.05) + ')';
+      pctx.fillRect(Math.random()*w, Math.random()*h, 1.4, 1.4);
+    }
+    var g = pctx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.35, w/2, h/2, Math.max(w,h)*0.78);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(74,60,40,0.10)');
+    pctx.fillStyle = g; pctx.fillRect(0, 0, w, h);
+  }
+  var rt = null;
+  window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(drawPaper, 160); });
+  drawPaper();
+})();
+</script>
+</body>
+</html>

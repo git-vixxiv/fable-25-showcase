@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Audio Reactive (the vixxiv podcast)</title>
+<meta name="description" content="How the audio-reactive podcast site was built: Web Audio oscillator drone, analyser-driven radial visualization, seeded waveform fingerprints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0d0620;--plum:#1d0f3d;--mist:#e8e2f7;--mist-dim:rgba(232,226,247,.6);
+    --coral:#ff5a66;--violet:#8c6bff;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(120% 90% at 50% -10%,#241247 0%,var(--void) 55%) fixed;
+    color:var(--mist);font-family:'Space Grotesk',system-ui,sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:clamp(1.1rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:700;letter-spacing:.3em;font-size:1.05rem;color:var(--mist);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--coral)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--mist-dim);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+    padding:.3rem 0;border-bottom:1px solid transparent;transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--mist);border-color:var(--coral)}
+  a:focus-visible{outline:2px solid var(--coral);outline-offset:4px;border-radius:4px}
+
+  main{max-width:50rem;margin:0 auto;padding:clamp(2.5rem,6vw,5rem) clamp(1.2rem,5vw,3rem) 6rem}
+  .kicker{font-size:.76rem;letter-spacing:.5em;text-transform:uppercase;color:var(--coral);margin-bottom:1.2rem}
+  h1{font-weight:700;font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;margin-bottom:1.2rem;letter-spacing:-.01em}
+  h2{font-weight:500;font-size:clamp(1.3rem,3vw,1.8rem);margin:3rem 0 1rem;
+    padding-top:2.2rem;border-top:1px solid rgba(232,226,247,.14)}
+  p{color:var(--mist-dim);margin-bottom:1rem}
+  strong{color:var(--mist);font-weight:500}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--coral);
+    background:rgba(255,90,102,.09);padding:.12em .4em;border-radius:4px}
+  ul{margin:0 0 1rem 1.2rem;color:var(--mist-dim)}
+  li{margin-bottom:.55rem}
+
+  .graph{border:1px solid rgba(232,226,247,.16);background:rgba(29,15,61,.45);padding:1.4rem;
+    font-family:ui-monospace,Consolas,monospace;font-size:.78rem;line-height:1.9;color:var(--mist-dim);
+    overflow-x:auto;margin:1.4rem 0;white-space:pre}
+  .graph b{color:var(--violet);font-weight:400}
+  .graph i{color:var(--coral);font-style:normal}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1rem;margin:1.4rem 0}
+  .swatch{border:1px solid rgba(232,226,247,.16);border-radius:6px;overflow:hidden}
+  .swatch .chip{height:4.2rem}
+  .swatch figcaption{padding:.6rem .8rem;font-size:.72rem;letter-spacing:.1em;color:var(--mist-dim)}
+  .swatch figcaption b{display:block;color:var(--mist);font-weight:500;letter-spacing:.16em;
+    text-transform:uppercase;font-size:.66rem;margin-bottom:.15rem}
+
+  footer{border-top:1px solid rgba(232,226,247,.12);display:flex;justify-content:space-between;gap:1.5rem;
+    flex-wrap:wrap;padding:2.4rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-size:.78rem;letter-spacing:.14em;color:var(--mist-dim);text-decoration:none;margin:0}
+  footer a:hover{color:var(--coral)}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="the vixxiv podcast home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The Instrument</a>
+    <a href="./podcast.html">Episodes</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build guide · site 09</p>
+  <h1>Audio Reactive</h1>
+  <p>Concept: <strong>the vixxiv podcast as an instrument, not a player.</strong> There is no audio file anywhere on this site. Press play and the browser itself becomes the studio — four oscillators, a slow-breathing filter, and an analyser that turns the sound into the visual identity in real time.</p>
+
+  <h2>Concept narrative</h2>
+  <p>A podcast page usually treats sound as cargo: a file, a progress bar, a download. But vixxiv's whole argument is that you make things rather than consume them — so the page synthesizes its own sound on demand. The visualization is honest, too: the coral ring is the actual waveform coming out of the analyser, and the violet halo is the actual spectrum. When the drone drifts to a new chord, you see it before you consciously hear it.</p>
+
+  <h2>The audio graph (Web Audio API, no files)</h2>
+  <div class="graph"><b>osc</b> saw −7¢ ─┐
+<b>osc</b> saw +6¢ ─┼─ gains ─→ <b>biquad lowpass</b> (700 Hz, Q4) ─→ <b>analyser</b> (fft 2048) ─→ <b>master gain</b> ─→ out
+<b>osc</b> sine   ─┤                    ↑                                            ↑
+<b>osc</b> tri +3¢ ┘         <i>LFO 0.05 Hz × 420</i>                            <i>LFO 0.023 Hz × 0.035</i></div>
+  <ul>
+    <li><strong>Detuned oscillator stack</strong>: two sawtooths detuned ±7/+6 cents beat slowly against each other; a sine carries the fundamental; a triangle adds a quiet upper voice. Individual gains balance them into a warm drone.</li>
+    <li><strong>Slow filter LFO</strong>: a 0.05 Hz oscillator modulates the lowpass cutoff by ±420 Hz — the "tide" you hear. A second 0.023 Hz LFO breathes the master level by ±0.035 so the drone never sits still.</li>
+    <li><strong>Chord evolution</strong>: every 11 seconds the four oscillators glide (<code>linearRampToValueAtTime</code>, 6-second ramps) to the next chord in a Dm → B♭ → C → F loop, so the drone slowly walks a progression without ever articulating a note.</li>
+    <li><strong>Gesture-gated</strong>: the <code>AudioContext</code> is only constructed inside the play button's click handler — no autoplay, ever. The mute toggle is always on screen (bottom-right), ramps the master gain rather than hard-cutting, and reports state via <code>aria-pressed</code>.</li>
+  </ul>
+
+  <h2>The visualization</h2>
+  <ul>
+    <li><strong>Radial waveform</strong>: 220 samples of <code>getByteTimeDomainData</code> are wrapped around a circle; each sample displaces the ring's radius. A second, quieter echo ring samples the same buffer 40 steps out of phase.</li>
+    <li><strong>Frequency halo</strong>: 96 spokes read <code>getByteFrequencyData</code> through a power-curve index (<code>(i/n)^1.6</code>) so the low end — where a drone lives — gets most of the circle.</li>
+    <li><strong>Energy core</strong>: mean spectral energy drives the radius and opacity of a coral radial-gradient core and the ambient purple wash behind everything.</li>
+    <li><strong>Beautiful before audio</strong>: the idle state feeds the exact same renderer with synthetic data — three summed sines for the ring, two for the halo — so the page breathes from the first frame. Pressing play swaps the data source, not the artwork.</li>
+    <li><strong>Episode fingerprints</strong> (podcast.html): each row's mini-waveform is generated from the episode number through a seeded <code>mulberry32</code> PRNG shaped by two low-frequency envelopes — deterministic, unique per episode, and animated on hover with a per-row rAF loop that stops itself at rest.</li>
+  </ul>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#0d0620"></div><figcaption><b>Void</b>#0D0620</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#1d0f3d"></div><figcaption><b>Midnight plum</b>#1D0F3D</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#ff5a66"></div><figcaption><b>Electric coral</b>#FF5A66</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#8c6bff"></div><figcaption><b>Halo violet</b>#8C6BFF</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#e8e2f7"></div><figcaption><b>Mist</b>#E8E2F7</figcaption></figure>
+  </div>
+
+  <h2>Performance &amp; resilience</h2>
+  <ul>
+    <li>One fullscreen 2D canvas, <code>devicePixelRatio</code> capped at 2; the frame is ~320 canvas primitives with <code>shadowBlur</code> used only on the main ring.</li>
+    <li>The rAF loop pauses on <code>document.hidden</code>; episode fingerprints each run their own loop only while hovered or focused.</li>
+    <li><strong>Reduced motion</strong>: the idle scene renders once, statically; if the user starts audio anyway, the scene refreshes at 2.5fps instead of animating — sound without spectacle.</li>
+    <li>Analyser smoothing (<code>smoothingTimeConstant 0.82</code>) keeps the ring liquid instead of jittery; the master gain always ramps, so there are no clicks on play, pause, or mute.</li>
+  </ul>
+</main>
+
+<footer>
+  <p>vixxiv · Audio Reactive build guide</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+</body>
+</html>

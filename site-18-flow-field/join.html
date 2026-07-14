@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join vixxiv — Enter the Field</title>
+<meta name="description" content="Membership in the vixxiv done-with-you community. The field converges here.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,400&family=Libre+Franklin:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#f7f5f0; --bone-95:rgba(247,245,240,.95);
+    --ink:#1a1816; --ink-soft:#4a453f; --ink-faint:#8a837a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Libre Franklin',sans-serif;font-weight:300;
+    background:var(--bone);color:var(--ink);overflow-x:hidden;min-height:100vh;
+  }
+  ::selection{background:var(--ink);color:var(--bone)}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+  #field{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
+  .page{position:relative;z-index:1}
+
+  header{display:flex;justify-content:space-between;align-items:baseline;padding:1.6rem clamp(1.2rem,4vw,3rem)}
+  .wordmark{font-family:'Fraunces',serif;font-weight:500;font-size:1.3rem;text-decoration:none;
+    background:var(--bone);box-shadow:0 0 0 .5rem var(--bone);border-radius:1px}
+  nav{display:flex;gap:clamp(1rem,3vw,2rem);font-size:.7rem;letter-spacing:.26em;text-transform:uppercase}
+  nav a{text-decoration:none;background:var(--bone);box-shadow:0 0 0 .45rem var(--bone);border-radius:1px;
+    border-bottom:1px solid transparent;transition:border-color .5s cubic-bezier(.16,1,.3,1)}
+  nav a:hover{border-color:var(--ink)}
+
+  .wrap{
+    min-height:calc(100vh - 12rem);
+    display:grid;place-items:center;
+    padding:3vh 1.2rem 8vh;
+  }
+  .formcard{
+    width:min(560px,100%);
+    background:var(--bone-95);
+    border:1px solid var(--ink);
+    padding:clamp(1.8rem,5vw,3rem);
+    box-shadow:0 0 0 6px var(--bone-95);
+  }
+  .kicker{font-size:.64rem;letter-spacing:.4em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:1rem}
+  h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.1;margin-bottom:.9rem;text-wrap:balance}
+  h1 em{font-style:italic;font-weight:400}
+  .formcard>p{font-size:.88rem;line-height:1.9;color:var(--ink-soft);margin-bottom:1.8rem}
+
+  form{display:grid;gap:1.3rem}
+  label{display:block;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.45rem}
+  input,textarea,select{
+    width:100%;font-family:'Libre Franklin',sans-serif;font-weight:300;font-size:.95rem;color:var(--ink);
+    background:transparent;border:none;border-bottom:1px solid var(--ink-faint);
+    padding:.55rem .1rem;border-radius:0;transition:border-color .5s cubic-bezier(.16,1,.3,1);
+  }
+  textarea{resize:vertical;min-height:4.4rem;line-height:1.7}
+  input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:var(--ink);border-bottom-width:2px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+  @media (max-width:520px){.two{grid-template-columns:1fr}}
+  button{
+    font-family:'Libre Franklin',sans-serif;cursor:pointer;
+    font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;
+    border:1px solid var(--ink);background:var(--ink);color:var(--bone);
+    padding:1.05rem 2rem;margin-top:.4rem;
+    transition:all .5s cubic-bezier(.16,1,.3,1);
+  }
+  button:hover{background:transparent;color:var(--ink)}
+  .fine{font-size:.68rem;line-height:1.8;color:var(--ink-faint)}
+  #thanks{display:none;text-align:center;padding:2rem 0 1rem}
+  #thanks h2{font-family:'Fraunces',serif;font-weight:300;font-size:1.7rem;margin-bottom:.8rem}
+  #thanks h2 em{font-style:italic;font-weight:400}
+  #thanks p{font-size:.88rem;line-height:1.9;color:var(--ink-soft)}
+
+  footer{
+    position:relative;z-index:1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    padding:2rem clamp(1.2rem,4vw,3rem);
+    font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint);
+    background:linear-gradient(0deg,var(--bone) 75%,rgba(247,245,240,0));
+  }
+  footer a{text-decoration:none;border-bottom:1px solid transparent}
+  footer a:hover{border-color:var(--ink);color:var(--ink)}
+  @media (max-width:640px){nav{gap:.8rem;font-size:.6rem}}
+</style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+
+<div class="page">
+  <header>
+    <a class="wordmark" href="./index.html" aria-label="vixxiv — field home">vixxiv</a>
+    <nav aria-label="Site">
+      <a href="./index.html">The Field</a>
+      <a href="./guide.html">Build Guide</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="formcard" id="formcard">
+      <p class="kicker">membership · done with you</p>
+      <h1>The field converges <em>here.</em></h1>
+      <p>Tell us where your business is. We'll tell you honestly whether the community is your next move — and if it isn't yet, we'll say that too. Doers, not closers.</p>
+
+      <form id="joinform" novalidate>
+        <div class="two">
+          <div>
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required>
+          </div>
+        </div>
+        <div>
+          <label for="f-biz">Your business, in one line</label>
+          <input id="f-biz" name="business" type="text" placeholder="e.g. 12-person logistics firm, drowning in spreadsheets">
+        </div>
+        <div>
+          <label for="f-stage">Where are you with AI?</label>
+          <select id="f-stage" name="stage">
+            <option>Curious, haven't started</option>
+            <option>Experimenting, no strategy</option>
+            <option>Have a strategy, need hands</option>
+            <option>Rebuilding after a bad agency experience</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-do">What do you want to DO — not watch — this quarter?</label>
+          <textarea id="f-do" name="goal" placeholder="We only ask because we'll actually hold you to it at Tuesday 2."></textarea>
+        </div>
+        <button type="submit">Enter the field →</button>
+        <p class="fine">This is a concept mockup — nothing is sent anywhere. In the real thing you'd get a reply from a human who has read every word.</p>
+      </form>
+
+      <div id="thanks" role="status">
+        <h2>You're in the current <em>now.</em></h2>
+        <p>Watch the ink settle around you. A real human doer would reply within a day — probably with a question, because that's how done-with-you starts.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 vixxiv — vi·xx·iv reads the same both ways</span>
+    <span><a href="./index.html">field</a> · <a href="./guide.html">build guide</a> · <a href="../index.html">← Showcase</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var canvas = document.getElementById('field');
+  var ctx = canvas.getContext('2d');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* form mock behaviour (works with or without canvas) */
+  var form = document.getElementById('joinform');
+  var thanks = document.getElementById('thanks');
+  var converged = false;
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    form.style.display = 'none';
+    thanks.style.display = 'block';
+    converged = true;
+  });
+
+  if (!ctx) { canvas.style.display = 'none'; return; }
+
+  /* ---------- improved Perlin noise ---------- */
+  var perm = new Uint8Array(512);
+  (function(){
+    var p = new Uint8Array(256), i, j, t, s = 91;
+    for (i = 0; i < 256; i++) p[i] = i;
+    function rnd(){ s = (s * 16807) % 2147483647; return s / 2147483647; }
+    for (i = 255; i > 0; i--) { j = (rnd() * (i + 1)) | 0; t = p[i]; p[i] = p[j]; p[j] = t; }
+    for (i = 0; i < 512; i++) perm[i] = p[i & 255];
+  })();
+  function fade(t){ return t * t * t * (t * (t * 6 - 15) + 10); }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+  function grad(h, x, y, z){
+    h &= 15;
+    var u = h < 8 ? x : y;
+    var v = h < 4 ? y : (h === 12 || h === 14 ? x : z);
+    return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+  }
+  function noise3(x, y, z){
+    var X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
+    x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
+    var u = fade(x), v = fade(y), w = fade(z);
+    var A = perm[X] + Y, AA = perm[A] + Z, AB = perm[A + 1] + Z;
+    var B = perm[X + 1] + Y, BA = perm[B] + Z, BB = perm[B + 1] + Z;
+    return lerp(
+      lerp(lerp(grad(perm[AA], x, y, z),     grad(perm[BA], x - 1, y, z), u),
+           lerp(grad(perm[AB], x, y - 1, z), grad(perm[BB], x - 1, y - 1, z), u), v),
+      lerp(lerp(grad(perm[AA + 1], x, y, z - 1),     grad(perm[BA + 1], x - 1, y, z - 1), u),
+           lerp(grad(perm[AB + 1], x, y - 1, z - 1), grad(perm[BB + 1], x - 1, y - 1, z - 1), u), v),
+      w);
+  }
+
+  var W = 0, H = 0, dpr = 1, TAU = Math.PI * 2;
+  var NOISE_SCALE = 0.0016, SPEED = 1.15;
+  var particles = [], tz = 0;
+  var card = document.getElementById('formcard');
+
+  function anchor(){
+    var r = card.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, rad: Math.max(r.width, r.height) * 0.62 };
+  }
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#f7f5f0';
+    ctx.fillRect(0, 0, W, H);
+    var target = Math.min(2000, Math.max(500, Math.round((W * H) / 700)));
+    particles.length = 0;
+    for (var i = 0; i < target; i++){
+      particles.push({ x: Math.random() * W, y: Math.random() * H, px: 0, py: 0, life: 150 + Math.random() * 300 });
+    }
+    if (reduced) drawStatic();
+  }
+
+  function step(){
+    tz += 0.002;
+    ctx.fillStyle = 'rgba(247,245,240,0.05)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(26,24,22,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+
+    var a0 = anchor();
+    var pull = converged ? 1.8 : 1.0;
+
+    for (var i = 0; i < particles.length; i++){
+      var pt = particles[i];
+      pt.px = pt.x; pt.py = pt.y;
+
+      var ang = noise3(pt.x * NOISE_SCALE, pt.y * NOISE_SCALE, tz) * TAU * 1.8;
+      var dx = Math.cos(ang), dy = Math.sin(ang);
+
+      /* gentle convergence on the form */
+      var mx = a0.x - pt.x, my = a0.y - pt.y;
+      var d = Math.sqrt(mx * mx + my * my) + 0.001;
+      var w = Math.min(1.2, 220 / (d + 60)) * pull;
+      if (d < a0.rad){
+        /* inside the halo: orbit rather than invade the form */
+        dx += (-my / d) * 1.1;
+        dy += ( mx / d) * 1.1;
+        dx += (-mx / d) * 0.35;
+        dy += (-my / d) * 0.35;
+      } else {
+        dx += (mx / d) * w;
+        dy += (my / d) * w;
+      }
+
+      var vl = Math.sqrt(dx * dx + dy * dy) + 1e-6;
+      pt.x += (dx / vl) * SPEED;
+      pt.y += (dy / vl) * SPEED;
+      pt.life--;
+
+      var jump = false;
+      if (pt.x < -4 || pt.x > W + 4 || pt.y < -4 || pt.y > H + 4 || pt.life <= 0){
+        pt.x = Math.random() * W; pt.y = Math.random() * H;
+        pt.life = 150 + Math.random() * 300;
+        jump = true;
+      }
+      if (!jump){
+        ctx.moveTo(pt.px, pt.py);
+        ctx.lineTo(pt.x, pt.y);
+      }
+    }
+    ctx.stroke();
+  }
+
+  function drawStatic(){
+    ctx.fillStyle = '#f7f5f0';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(26,24,22,0.2)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var a0 = anchor(), gap = 26;
+    for (var y = gap / 2; y < H; y += gap){
+      for (var x = gap / 2; x < W; x += gap){
+        var mx = a0.x - x, my = a0.y - y;
+        var d = Math.sqrt(mx * mx + my * my) + 0.001;
+        var ang = noise3(x * NOISE_SCALE, y * NOISE_SCALE, 0.4) * TAU * 1.8;
+        var dx = Math.cos(ang) + (mx / d) * 0.9;
+        var dy = Math.sin(ang) + (my / d) * 0.9;
+        var vl = Math.sqrt(dx * dx + dy * dy) + 1e-6;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + dx / vl * 9, y + dy / vl * 9);
+      }
+    }
+    ctx.stroke();
+  }
+
+  var rafId = null;
+  function loop(){ rafId = requestAnimationFrame(loop); step(); }
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', function(){ /* anchor tracks card via getBoundingClientRect each frame */ }, { passive: true });
+  resize();
+
+  if (!reduced){
+    loop();
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden){ if (rafId !== null){ cancelAnimationFrame(rafId); rafId = null; } }
+      else if (rafId === null){ loop(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

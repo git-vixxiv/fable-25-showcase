@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOruBash Verano ベラーノ — a vixxiv dreamplaza</title>
+<meta name="description" content="DOruBash Verano, the vixxiv summer conference, rendered as an endless vaporwave plaza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Noto+Sans+JP:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#2b1055;
+    --sky-mid:#7a2a8f;
+    --sky-pink:#ff6ea9;
+    --sky-orange:#ffb36b;
+    --teal:#19e3c2;
+    --lavender:#c9a5ec;
+    --ink:#1c0b33;
+    --paper:#fff4fb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    font-family:'Noto Sans JP',sans-serif;
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 34%,var(--sky-pink) 58%,var(--sky-orange) 74%,#3a1560 74.2%,#22093f 100%);
+    color:var(--paper);
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--teal);color:var(--ink)}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:2px}
+
+  /* ---------- stage ---------- */
+  #stage{position:relative;height:100vh;height:100svh;overflow:hidden}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* CSS fallback sky+checker, sits under canvas; shown alone if WebGL fails */
+  .fallback{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,var(--sky-top) 0%,#8f2f96 36%,var(--sky-pink) 60%,var(--sky-orange) 72%,transparent 72%);
+  }
+  .fallback::before{ /* banded sun */
+    content:"";position:absolute;left:50%;top:44%;width:min(46vw,340px);aspect-ratio:1;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:repeating-linear-gradient(180deg,
+      #ffd86b 0 52%, #ff8f5e 52% 58%, transparent 58% 61%,
+      #ff5f8f 61% 68%, transparent 68% 71%,
+      #ff4f9e 71% 80%, transparent 80% 84%,
+      #f43fa5 84% 100%);
+  }
+  .fallback::after{ /* checkerboard receding */
+    content:"";position:absolute;left:-60%;right:-60%;bottom:0;height:34%;
+    background:
+      repeating-linear-gradient(90deg,var(--teal) 0 60px,#0b2b3a 60px 120px),
+      repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 30px,transparent 30px 60px);
+    background-blend-mode:multiply;
+    transform:perspective(420px) rotateX(62deg);
+    transform-origin:50% 0;
+  }
+  .haze{position:absolute;inset:auto 0 24%;height:26%;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(201,165,236,.55) 55%,rgba(201,165,236,0));}
+
+  /* palms */
+  .palm{position:absolute;bottom:-2vh;width:min(34vw,320px);pointer-events:none;filter:drop-shadow(0 0 24px rgba(28,11,51,.6))}
+  .palm-l{left:-6vw;transform-origin:bottom center;animation:sway 9s ease-in-out infinite alternate}
+  .palm-r{right:-6vw;transform:scaleX(-1);transform-origin:bottom center;animation:sway 11s ease-in-out infinite alternate-reverse}
+  @keyframes sway{from{rotate:-1.6deg}to{rotate:1.8deg}}
+  @media (prefers-reduced-motion:reduce){.palm-l,.palm-r{animation:none}}
+
+  /* ---------- chrome ---------- */
+  header{
+    position:absolute;top:0;left:0;right:0;z-index:5;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.4rem clamp(1.2rem,4vw,3rem);
+  }
+  .wordmark{font-family:'Bodoni Moda',serif;font-size:1.5rem;font-weight:700;letter-spacing:.14em;text-decoration:none}
+  .wordmark small{display:block;font-family:'Noto Sans JP';font-size:.55rem;font-weight:300;letter-spacing:.5em;color:var(--lavender)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,1.8rem);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+  nav a{text-decoration:none;padding:.35rem 0;border-bottom:1px solid transparent;transition:border-color .4s cubic-bezier(.16,1,.3,1),color .4s}
+  nav a:hover{border-color:var(--teal);color:var(--teal)}
+
+  /* ---------- hero copy ---------- */
+  .hero{
+    position:absolute;inset:0;z-index:4;display:grid;place-content:center;text-align:center;
+    pointer-events:none;padding:0 1.2rem;
+  }
+  .hero>*{pointer-events:auto}
+  .kanji{font-size:clamp(.8rem,1.6vw,1rem);font-weight:300;letter-spacing:1.2em;text-indent:1.2em;color:var(--lavender);margin-bottom:1rem}
+  h1{
+    font-family:'Bodoni Moda',serif;font-weight:700;
+    font-size:clamp(2.6rem,9.5vw,7.5rem);line-height:.95;letter-spacing:.02em;
+    text-shadow:0 0 40px rgba(255,110,169,.55),0 4px 0 rgba(28,11,51,.35);
+  }
+  h1 .thin{font-weight:400;font-style:italic}
+  .sub{margin-top:1.3rem;font-size:clamp(.85rem,1.6vw,1.05rem);font-weight:300;letter-spacing:.14em;color:#ffe6f4}
+  .sub b{color:var(--teal);font-weight:500}
+  .cta-row{margin-top:2.2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .cta{
+    font-family:'Noto Sans JP';font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;
+    padding:.9rem 1.9rem;border:1px solid var(--teal);color:var(--teal);
+    background:rgba(28,11,51,.35);backdrop-filter:blur(6px);
+    transition:all .5s cubic-bezier(.16,1,.3,1);
+  }
+  .cta:hover{background:var(--teal);color:var(--ink);box-shadow:0 0 34px rgba(25,227,194,.5)}
+  .cta.ghost{border-color:rgba(255,244,251,.5);color:var(--paper)}
+  .cta.ghost:hover{background:var(--paper);color:var(--ink);box-shadow:0 0 34px rgba(255,244,251,.4)}
+
+  .scroll-hint{position:absolute;bottom:1.4rem;left:50%;transform:translateX(-50%);z-index:4;
+    font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--lavender);text-decoration:none}
+  .scroll-hint::after{content:"▽";display:block;text-align:center;margin-top:.4rem;animation:dip 2.4s ease-in-out infinite}
+  @keyframes dip{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+  @media (prefers-reduced-motion:reduce){.scroll-hint::after{animation:none}}
+
+  /* ---------- below the fold ---------- */
+  section{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:clamp(4rem,10vh,7rem) clamp(1.2rem,5vw,3rem)}
+  .eyebrow{font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;color:var(--teal);margin-bottom:1rem}
+  h2{font-family:'Bodoni Moda',serif;font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:600;line-height:1.1;margin-bottom:1.4rem}
+  .lede{font-weight:300;font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.9;max-width:56ch;color:#e9d6f7}
+  .slab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:3rem}
+  .slab{
+    border:1px solid rgba(201,165,236,.35);background:linear-gradient(160deg,rgba(255,110,169,.08),rgba(25,227,194,.06));
+    padding:1.8rem 1.5rem;backdrop-filter:blur(4px);
+    transition:transform .6s cubic-bezier(.16,1,.3,1),border-color .6s,box-shadow .6s;
+  }
+  .slab:hover{transform:translateY(-8px);border-color:var(--teal);box-shadow:0 18px 50px rgba(25,227,194,.14)}
+  .slab .jp{font-size:.65rem;letter-spacing:.4em;color:var(--lavender);font-weight:300}
+  .slab h3{font-family:'Bodoni Moda',serif;font-size:1.3rem;margin:.5rem 0 .8rem}
+  .slab p{font-weight:300;font-size:.85rem;line-height:1.8;color:#e3cdf5}
+  footer{position:relative;z-index:2;border-top:1px solid rgba(201,165,236,.25);padding:2rem clamp(1.2rem,5vw,3rem);
+    display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;font-size:.72rem;letter-spacing:.2em;color:var(--lavender)}
+  footer a{text-decoration:none}
+  footer a:hover{color:var(--teal)}
+  @media (max-width:640px){
+    nav{gap:.7rem;font-size:.62rem}
+    .palm{width:44vw}
+  }
+</style>
+</head>
+<body>
+
+<div id="stage" aria-label="Vaporwave plaza scene: banded sun over an infinite checkerboard">
+  <div class="fallback" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="haze" aria-hidden="true"></div>
+
+  <!-- palm silhouettes -->
+  <svg class="palm palm-l" viewBox="0 0 300 340" aria-hidden="true">
+    <g fill="#22093f">
+      <path d="M150 340 C144 250 148 190 158 150 L172 152 C160 196 158 258 166 340 Z"/>
+      <path d="M162 152 C120 120 70 118 30 140 C80 96 140 104 168 138 Z"/>
+      <path d="M164 148 C136 96 96 70 48 66 C110 44 162 92 174 140 Z"/>
+      <path d="M168 144 C168 88 190 46 232 26 C204 74 190 116 182 148 Z"/>
+      <path d="M170 148 C206 110 252 98 292 108 C246 122 208 140 182 158 Z"/>
+      <path d="M166 144 C176 102 210 72 254 64 C218 92 194 124 180 152 Z"/>
+      <ellipse cx="150" cy="128" rx="9" ry="12"/>
+      <ellipse cx="184" cy="136" rx="8" ry="11"/>
+    </g>
+  </svg>
+  <svg class="palm palm-r" viewBox="0 0 300 340" aria-hidden="true">
+    <g fill="#22093f">
+      <path d="M150 340 C144 250 148 190 158 150 L172 152 C160 196 158 258 166 340 Z"/>
+      <path d="M162 152 C120 120 70 118 30 140 C80 96 140 104 168 138 Z"/>
+      <path d="M164 148 C136 96 96 70 48 66 C110 44 162 92 174 140 Z"/>
+      <path d="M168 144 C168 88 190 46 232 26 C204 74 190 116 182 148 Z"/>
+      <path d="M170 148 C206 110 252 98 292 108 C246 122 208 140 182 158 Z"/>
+    </g>
+  </svg>
+
+  <header>
+    <a class="wordmark" href="../index.html" aria-label="vixxiv — back to showcase hub">vixxiv<small>ビクシブ</small></a>
+    <nav aria-label="Site">
+      <a href="./verano.html">Lineup</a>
+      <a href="./guide.html">Build&nbsp;Guide</a>
+      <a href="../index.html">←&nbsp;Showcase</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <p class="kanji" lang="ja">ベラーノ・二〇二六</p>
+    <h1>DOruBash<br><span class="thin">Verano</span></h1>
+    <p class="sub">The vixxiv summer conference · <b>July 24–26</b> · streamed live from the plaza</p>
+    <div class="cta-row">
+      <a class="cta" href="./verano.html">Enter the lineup</a>
+      <a class="cta ghost" href="#about">Why Verano</a>
+    </div>
+  </div>
+
+  <a class="scroll-hint" href="#about">Drift down</a>
+</div>
+
+<main>
+  <section id="about" aria-labelledby="about-h">
+    <p class="eyebrow">done with you, not for you · 実行</p>
+    <h2 id="about-h">Three days in the sun with people who actually do the work.</h2>
+    <p class="lede">DOruBash Verano is the summer stop of vixxiv's three annual conferences — Primavera, Verano, Invierno. No keynote gurus reading slides they didn't build. Every speaker on this plaza ships AI strategy, digital transformation, branding and marketing for real businesses, then shows you the receipts. You leave with a plan you built with us, not a pitch for one.</p>
+    <div class="slab-grid">
+      <div class="slab">
+        <p class="jp" lang="ja">コミュニティ</p>
+        <h3>Community first</h3>
+        <p>Verano is built by the vixxiv Done-With-You community — the blog, the forum, the Tuesday 2 regulars. If you've been lurking, this is where you become a doer.</p>
+      </div>
+      <div class="slab">
+        <p class="jp" lang="ja">ライブ</p>
+        <h3>Live builds, not talks</h3>
+        <p>Sessions run like DOru.tv episodes: screens shared, prompts visible, mistakes kept in. Like guru, but made by people who actually DO the things they teach.</p>
+      </div>
+      <div class="slab">
+        <p class="jp" lang="ja">スポンサー</p>
+        <h3>Sponsors who teach</h3>
+        <p>Our SaaS and AI sponsors don't get a booth — they get a workshop slot. They participate, answer hard questions, and earn the badge.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 vixxiv — VI · XX · IV</span>
+  <span><a href="./verano.html">lineup</a> · <a href="./guide.html">build guide</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var canvas = document.getElementById('scene');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function showFallback(){ canvas.style.display = 'none'; }
+
+  if (typeof THREE === 'undefined') { showFallback(); return; }
+  var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) { showFallback(); return; }
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (e) { showFallback(); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xc9a5ec, 26, 150);
+
+  var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
+  camera.position.set(0, 6, 34);
+
+  /* --- lights --- */
+  scene.add(new THREE.HemisphereLight(0xff6ea9, 0x19e3c2, 0.9));
+  var dir = new THREE.DirectionalLight(0xffe0b0, 0.8);
+  dir.position.set(-4, 10, 6);
+  scene.add(dir);
+
+  /* --- checkerboard floor --- */
+  var texCanvas = document.createElement('canvas');
+  texCanvas.width = texCanvas.height = 512;
+  var g2d = texCanvas.getContext('2d');
+  var n = 8, s = 512 / n;
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+    g2d.fillStyle = (x + y) % 2 ? '#0b2b3a' : '#19e3c2';
+    g2d.fillRect(x * s, y * s, s, s);
+  }
+  var floorTex = new THREE.CanvasTexture(texCanvas);
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+  floorTex.repeat.set(60, 60);
+  floorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  var floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(600, 600),
+    new THREE.MeshBasicMaterial({ map: floorTex })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  /* --- banded sun (shader) --- */
+  var sunUniforms = { uTime: { value: 0 } };
+  var sun = new THREE.Mesh(
+    new THREE.CircleGeometry(26, 64),
+    new THREE.ShaderMaterial({
+      uniforms: sunUniforms,
+      transparent: true,
+      fog: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: [
+        'varying vec2 vUv;',
+        'uniform float uTime;',
+        'void main(){',
+        '  vec2 p = vUv * 2.0 - 1.0;',
+        '  float d = length(p);',
+        '  if (d > 1.0) discard;',
+        '  float yy = vUv.y;',
+        '  vec3 col = mix(vec3(1.0,0.28,0.62), vec3(1.0,0.86,0.45), yy);',
+        '  float a = 1.0;',
+        '  if (yy < 0.5) {',
+        '    float band = fract(yy * 13.0 - uTime * 0.12);',
+        '    float w = (0.5 - yy) * 0.95 + 0.05;',
+        '    if (band < w) a = 0.0;',
+        '  }',
+        '  a *= smoothstep(1.0, 0.98, d);',
+        '  gl_FragColor = vec4(col, a);',
+        '}'
+      ].join('\n')
+    })
+  );
+  sun.position.set(0, 20, -140);
+  scene.add(sun);
+
+  /* --- floating primitives --- */
+  var drifters = [];
+  function addDrifter(geo, mat, px, py, pz, spin, bob) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(px, py, pz);
+    m.userData = { baseY: py, spin: spin, bob: bob, phase: Math.random() * Math.PI * 2 };
+    scene.add(m);
+    drifters.push(m);
+  }
+  var wirePink  = new THREE.MeshBasicMaterial({ color: 0xff6ea9, wireframe: true });
+  var wireTeal  = new THREE.MeshBasicMaterial({ color: 0x19e3c2, wireframe: true });
+  var solidLav  = new THREE.MeshLambertMaterial({ color: 0xc9a5ec });
+  var solidPeach= new THREE.MeshLambertMaterial({ color: 0xffb36b });
+  var solidTeal = new THREE.MeshLambertMaterial({ color: 0x19e3c2 });
+
+  addDrifter(new THREE.IcosahedronGeometry(3.4, 0), wirePink,  -14, 9, -30, 0.24, 0.9);
+  addDrifter(new THREE.TorusGeometry(3, 1, 12, 40), solidTeal,  15, 12, -46, 0.18, 1.2);
+  addDrifter(new THREE.ConeGeometry(2.4, 5.4, 4),   solidLav,  -20, 15, -70, 0.14, 1.5);
+  addDrifter(new THREE.OctahedronGeometry(2.6, 0),  wireTeal,   22, 7, -24, 0.3, 0.7);
+  addDrifter(new THREE.BoxGeometry(3.4, 3.4, 3.4),  solidPeach, -7, 18, -95, 0.1, 1.8);
+  addDrifter(new THREE.TorusKnotGeometry(2, 0.6, 64, 10), wirePink, 9, 20, -110, 0.2, 1.4);
+  addDrifter(new THREE.DodecahedronGeometry(2.2, 0), solidLav,  28, 16, -80, 0.16, 1.1);
+
+  /* --- interaction --- */
+  var mx = 0, my = 0, tx = 0, ty = 0;
+  window.addEventListener('pointermove', function (e) {
+    tx = (e.clientX / window.innerWidth) * 2 - 1;
+    ty = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  function resize() {
+    var w = window.innerWidth, h = document.getElementById('stage').clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', function(){ resize(); if (reduced) renderOnce(); });
+  resize();
+
+  var clock = new THREE.Clock();
+  var rafId = null;
+
+  function renderFrame(t) {
+    sunUniforms.uTime.value = t;
+    floorTex.offset.y = (t * 0.14) % 1;
+    for (var i = 0; i < drifters.length; i++) {
+      var d = drifters[i], u = d.userData;
+      d.rotation.x += 0; /* set absolutely below to stay deterministic */
+      d.rotation.y = t * u.spin + u.phase;
+      d.rotation.x = t * u.spin * 0.6;
+      d.position.y = u.baseY + Math.sin(t * 0.6 + u.phase) * u.bob;
+    }
+    mx += (tx - mx) * 0.05;
+    my += (ty - my) * 0.05;
+    camera.position.x = mx * 5;
+    camera.position.y = 6 - my * 2.2;
+    camera.lookAt(0, 9, -80);
+    renderer.render(scene, camera);
+  }
+
+  function loop() {
+    rafId = requestAnimationFrame(loop);
+    renderFrame(clock.getElapsedTime());
+  }
+  function renderOnce() { renderFrame(2.5); }
+
+  if (reduced) {
+    renderOnce();
+    /* gentle: re-render on pointer move only (parallax without autonomous motion) */
+    window.addEventListener('pointermove', function () {
+      mx = tx; my = ty; renderOnce();
+    }, { passive: true });
+  } else {
+    loop();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
+      else if (rafId === null) { clock.getDelta(); loop(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

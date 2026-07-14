@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — the constellation · a network of doers</title>
+<meta name="description" content="vixxiv is a done-with-you community of doers. Every member, event and idea is a star. Move through the constellation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a1f;
+    --cyan:#5ee6ff;
+    --magenta:#ff5ecb;
+    --star:#f4f6ff;
+    --dim:#8b90b8;
+    --line:rgba(139,144,184,.25);
+    --ease:cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    background:var(--ink);
+    color:var(--star);
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    overflow-x:hidden;
+    line-height:1.6;
+  }
+  ::selection{background:var(--cyan);color:var(--ink)}
+  a{color:var(--cyan);text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:2px}
+
+  /* ---------- sky ---------- */
+  #sky{position:fixed;inset:0;z-index:0}
+  #sky canvas{display:block}
+  #fallback{
+    position:fixed;inset:0;z-index:0;display:none;
+    background:
+      radial-gradient(1px 1px at 12% 24%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 78% 12%, var(--cyan) 50%, transparent 51%),
+      radial-gradient(1px 1px at 34% 68%, var(--magenta) 50%, transparent 51%),
+      radial-gradient(1px 1px at 62% 44%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 76%, var(--cyan) 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 88%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 51% 15%, var(--magenta) 50%, transparent 51%),
+      radial-gradient(ellipse 80% 55% at 50% 42%, rgba(94,110,255,.16), transparent 70%),
+      var(--ink);
+  }
+  body.no-webgl #fallback{display:block}
+
+  #vignette{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse 130% 100% at 50% 50%, transparent 55%, rgba(4,4,14,.75) 100%);
+  }
+
+  /* ---------- chrome ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:10;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.4rem clamp(1.2rem,4vw,3rem);
+    mix-blend-mode:screen;
+  }
+  .wordmark{
+    font-weight:700;font-size:1.35rem;letter-spacing:.14em;color:var(--star);
+  }
+  .wordmark .vi{color:var(--cyan)} .wordmark .iv{color:var(--magenta)}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2rem);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase}
+  nav a{color:var(--dim);transition:color .5s var(--ease)}
+  nav a:hover{color:var(--star)}
+  nav a.hub{color:var(--cyan)}
+
+  main{position:relative;z-index:2}
+  .panel{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    padding:6rem clamp(1.2rem,7vw,7rem);max-width:1200px;
+  }
+  .panel.right{margin-left:auto;align-items:flex-end;text-align:right}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+  }
+
+  .kicker{
+    font-size:.78rem;letter-spacing:.42em;text-transform:uppercase;color:var(--cyan);
+    margin-bottom:1.4rem;
+  }
+  .panel.right .kicker{color:var(--magenta)}
+  h1{
+    font-size:clamp(2.6rem,7.5vw,6rem);font-weight:300;line-height:1.04;letter-spacing:-.02em;
+    max-width:14ch;
+  }
+  h1 strong{font-weight:700;background:linear-gradient(100deg,var(--cyan),var(--star) 55%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:400;line-height:1.15;max-width:20ch;margin-bottom:1.2rem}
+  .lede{
+    font-family:'Spectral',serif;font-weight:300;font-size:clamp(1.02rem,1.6vw,1.25rem);
+    color:var(--dim);max-width:46ch;margin-top:1.6rem;
+  }
+  .panel.right .lede{margin-left:auto}
+  .lede em{color:var(--star);font-style:italic}
+
+  .hint{
+    margin-top:3rem;display:inline-flex;align-items:center;gap:.7rem;
+    font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);
+  }
+  .hint .pulse{
+    width:8px;height:8px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 12px var(--cyan);animation:pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+  @media (prefers-reduced-motion: reduce){.hint .pulse{animation:none}}
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:1.4rem;margin-top:2.6rem;font-size:.8rem;letter-spacing:.12em;color:var(--dim);
+  }
+  .legend span{display:inline-flex;align-items:center;gap:.55rem}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .dot.c{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .dot.m{background:var(--magenta);box-shadow:0 0 10px var(--magenta)}
+  .dot.w{background:var(--star);box-shadow:0 0 10px var(--star)}
+
+  .constellation-list{
+    list-style:none;margin-top:2.2rem;display:grid;gap:0;max-width:560px;width:100%;
+  }
+  .constellation-list li{border-top:1px solid var(--line)}
+  .constellation-list li:last-child{border-bottom:1px solid var(--line)}
+  .constellation-list a{
+    display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+    padding:1.05rem .2rem;color:var(--star);font-size:1.02rem;letter-spacing:.04em;
+    transition:padding-left .6s var(--ease),color .6s var(--ease);
+  }
+  .constellation-list a:hover{padding-left:1rem;color:var(--cyan)}
+  .constellation-list .meta{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+
+  .cta{
+    display:inline-block;margin-top:2.6rem;padding:1rem 2.4rem;
+    border:1px solid var(--cyan);color:var(--cyan);
+    font-size:.82rem;letter-spacing:.32em;text-transform:uppercase;
+    transition:background .6s var(--ease),color .6s var(--ease),box-shadow .6s var(--ease);
+  }
+  .cta:hover{background:var(--cyan);color:var(--ink);box-shadow:0 0 40px rgba(94,230,255,.35)}
+  .cta.m{border-color:var(--magenta);color:var(--magenta)}
+  .cta.m:hover{background:var(--magenta);color:var(--ink);box-shadow:0 0 40px rgba(255,94,203,.35)}
+
+  footer{
+    position:relative;z-index:2;padding:3rem clamp(1.2rem,4vw,3rem);
+    display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:space-between;align-items:center;
+    border-top:1px solid var(--line);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+    background:rgba(10,10,31,.72);backdrop-filter:blur(6px);
+  }
+  footer nav{flex-wrap:wrap}
+
+  #tooltip{
+    position:fixed;z-index:9;pointer-events:none;opacity:0;
+    transform:translate(-50%,-160%);
+    padding:.4rem .85rem;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+    background:rgba(10,10,31,.85);border:1px solid var(--line);color:var(--star);
+    transition:opacity .4s var(--ease);white-space:nowrap;
+  }
+  #tooltip.on{opacity:1}
+  #tooltip .t{display:block;font-size:.62rem;color:var(--dim);letter-spacing:.3em;margin-top:.15rem}
+
+  @media (max-width:640px){
+    nav{gap:.8rem;font-size:.72rem;letter-spacing:.1em}
+    .panel{padding:5.5rem 1.3rem}
+    .panel.right{align-items:flex-start;text-align:left}
+    .panel.right .lede{margin-left:0}
+    #tooltip{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="fallback" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="tooltip" aria-hidden="true"></div>
+
+<header>
+  <span class="wordmark" aria-label="vixxiv"><span class="vi">vi</span>xx<span class="iv">iv</span></span>
+  <nav aria-label="Primary">
+    <a href="./events.html">Events</a>
+    <a href="./guide.html">Guide</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main id="content">
+  <section class="panel" aria-labelledby="hero-h">
+    <p class="kicker reveal">vixxiv · done with you, not for you</p>
+    <h1 id="hero-h" class="reveal">A network of <strong>doers</strong>, not a stage for gurus.</h1>
+    <p class="lede reveal">Every point of light out there is real: a member shipping work, an event on the calendar, an idea moving through the community. <em>Bring your cursor close and watch the connections form.</em> That's how vixxiv works, too.</p>
+    <p class="hint reveal"><span class="pulse" aria-hidden="true"></span> move your cursor — the network responds</p>
+    <div class="legend reveal" role="list" aria-label="Star legend">
+      <span role="listitem"><span class="dot c" aria-hidden="true"></span> members</span>
+      <span role="listitem"><span class="dot m" aria-hidden="true"></span> events</span>
+      <span role="listitem"><span class="dot w" aria-hidden="true"></span> ideas &amp; content</span>
+    </div>
+  </section>
+
+  <section class="panel right" aria-labelledby="comm-h">
+    <p class="kicker reveal">the community</p>
+    <h2 id="comm-h" class="reveal">Nobody here sells a shortcut. Everybody here shares a route.</h2>
+    <p class="lede reveal">The vixxiv community is a done-with-you space for businesses not yet ready to hire an agency. An active blog, a working forum, the vixxiv podcast, and <em>DOru.tv</em> — like guru, but made by people who actually DO the things they teach.</p>
+    <a class="cta m reveal" href="./events.html">Trace the constellations</a>
+  </section>
+
+  <section class="panel" aria-labelledby="orbit-h">
+    <p class="kicker reveal">seventeen orbits a year</p>
+    <h2 id="orbit-h" class="reveal">The calendar is a sky map.</h2>
+    <ul class="constellation-list reveal">
+      <li><a href="./events.html"><span>Tuesday 2</span><span class="meta">monthly · 12 stars</span></a></li>
+      <li><a href="./events.html"><span>DOruBash Primavera</span><span class="meta">spring conference</span></a></li>
+      <li><a href="./events.html"><span>DOruBash Verano</span><span class="meta">summer conference</span></a></li>
+      <li><a href="./events.html"><span>DOruBash Invierno</span><span class="meta">winter conference</span></a></li>
+      <li><a href="./events.html"><span>The vixxies</span><span class="meta">awards livestream</span></a></li>
+      <li><a href="./events.html"><span>vixx24</span><span class="meta">24-hour telethon</span></a></li>
+    </ul>
+    <a class="cta reveal" href="./events.html">Open the sky map</a>
+  </section>
+
+  <section class="panel right" aria-labelledby="join-h">
+    <p class="kicker reveal">your star is missing</p>
+    <h2 id="join-h" class="reveal">Strategy, transformation, branding, marketing — done <em>with</em> you.</h2>
+    <p class="lede reveal">vixxiv is an AI strategy &amp; digital transformation agency with a community at its core. When you're ready for an agency, we're that. Until then, we're the room where you learn to do it yourself — with sponsors who teach, and doers who show their work.</p>
+    <a class="cta reveal" href="./events.html">Find your first orbit</a>
+  </section>
+</main>
+
+<footer>
+  <span>vixxiv · VI XX IV · a palindrome of doers</span>
+  <nav aria-label="Footer">
+    <a href="./events.html">Events</a>
+    <a href="./guide.html">Build guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- WebGL capability check ---- */
+  function webglOK(){
+    try{
+      var c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    }catch(e){ return false; }
+  }
+  if(!window.THREE || !webglOK()){
+    document.body.classList.add('no-webgl');
+    return;
+  }
+
+  /* ---- soft sprite texture (canvas-generated) ---- */
+  function makeSprite(){
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d');
+    var grd = g.createRadialGradient(32,32,0,32,32,32);
+    grd.addColorStop(0,'rgba(255,255,255,1)');
+    grd.addColorStop(0.25,'rgba(255,255,255,0.8)');
+    grd.addColorStop(0.6,'rgba(255,255,255,0.18)');
+    grd.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.fillRect(0,0,64,64);
+    var t = new THREE.CanvasTexture(c); return t;
+  }
+  var spriteTex = makeSprite();
+
+  var container = document.getElementById('sky');
+  var renderer = new THREE.WebGLRenderer({antialias:false, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  container.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0a0a1f, 0.016);
+  var camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 400);
+  camera.position.set(0, 4, 42);
+
+  var galaxy = new THREE.Group();
+  scene.add(galaxy);
+
+  /* ---- background dust: spiral disc ---- */
+  var DUST = 2600;
+  var dGeo = new THREE.BufferGeometry();
+  var dPos = new Float32Array(DUST*3), dCol = new Float32Array(DUST*3);
+  var cCyan = new THREE.Color(0x5ee6ff), cMag = new THREE.Color(0xff5ecb),
+      cWhite = new THREE.Color(0xf4f6ff), cIndigo = new THREE.Color(0x4a55c8);
+  var tmp = new THREE.Color();
+  for(var i=0;i<DUST;i++){
+    var arm = i % 3, t = Math.random();
+    var r = 4 + Math.pow(t,0.6) * 34;
+    var ang = arm*(Math.PI*2/3) + r*0.16 + (Math.random()-0.5)*0.9;
+    var x = Math.cos(ang)*r, z = Math.sin(ang)*r;
+    var y = (Math.random()-0.5) * (6 - r*0.1);
+    dPos[i*3]=x; dPos[i*3+1]=y; dPos[i*3+2]=z;
+    var pick = Math.random();
+    tmp.copy(pick<0.5?cIndigo:(pick<0.72?cCyan:(pick<0.9?cWhite:cMag)));
+    tmp.multiplyScalar(0.35+Math.random()*0.5);
+    dCol[i*3]=tmp.r; dCol[i*3+1]=tmp.g; dCol[i*3+2]=tmp.b;
+  }
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dPos,3));
+  dGeo.setAttribute('color', new THREE.BufferAttribute(dCol,3));
+  var dust = new THREE.Points(dGeo, new THREE.PointsMaterial({
+    size:0.55, map:spriteTex, vertexColors:true, transparent:true, opacity:0.85,
+    blending:THREE.AdditiveBlending, depthWrite:false
+  }));
+  galaxy.add(dust);
+
+  /* ---- node stars: members / events / content ---- */
+  var NAMES = {
+    member:['Marisol · brand studio','Ade · SaaS founder','Priya · ops lead','Tom · bakery, now e-com','Lena · nonprofit CTO','Kofi · agency of one','June · retail AI pilot','Óscar · logistics','Beth · course creator','Nadia · fintech PM','Sam · print shop','Iris · data doer'],
+    event:['Tuesday 2','DOruBash Primavera','DOruBash Verano','DOruBash Invierno','The vixxies','vixx24'],
+    content:['podcast ep. 41 — real AI budgets','forum: prompts that shipped','blog: brand before bots','DOru.tv — CRM rescue, live','podcast ep. 44 — the un-guru','forum: first 90 days','blog: strategy, tailored','DOru.tv — ads teardown']
+  };
+  var nodes = [];
+  var NODE_COUNT = 84;
+  var nGeo = new THREE.BufferGeometry();
+  var nPos = new Float32Array(NODE_COUNT*3), nCol = new Float32Array(NODE_COUNT*3), nSize = new Float32Array(NODE_COUNT);
+  for(var j=0;j<NODE_COUNT;j++){
+    var rr = 5 + Math.pow(Math.random(),0.7)*26;
+    var aa = Math.random()*Math.PI*2;
+    var px = Math.cos(aa)*rr, pz = Math.sin(aa)*rr, py = (Math.random()-0.5)*(5-rr*0.08);
+    nPos[j*3]=px; nPos[j*3+1]=py; nPos[j*3+2]=pz;
+    var kindRand = Math.random();
+    var kind = kindRand<0.5?'member':(kindRand<0.78?'content':'event');
+    var col = kind==='member'?cCyan:(kind==='event'?cMag:cWhite);
+    nCol[j*3]=col.r; nCol[j*3+1]=col.g; nCol[j*3+2]=col.b;
+    nSize[j]=1;
+    var pool = NAMES[kind];
+    nodes.push({ i:j, kind:kind, label:pool[j%pool.length],
+      base:new THREE.Vector3(px,py,pz), heat:0, target:0, sx:0, sy:0, on:false });
+  }
+  nGeo.setAttribute('position', new THREE.BufferAttribute(nPos,3));
+  nGeo.setAttribute('color', new THREE.BufferAttribute(nCol,3));
+  nGeo.setAttribute('aScale', new THREE.BufferAttribute(nSize,1));
+  var nodeMat = new THREE.ShaderMaterial({
+    uniforms:{ uTex:{value:spriteTex} },
+    vertexShader:[
+      'attribute float aScale; varying vec3 vColor;',
+      'void main(){ vColor = color;',
+      ' vec4 mv = modelViewMatrix * vec4(position,1.0);',
+      ' gl_PointSize = aScale * 240.0 / -mv.z;',
+      ' gl_Position = projectionMatrix * mv; }'
+    ].join('\n'),
+    fragmentShader:[
+      'uniform sampler2D uTex; varying vec3 vColor;',
+      'void main(){ vec4 t = texture2D(uTex, gl_PointCoord);',
+      ' gl_FragColor = vec4(vColor, 1.0) * t; }'
+    ].join('\n'),
+    vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending
+  });
+  var nodePoints = new THREE.Points(nGeo, nodeMat);
+  galaxy.add(nodePoints);
+
+  /* ---- connection lines (rebuilt on throttled interval) ---- */
+  var MAX_LINKS = 120;
+  var lGeo = new THREE.BufferGeometry();
+  var lPos = new Float32Array(MAX_LINKS*2*3);
+  var lCol = new Float32Array(MAX_LINKS*2*3);
+  lGeo.setAttribute('position', new THREE.BufferAttribute(lPos,3));
+  lGeo.setAttribute('color', new THREE.BufferAttribute(lCol,3));
+  var lines = new THREE.LineSegments(lGeo, new THREE.LineBasicMaterial({
+    vertexColors:true, transparent:true, opacity:0.5, blending:THREE.AdditiveBlending, depthWrite:false
+  }));
+  lGeo.setDrawRange(0,0);
+  galaxy.add(lines);
+
+  /* ---- input ---- */
+  var mouse = {x:0, y:0, px:0, py:0, has:false};
+  window.addEventListener('pointermove', function(e){
+    mouse.px = e.clientX; mouse.py = e.clientY; mouse.has = true;
+  }, {passive:true});
+  window.addEventListener('pointerdown', function(e){
+    mouse.px = e.clientX; mouse.py = e.clientY; mouse.has = true;
+  }, {passive:true});
+
+  var tooltip = document.getElementById('tooltip');
+  var KIND_LABEL = {member:'community member', event:'live event', content:'ideas & content'};
+
+  /* ---- throttled nearest-neighbour link pass ---- */
+  var v3 = new THREE.Vector3();
+  function refreshLinks(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var hot = [];
+    var nearest = null, nearestD = 1e9;
+    for(var k=0;k<nodes.length;k++){
+      var nd = nodes[k];
+      v3.copy(nd.base).applyMatrix4(galaxy.matrixWorld).project(camera);
+      nd.on = v3.z < 1;
+      nd.sx = (v3.x*0.5+0.5)*w; nd.sy = (-v3.y*0.5+0.5)*h;
+      var dx = nd.sx-mouse.px, dy = nd.sy-mouse.py;
+      var d = Math.sqrt(dx*dx+dy*dy);
+      nd.target = 0;
+      if(mouse.has && nd.on && d < 200){
+        nd.target = 1 - d/200;
+        hot.push(nd);
+        if(d < nearestD){ nearestD = d; nearest = nd; }
+      }
+    }
+    /* tooltip on closest star */
+    if(nearest && nearestD < 70){
+      tooltip.innerHTML = nearest.label + '<span class="t">'+KIND_LABEL[nearest.kind]+'</span>';
+      tooltip.style.left = nearest.sx+'px'; tooltip.style.top = nearest.sy+'px';
+      tooltip.classList.add('on');
+    } else tooltip.classList.remove('on');
+
+    /* connect each hot node to its 2 nearest hot neighbours in 3D */
+    var li = 0;
+    for(var a=0;a<hot.length && li<MAX_LINKS;a++){
+      var A = hot[a], best1=null, best2=null, d1=1e9, d2=1e9;
+      for(var b=0;b<hot.length;b++){
+        if(a===b) continue;
+        var B = hot[b];
+        var dd = A.base.distanceToSquared(B.base);
+        if(dd<d1){ d2=d1; best2=best1; d1=dd; best1=B; }
+        else if(dd<d2){ d2=dd; best2=B; }
+      }
+      var pair = [best1,best2];
+      for(var p=0;p<2 && li<MAX_LINKS;p++){
+        var B2 = pair[p];
+        if(!B2 || B2.i < A.i) continue; /* dedupe */
+        var o = li*6;
+        lPos[o]=A.base.x; lPos[o+1]=A.base.y; lPos[o+2]=A.base.z;
+        lPos[o+3]=B2.base.x; lPos[o+4]=B2.base.y; lPos[o+5]=B2.base.z;
+        var str = Math.min(A.target,B2.target)*0.9+0.1;
+        var ca = A.kind==='event'?cMag:(A.kind==='member'?cCyan:cWhite);
+        var cb = B2.kind==='event'?cMag:(B2.kind==='member'?cCyan:cWhite);
+        lCol[o]=ca.r*str; lCol[o+1]=ca.g*str; lCol[o+2]=ca.b*str;
+        lCol[o+3]=cb.r*str; lCol[o+4]=cb.g*str; lCol[o+5]=cb.b*str;
+        li++;
+      }
+    }
+    lGeo.setDrawRange(0, li*2);
+    lGeo.attributes.position.needsUpdate = true;
+    lGeo.attributes.color.needsUpdate = true;
+  }
+  var linkTimer = setInterval(refreshLinks, 140);
+
+  /* ---- resize ---- */
+  window.addEventListener('resize', function(){
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  /* ---- scroll-linked camera drift ---- */
+  var scrollT = 0;
+  window.addEventListener('scroll', function(){
+    var max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    scrollT = window.scrollY / max;
+  }, {passive:true});
+
+  /* ---- render loop ---- */
+  var clock = new THREE.Clock();
+  var camX = 0, camY = 0;
+  function frame(){
+    requestAnimationFrame(frame);
+    if(document.hidden) return;
+    var dt = Math.min(clock.getDelta(), 0.05);
+
+    if(!reduced){
+      galaxy.rotation.y += dt * 0.02;
+      mouse.x = (mouse.px/window.innerWidth)*2-1;
+      mouse.y = (mouse.py/window.innerHeight)*2-1;
+      camX += ((mouse.x*3) - camX) * 0.05;
+      camY += ((-mouse.y*2 + 4 + scrollT*10) - camY) * 0.05;
+      camera.position.x = camX;
+      camera.position.y = camY;
+      camera.position.z = 42 - scrollT*14;
+    }
+    camera.lookAt(0,0,0);
+    galaxy.updateMatrixWorld();
+
+    /* lerp node heat -> size attr */
+    var sz = nGeo.attributes.aScale.array;
+    for(var k=0;k<nodes.length;k++){
+      var nd = nodes[k];
+      nd.heat += (nd.target - nd.heat) * 0.09;
+      sz[k] = 1 + nd.heat*2.6;
+    }
+    nGeo.attributes.aScale.needsUpdate = true;
+    lines.material.opacity = 0.55;
+
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) clock.stop(); else clock.start();
+  });
+
+  /* ---- scroll reveals ---- */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting) en.target.classList.add('in'); });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

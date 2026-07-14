@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verano Lineup — DOruBash Verano ベラーノ</title>
+<meta name="description" content="The DOruBash Verano schedule as floating plaza monoliths.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Noto+Sans+JP:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#2b1055; --sky-mid:#7a2a8f; --sky-pink:#ff6ea9; --sky-orange:#ffb36b;
+    --teal:#19e3c2; --lavender:#c9a5ec; --ink:#1c0b33; --paper:#fff4fb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Noto Sans JP',sans-serif;color:var(--paper);overflow-x:hidden;
+    background:
+      linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 30%,var(--sky-pink) 52%,var(--sky-orange) 64%,#30114f 64.3%,#1c0b33 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+  }
+  ::selection{background:var(--teal);color:var(--ink)}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+  /* fixed sun behind everything */
+  .sun{position:fixed;left:50%;top:38vh;width:min(52vmin,420px);aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;z-index:-1;opacity:.9;
+    background:repeating-linear-gradient(180deg,
+      #ffd86b 0 50%, #ff8f5e 50% 57%, transparent 57% 60%,
+      #ff5f8f 60% 67%, transparent 67% 70%,
+      #ff4f9e 70% 79%, transparent 79% 83%, #f43fa5 83% 100%);
+    filter:drop-shadow(0 0 60px rgba(255,110,169,.55));
+  }
+  .checker{position:fixed;left:-40%;right:-40%;bottom:0;height:36vh;z-index:-1;
+    background:repeating-linear-gradient(90deg,rgba(25,227,194,.35) 0 64px,rgba(11,43,58,.55) 64px 128px);
+    transform:perspective(460px) rotateX(60deg);transform-origin:50% 0;
+    -webkit-mask-image:linear-gradient(180deg,transparent,black 30%);
+            mask-image:linear-gradient(180deg,transparent,black 30%);
+  }
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:1.4rem clamp(1.2rem,4vw,3rem)}
+  .wordmark{font-family:'Bodoni Moda',serif;font-size:1.5rem;font-weight:700;letter-spacing:.14em;text-decoration:none}
+  .wordmark small{display:block;font-family:'Noto Sans JP';font-size:.55rem;font-weight:300;letter-spacing:.5em;color:var(--lavender)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,1.8rem);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+  nav a{text-decoration:none;padding:.35rem 0;border-bottom:1px solid transparent;transition:border-color .4s cubic-bezier(.16,1,.3,1),color .4s}
+  nav a:hover{border-color:var(--teal);color:var(--teal)}
+
+  .intro{text-align:center;padding:clamp(2.5rem,8vh,5rem) 1.2rem 1rem}
+  .kanji{font-size:.85rem;font-weight:300;letter-spacing:1em;text-indent:1em;color:var(--lavender)}
+  h1{font-family:'Bodoni Moda',serif;font-size:clamp(2.2rem,7vw,5rem);font-weight:700;line-height:1;margin:.8rem 0;
+    text-shadow:0 0 40px rgba(255,110,169,.5)}
+  .intro p.lede{font-weight:300;letter-spacing:.1em;max-width:52ch;margin:0 auto;line-height:1.9;color:#ffe6f4;font-size:.95rem}
+
+  /* ---- the plaza of monoliths ---- */
+  .plaza{
+    max-width:1180px;margin:0 auto;padding:clamp(2rem,6vh,4rem) clamp(1rem,4vw,2.5rem) 6rem;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:clamp(1.2rem,3vw,2.2rem);
+    perspective:1200px;
+  }
+  .day{grid-column:1/-1;margin-top:2.4rem;display:flex;align-items:center;gap:1rem}
+  .day:first-child{margin-top:0}
+  .day h2{font-family:'Bodoni Moda',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:600;white-space:nowrap}
+  .day .jp{font-size:.65rem;letter-spacing:.5em;color:var(--teal)}
+  .day::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--lavender),transparent)}
+
+  .monolith{
+    position:relative;
+    background:linear-gradient(168deg,rgba(28,11,51,.92) 0%,rgba(58,21,96,.9) 60%,rgba(122,42,143,.85) 100%);
+    border:1px solid rgba(201,165,236,.4);
+    padding:2rem 1.5rem 4.2rem;
+    min-height:340px;
+    transform-style:preserve-3d;
+    transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s,border-color .7s;
+    box-shadow:0 30px 60px -20px rgba(12,4,26,.8);
+    animation:hover-bob 7s ease-in-out infinite alternate;
+  }
+  .monolith:nth-child(3n){animation-delay:-2.4s}
+  .monolith:nth-child(3n+1){animation-delay:-4.8s}
+  @keyframes hover-bob{from{translate:0 0}to{translate:0 -10px}}
+  @media (prefers-reduced-motion:reduce){.monolith{animation:none}}
+  .monolith:hover,.monolith:focus-within{
+    transform:rotateX(4deg) rotateY(-4deg) translateY(-6px);
+    border-color:var(--teal);
+    box-shadow:0 40px 80px -20px rgba(25,227,194,.25);
+  }
+  .monolith::after{ /* reflection on the plaza */
+    content:"";position:absolute;left:8%;right:8%;bottom:-26px;height:22px;
+    background:radial-gradient(ellipse at 50% 0%,rgba(25,227,194,.35),transparent 70%);
+    filter:blur(4px);
+  }
+  .monolith .time{font-size:.68rem;letter-spacing:.34em;color:var(--teal);text-transform:uppercase}
+  .monolith .jp-tag{position:absolute;top:1.6rem;right:1.1rem;writing-mode:vertical-rl;font-size:.6rem;letter-spacing:.5em;color:var(--lavender);font-weight:300}
+  .monolith h3{font-family:'Bodoni Moda',serif;font-size:1.45rem;font-weight:600;line-height:1.15;margin:.9rem 0 .7rem;max-width:11ch}
+  .monolith p{font-weight:300;font-size:.82rem;line-height:1.85;color:#ead9f8}
+  .monolith .host{position:absolute;left:1.5rem;bottom:1.4rem;font-size:.7rem;letter-spacing:.16em;color:var(--sky-orange)}
+  .monolith.keystone{background:linear-gradient(168deg,rgba(255,110,169,.24),rgba(28,11,51,.94) 55%);border-color:var(--sky-pink)}
+
+  .closing{text-align:center;padding:0 1.2rem 6rem}
+  .closing p{font-weight:300;letter-spacing:.12em;color:#ffe6f4;max-width:46ch;margin:0 auto 2rem;line-height:1.9}
+  .cta{display:inline-block;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;
+    padding:.95rem 2.2rem;border:1px solid var(--teal);color:var(--teal);background:rgba(28,11,51,.4);
+    transition:all .5s cubic-bezier(.16,1,.3,1)}
+  .cta:hover{background:var(--teal);color:var(--ink);box-shadow:0 0 34px rgba(25,227,194,.5)}
+
+  footer{border-top:1px solid rgba(201,165,236,.25);padding:2rem clamp(1.2rem,5vw,3rem);
+    display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;font-size:.72rem;letter-spacing:.2em;color:var(--lavender)}
+  footer a{text-decoration:none}
+  footer a:hover{color:var(--teal)}
+  @media (max-width:640px){nav{gap:.7rem;font-size:.62rem}}
+</style>
+</head>
+<body>
+<div class="sun" aria-hidden="true"></div>
+<div class="checker" aria-hidden="true"></div>
+
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv — DOruBash Verano home">vixxiv<small>ビクシブ</small></a>
+  <nav aria-label="Site">
+    <a href="./index.html">Plaza</a>
+    <a href="./guide.html">Build&nbsp;Guide</a>
+    <a href="../index.html">←&nbsp;Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <div class="intro">
+    <p class="kanji" lang="ja">ラインアップ</p>
+    <h1>The Verano Lineup</h1>
+    <p class="lede">Three days, twelve monoliths. Every session is a live build by someone from the vixxiv community who does this work for a living. Hover a monolith — it leans in.</p>
+  </div>
+
+  <div class="plaza">
+    <div class="day"><h2>Day One — Arrive</h2><span class="jp" lang="ja">第一日</span></div>
+
+    <article class="monolith keystone">
+      <p class="time">Fri · 10:00</p>
+      <span class="jp-tag" lang="ja">開幕</span>
+      <h3>Opening Plaza</h3>
+      <p>The state of the community: what 4,000 doers shipped since Primavera, and the one metric we track — businesses transformed, not seats filled.</p>
+      <p class="host">vixxiv founders</p>
+    </article>
+    <article class="monolith">
+      <p class="time">Fri · 11:30</p>
+      <span class="jp-tag" lang="ja">戦略</span>
+      <h3>AI Strategy in 90 Minutes</h3>
+      <p>We draft a real AI roadmap live for a volunteer business from the forum. You copy the method, not the slides.</p>
+      <p class="host">Strategy guild</p>
+    </article>
+    <article class="monolith">
+      <p class="time">Fri · 14:00</p>
+      <span class="jp-tag" lang="ja">変革</span>
+      <h3>Transformation Autopsies</h3>
+      <p>Three digital transformations — one triumph, one rescue, one honest failure — dissected by the people who ran them.</p>
+      <p class="host">DOru.tv crew</p>
+    </article>
+
+    <div class="day"><h2>Day Two — Build</h2><span class="jp" lang="ja">第二日</span></div>
+
+    <article class="monolith">
+      <p class="time">Sat · 10:00</p>
+      <span class="jp-tag" lang="ja">印象</span>
+      <h3>Brand Systems, Not Logos</h3>
+      <p>A branding sprint done with you: voice, wordmark, palette. Watch the palindrome trick — vixxiv, VI XX IV — applied to your name.</p>
+      <p class="host">Branding guild</p>
+    </article>
+    <article class="monolith">
+      <p class="time">Sat · 12:00</p>
+      <span class="jp-tag" lang="ja">配信</span>
+      <h3>DOru.tv Live Taping</h3>
+      <p>An episode recorded on the plaza floor. Like guru, but made by people who actually DO the things they teach.</p>
+      <p class="host">DOru.tv crew</p>
+    </article>
+    <article class="monolith">
+      <p class="time">Sat · 14:30</p>
+      <span class="jp-tag" lang="ja">協賛</span>
+      <h3>Sponsor Workshops</h3>
+      <p>Our SaaS &amp; AI sponsors earn their place by teaching. Hands-on labs, real accounts, no demos-on-rails.</p>
+      <p class="host">Sponsor guild</p>
+    </article>
+    <article class="monolith">
+      <p class="time">Sat · 17:00</p>
+      <span class="jp-tag" lang="ja">音声</span>
+      <h3>The vixxiv Podcast, Loud</h3>
+      <p>A live recording with an open mic line. Bring the question you were too polite to post on the forum.</p>
+      <p class="host">Podcast desk</p>
+    </article>
+
+    <div class="day"><h2>Day Three — Commit</h2><span class="jp" lang="ja">第三日</span></div>
+
+    <article class="monolith">
+      <p class="time">Sun · 10:00</p>
+      <span class="jp-tag" lang="ja">火曜</span>
+      <h3>Tuesday 2, on a Sunday</h3>
+      <p>The monthly meetup format, supersized. Second Tuesday at 2pm energy, every seat a working seat.</p>
+      <p class="host">Community leads</p>
+    </article>
+    <article class="monolith">
+      <p class="time">Sun · 12:30</p>
+      <span class="jp-tag" lang="ja">実行</span>
+      <h3>Your 90-Day Plan</h3>
+      <p>Done-with-you planning hour. You leave Verano with a written plan and a forum thread that holds you to it.</p>
+      <p class="host">Strategy guild</p>
+    </article>
+    <article class="monolith keystone">
+      <p class="time">Sun · 15:00</p>
+      <span class="jp-tag" lang="ja">閉幕</span>
+      <h3>Sunset Send-off</h3>
+      <p>Awards teasers for the vixxies, the vixx24 telethon date drop, and the road to Invierno. The sun never fully sets on the plaza.</p>
+      <p class="host">Everyone</p>
+    </article>
+  </div>
+
+  <div class="closing">
+    <p>Primavera planted it. Verano grows it. Invierno hardens it. Seventeen digital events a year, and this is the warm one.</p>
+    <a class="cta" href="./index.html">Back to the plaza</a>
+  </div>
+</main>
+
+<footer>
+  <span>© 2026 vixxiv — VI · XX · IV</span>
+  <span><a href="./index.html">plaza</a> · <a href="./guide.html">build guide</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+</body>
+</html>

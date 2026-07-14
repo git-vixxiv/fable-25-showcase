@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — NO GURUS ALLOWED · a manifesto for doers</title>
+<meta name="description" content="vixxiv: the anti-guru community. Blog, forum, and a manifesto in acid yellow. Done with you, not for you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --acid:#e8ff2a;
+    --blk:#000;
+    --wht:#f5f5f0;
+    --pink:#ff2ad1;
+    --bd:4px solid var(--acid);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{
+    background:var(--blk);color:var(--acid);
+    font-family:'Archivo',system-ui,sans-serif;
+    font-variation-settings:'wdth' 100, 'wght' 400;
+    overflow-x:hidden;line-height:1.4;
+    /* visible grid */
+    background-image:
+      repeating-linear-gradient(0deg, rgba(232,255,42,.06) 0, rgba(232,255,42,.06) 1px, transparent 1px, transparent 80px),
+      repeating-linear-gradient(90deg, rgba(232,255,42,.06) 0, rgba(232,255,42,.06) 1px, transparent 1px, transparent 80px);
+  }
+  @media (hover:hover) and (pointer:fine){
+    body{cursor:none}
+    a,button{cursor:none}
+  }
+  ::selection{background:var(--pink);color:var(--blk)}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+
+  /* ---------- crosshair cursor ---------- */
+  #xh{position:fixed;inset:0;z-index:999;pointer-events:none;display:none}
+  @media (hover:hover) and (pointer:fine){ #xh{display:block} }
+  #xh .v,#xh .h{position:absolute;background:var(--acid);mix-blend-mode:difference}
+  #xh .v{top:0;bottom:0;width:1px;left:var(--x,50vw)}
+  #xh .h{left:0;right:0;height:1px;top:var(--y,50vh)}
+  #xh .box{
+    position:absolute;left:var(--x,50vw);top:var(--y,50vh);
+    width:26px;height:26px;border:2px solid var(--acid);
+    transform:translate(-50%,-50%);mix-blend-mode:difference;
+  }
+  #xh.hot .box{background:var(--acid);width:14px;height:14px}
+  #xh .tag{
+    position:absolute;left:var(--x,50vw);top:var(--y,50vh);
+    transform:translate(14px,14px);
+    font-family:'Space Mono',monospace;font-size:10px;color:var(--acid);
+    mix-blend-mode:difference;letter-spacing:.1em;white-space:nowrap;
+  }
+
+  /* ---------- frame ---------- */
+  header{
+    display:flex;justify-content:space-between;align-items:stretch;
+    border-bottom:var(--bd);position:sticky;top:0;background:var(--blk);z-index:50;
+  }
+  .wordmark{
+    font-variation-settings:'wdth' 125, 'wght' 900;
+    font-size:clamp(1.4rem,3vw,2rem);padding:.7rem 1.2rem;letter-spacing:-.02em;
+    border-right:var(--bd);text-transform:lowercase;
+  }
+  .wordmark span{color:var(--pink)}
+  nav{display:flex;align-items:stretch}
+  nav a{
+    display:flex;align-items:center;padding:0 clamp(.7rem,2vw,1.6rem);
+    font-family:'Space Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;
+    border-left:var(--bd);
+  }
+  nav a:hover{background:var(--acid);color:var(--blk)}
+
+  /* ---------- hero ---------- */
+  .hero{border-bottom:var(--bd);padding:clamp(2rem,6vw,5rem) clamp(1rem,4vw,3rem)}
+  .stamp{
+    display:inline-block;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.2em;
+    text-transform:uppercase;border:2px solid var(--pink);color:var(--pink);
+    padding:.4rem .9rem;transform:rotate(-3deg);margin-bottom:2rem;
+  }
+  h1{
+    font-size:clamp(3rem,13vw,11rem);line-height:.88;text-transform:uppercase;letter-spacing:-.03em;
+    font-variation-settings:'wdth' 125, 'wght' 900;
+    word-break:break-word;
+  }
+  h1 .flex{display:inline-block;font-variation-settings:'wdth' 125, 'wght' 100;transition:font-variation-settings .001s}
+  h1 .flex:hover{font-variation-settings:'wdth' 62, 'wght' 900}
+  h1 .strike{position:relative;color:var(--pink)}
+  h1 .strike::after{
+    content:"";position:absolute;left:-2%;right:-2%;top:48%;height:.09em;background:var(--acid);
+    transform:rotate(-2deg);
+  }
+  .hero .sub{
+    max-width:60ch;margin-top:2.4rem;font-family:'Space Mono',monospace;
+    font-size:clamp(.85rem,1.4vw,1rem);color:var(--wht);
+  }
+  .hero .sub b{color:var(--acid);font-weight:700}
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    border-bottom:var(--bd);overflow:hidden;white-space:nowrap;background:var(--acid);color:var(--blk);
+    padding:.55rem 0;
+  }
+  .marquee .track{display:inline-block;animation:mq 22s linear infinite}
+  .marquee span{
+    font-variation-settings:'wdth' 90, 'wght' 800;text-transform:uppercase;
+    font-size:1.05rem;letter-spacing:.04em;padding:0 1.2rem;
+  }
+  .marquee em{font-style:normal;color:var(--pink)}
+  @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){ .marquee .track{animation:none} }
+
+  /* ---------- manifesto blocks ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;border-bottom:var(--bd)}
+  @media (max-width:860px){ .grid2{grid-template-columns:1fr} }
+  .cell{padding:clamp(1.4rem,4vw,3rem);border-right:var(--bd)}
+  .grid2 .cell:last-child{border-right:0}
+  @media (max-width:860px){
+    .grid2 .cell{border-right:0;border-bottom:var(--bd)}
+    .grid2 .cell:last-child{border-bottom:0}
+  }
+  h2{
+    font-size:clamp(1.8rem,5vw,3.6rem);text-transform:uppercase;line-height:.95;letter-spacing:-.02em;
+    font-variation-settings:'wdth' 110, 'wght' 900;margin-bottom:1.4rem;
+  }
+  h2 mark{background:var(--pink);color:var(--blk);padding:0 .12em}
+  .cell p{font-family:'Space Mono',monospace;font-size:.88rem;color:var(--wht);max-width:52ch;margin-bottom:1rem}
+  .cell p b{color:var(--acid)}
+  .rules{list-style:none;counter-reset:r}
+  .rules li{
+    counter-increment:r;display:grid;grid-template-columns:3.4rem 1fr;gap:1rem;align-items:baseline;
+    border-top:2px solid rgba(232,255,42,.35);padding:.9rem 0;
+    font-family:'Space Mono',monospace;font-size:.88rem;color:var(--wht);
+  }
+  .rules li::before{
+    content:counter(r,decimal-leading-zero);
+    font-family:'Archivo';font-variation-settings:'wdth' 125,'wght' 900;
+    font-size:1.6rem;color:var(--acid);
+  }
+  .rules li b{color:var(--acid)}
+
+  /* ---------- tilt cards (blog) ---------- */
+  .board{border-bottom:var(--bd);padding:clamp(1.4rem,4vw,3rem)}
+  .board h2{margin-bottom:2rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(1rem,2.5vw,2rem)}
+  .card{
+    border:var(--bd);padding:1.4rem;background:var(--blk);display:block;
+    transition:none; /* snaps, never eases */
+  }
+  .card:hover{background:var(--acid);color:var(--blk);box-shadow:10px 10px 0 var(--pink)}
+  .card .k{font-family:'Space Mono',monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
+    display:block;margin-bottom:.9rem;color:var(--pink)}
+  .card:hover .k{color:var(--blk)}
+  .card h3{
+    font-size:clamp(1.3rem,2.6vw,1.9rem);text-transform:uppercase;line-height:.98;letter-spacing:-.01em;
+    font-variation-settings:'wdth' 110,'wght' 800;margin-bottom:.9rem;
+  }
+  .card p{font-family:'Space Mono',monospace;font-size:.8rem;line-height:1.55}
+  .card .go{display:block;margin-top:1.2rem;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---------- events strip ---------- */
+  .events{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-bottom:var(--bd)}
+  .ev{
+    border-right:var(--bd);padding:1.4rem;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .events .ev:last-child{border-right:0}
+  @media (max-width:860px){
+    .events{grid-template-columns:1fr 1fr}
+    .events .ev{border-bottom:var(--bd);border-right:var(--bd)}
+    .events .ev:nth-child(2n){border-right:0}
+    .events .ev:nth-last-child(-n+2){border-bottom:0}
+  }
+  @media (max-width:480px){
+    .events{grid-template-columns:1fr}
+    .events .ev{border-right:0;border-bottom:var(--bd)}
+    .events .ev:nth-child(2n){border-right:0}
+    .events .ev:last-child{border-bottom:0}
+  }
+  .ev b{font-variation-settings:'wdth' 115,'wght' 900;font-size:1.15rem;text-transform:uppercase;line-height:1}
+  .ev span{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--wht);letter-spacing:.1em;margin-top:.8rem}
+  .ev:hover{background:var(--pink);color:var(--blk)}
+  .ev:hover span{color:var(--blk)}
+
+  /* ---------- footer ---------- */
+  footer{
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;
+    padding:1.2rem clamp(1rem,4vw,3rem);
+    font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--wht);
+  }
+  footer a{border-bottom:2px solid var(--acid)}
+  footer a:hover{background:var(--acid);color:var(--blk)}
+
+  .tiltable{will-change:transform}
+</style>
+</head>
+<body>
+<div id="xh" aria-hidden="true"><div class="v"></div><div class="h"></div><div class="box"></div><div class="tag">DOER://TRACKED</div></div>
+
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">vi<span>xx</span>iv</a>
+  <nav aria-label="Primary">
+    <a href="./community.html">Forum</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <span class="stamp tiltable">MANIFESTO Nº1 · READ IT STANDING UP</span>
+    <h1 id="h1"><span class="flex">NO</span> <span class="strike">GURUS</span><br><span class="flex">ALLOWED</span><span style="color:var(--pink)">.</span></h1>
+    <p class="sub">vixxiv is an AI strategy &amp; digital transformation agency with a community bolted to the front — a <b>done-with-you</b> pit crew for businesses not ready to hire an agency. No funnels. No masterminds. No guy on a rented jet. Just <b>doers showing their work</b>. Hover the headline. Everything here fights back.</p>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track" id="mq"></div>
+  </div>
+
+  <section class="grid2" aria-labelledby="why-h">
+    <div class="cell">
+      <h2 id="why-h">The guru economy is a <mark>photocopier</mark>.</h2>
+      <p>Same course. Same webinar. Same countdown timer that resets when you refresh. The guru sells the map because he's never survived the territory.</p>
+      <p><b>We're the other thing.</b> An active blog written by people mid-project. A forum where "it didn't work" is the most upvoted phrase. A podcast with no intro music longer than 4 seconds. DOru.tv — like guru, but made by people who actually DO the things they teach.</p>
+    </div>
+    <div class="cell">
+      <h2>House rules<span style="color:var(--pink)">.</span></h2>
+      <ol class="rules">
+        <li><b>Show the work</b> or it didn't happen. Screenshots, numbers, receipts.</li>
+        <li><b>Done with you</b>, never for you. You keep the skills when we leave the room.</li>
+        <li><b>Failures post first.</b> Wins are just failures with better timing.</li>
+        <li><b>Sponsors teach.</b> SaaS &amp; AI companies get a seat by rolling sleeves, not buying banners.</li>
+        <li><b>No pitch, no pyramid.</b> The only upsell is more work, done better.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="board" aria-labelledby="blog-h">
+    <h2 id="blog-h">Fresh off the <mark>press</mark>.</h2>
+    <div class="cards">
+      <a class="card tiltable" href="./community.html">
+        <span class="k">Blog · AI strategy</span>
+        <h3>Your "AI transformation" is three Zapier zaps in a trench coat</h3>
+        <p>And that's fine. Start there. Here's the audit we run before anyone says the word "agent".</p>
+        <span class="go">Read it →</span>
+      </a>
+      <a class="card tiltable" href="./community.html">
+        <span class="k">Forum · hot thread</span>
+        <h3>I fired my funnel. Revenue went UP. Ask me anything.</h3>
+        <p>142 replies of doers dissecting a real P&amp;L. The most honest thread on the internet this week.</p>
+        <span class="go">Join the pile-on →</span>
+      </a>
+      <a class="card tiltable" href="./community.html">
+        <span class="k">DOru.tv · new episode</span>
+        <h3>Watch us rebuild a bakery's CRM live, mistakes included</h3>
+        <p>47 minutes. Two rollbacks. One working system. Zero jump cuts hiding the ugly parts.</p>
+        <span class="go">Press play →</span>
+      </a>
+      <a class="card tiltable" href="./community.html">
+        <span class="k">Podcast · ep. 44</span>
+        <h3>The un-guru: why we publish our failures on purpose</h3>
+        <p>The vixxiv podcast talks to members who shipped, stalled, and shipped again.</p>
+        <span class="go">Listen →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="events" aria-label="Events">
+    <a class="ev tiltable" href="./community.html"><b>Tuesday 2</b><span>Monthly ×12 · 2nd Tuesday, 2PM · bring your broken thing</span></a>
+    <a class="ev tiltable" href="./community.html"><b>DOruBash ×3</b><span>Primavera · Verano · Invierno · conferences that ship</span></a>
+    <a class="ev tiltable" href="./community.html"><b>The vixxies</b><span>Annual awards · trophies for receipts, not reach</span></a>
+    <a class="ev tiltable" href="./community.html"><b>vixx24</b><span>24-hour telethon · doers don't sleep, they fundraise</span></a>
+  </section>
+</main>
+
+<footer>
+  <span>vixxiv · VI XX IV · zero gurus since day zero</span>
+  <span><a href="./community.html">Forum</a> · <a href="./guide.html">Build guide</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* crosshair cursor — raw, instant, no lerp. brutalism doesn't ease. */
+  var xh = document.getElementById('xh');
+  var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(fine){
+    document.addEventListener('pointermove', function(e){
+      xh.style.setProperty('--x', e.clientX+'px');
+      xh.style.setProperty('--y', e.clientY+'px');
+    }, {passive:true});
+    document.addEventListener('pointerover', function(e){
+      if(e.target.closest('a,button')) xh.classList.add('hot');
+      else xh.classList.remove('hot');
+    });
+  }
+
+  /* marquee content ×2 for seamless loop */
+  var topics = ['AI STRATEGY','PROMPTS THAT SHIPPED','DIGITAL TRANSFORMATION','·','NO GURUS','BRAND TEARDOWNS','FORUM: IT BROKE, HELP','·','TUESDAY 2','DORUBASH PRIMAVERA','DORUBASH VERANO','DORUBASH INVIERNO','·','THE VIXXIES','VIXX24 TELETHON','DORU.TV','·','DONE WITH YOU','SHOW YOUR WORK','·'];
+  var mq = document.getElementById('mq');
+  var html = topics.map(function(t){ return '<span>'+(t==='·'?'<em>■</em>':t)+'</span>'; }).join('');
+  mq.innerHTML = html + html;
+
+  /* harsh tilt on hover — random rotation, instant snap, instant reset */
+  if(!reduced && fine){
+    document.querySelectorAll('.tiltable').forEach(function(el){
+      el.addEventListener('pointerenter', function(){
+        var r = (Math.random()*4+1) * (Math.random()<.5?-1:1);
+        var dx = Math.round(Math.random()*6-3), dy = Math.round(Math.random()*6-3);
+        el.style.transform = 'rotate('+r.toFixed(1)+'deg) translate('+dx+'px,'+dy+'px)';
+      });
+      el.addEventListener('pointerleave', function(){
+        el.style.transform = 'none';
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

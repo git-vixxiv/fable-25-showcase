@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv ✦ y2k portal · home of the vixxies</title>
+<meta name="description" content="vixxiv in full Y2K chrome: the community portal, DOru.tv, the podcast, and the vixxies awards. Sparkle responsibly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @property --holo{
+    syntax:'<angle>'; inherits:true; initial-value:0deg;
+  }
+  :root{
+    --pink:#ff5ec8;
+    --blue:#7ad1ff;
+    --lime:#c8ff5e;
+    --lilac:#c9a6ff;
+    --ink:#2a2440;
+    --chrome-hi:#ffffff;
+    --chrome-lo:#8fa8c0;
+    --bubble:cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);
+    overflow-x:hidden;line-height:1.6;font-weight:500;
+    --holo:0deg;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(255,255,255,.85), transparent 60%),
+      conic-gradient(from var(--holo) at 50% 40%,
+        #ffd6f2, #d6ecff, #eaffd6, #f2e0ff, #fff0d6, #d6f6ff, #ffd6f2);
+    background-attachment:fixed;
+    animation:holo 26s linear infinite;
+  }
+  @keyframes holo{to{--holo:360deg}}
+  @media (prefers-reduced-motion: reduce){ body{animation:none} }
+  ::selection{background:var(--pink);color:#fff}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:12px}
+
+  #trail{position:fixed;inset:0;z-index:200;pointer-events:none}
+
+  /* ---------- chrome pill header ---------- */
+  header{
+    position:sticky;top:.8rem;z-index:100;margin:0.8rem auto 0;max-width:1100px;width:calc(100% - 1.6rem);
+    display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+    padding:.5rem .7rem .5rem 1.2rem;border-radius:999px;
+    background:linear-gradient(180deg,#ffffff 0%,#e8f0f8 45%,#c3d3e2 50%,#f2f8ff 100%);
+    border:2px solid #fff;
+    box-shadow:0 10px 28px rgba(90,80,160,.25), inset 0 -3px 6px rgba(120,140,170,.35), inset 0 2px 2px #fff;
+  }
+  .wordmark{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.3rem;letter-spacing:.02em;
+    background:linear-gradient(180deg,#6b7f95,#2a3d52 55%,#8fa8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav{display:flex;gap:.4rem}
+  nav a{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:.8rem;padding:.5rem 1rem;border-radius:999px;
+    background:linear-gradient(180deg,#fff,#e9d5ff 60%,#fff);border:2px solid #fff;
+    box-shadow:0 3px 8px rgba(90,80,160,.2), inset 0 -2px 4px rgba(150,120,200,.3);
+    transition:transform .35s var(--bubble);
+  }
+  nav a:hover{transform:translateY(-3px) rotate(-2deg)}
+  nav a.hub{background:linear-gradient(180deg,#fff,#ffd1ec 60%,#fff)}
+  @media (max-width:560px){
+    header{padding-left:.9rem}
+    nav a{padding:.45rem .7rem;font-size:.7rem}
+  }
+
+  main{position:relative;z-index:2}
+
+  /* ---------- floating chrome stars ---------- */
+  .star{position:absolute;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 10px rgba(90,80,160,.3))}
+  .star svg{display:block;animation:spin 14s linear infinite}
+  .star.slow svg{animation-duration:22s;animation-direction:reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){ .star svg{animation:none} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    max-width:1100px;margin:0 auto;padding:clamp(3rem,8vh,6rem) 1.2rem 2rem;
+    text-align:center;position:relative;
+  }
+  .hero .chrome-title{width:min(760px,94%);height:auto;margin:0 auto;display:block}
+  .tag{
+    display:inline-block;margin-top:1.4rem;font-family:'Fredoka',sans-serif;font-weight:600;
+    font-size:clamp(.9rem,2vw,1.15rem);color:#5a4a80;
+    background:rgba(255,255,255,.65);border:2px solid #fff;border-radius:999px;padding:.5rem 1.5rem;
+    box-shadow:0 4px 12px rgba(90,80,160,.15);
+  }
+  .hero p.sub{max-width:52ch;margin:1.6rem auto 0;color:#4a4066;font-size:clamp(.95rem,1.5vw,1.1rem)}
+  .hero p.sub b{color:var(--pink)}
+  .cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.2rem}
+  .btn{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:1rem;padding:.9rem 2.1rem;border-radius:999px;
+    border:3px solid #fff;display:inline-block;position:relative;overflow:hidden;
+    transition:transform .4s var(--bubble),box-shadow .4s var(--bubble);
+  }
+  .btn::after{ /* plastic gloss */
+    content:"";position:absolute;left:8%;right:8%;top:6%;height:38%;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;
+  }
+  .btn.pink{background:linear-gradient(180deg,#ff8ed8,#ff2fb0);color:#fff;box-shadow:0 8px 20px rgba(255,47,176,.4)}
+  .btn.blue{background:linear-gradient(180deg,#a5e0ff,#3fa9f5);color:#fff;box-shadow:0 8px 20px rgba(63,169,245,.4)}
+  .btn:hover{transform:translateY(-4px) scale(1.05) rotate(-1.5deg)}
+
+  /* ---------- sticker shelf ---------- */
+  .shelf{
+    max-width:1100px;margin:3rem auto 0;padding:0 1.2rem 2rem;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.6rem;
+  }
+  .sticker{
+    position:relative;border-radius:26px;padding:1.8rem 1.5rem 1.5rem;
+    background:rgba(255,255,255,.72);
+    border:3px solid #fff;
+    box-shadow:0 12px 30px rgba(90,80,160,.22), inset 0 -4px 10px rgba(150,140,200,.18);
+    transition:transform .45s var(--bubble),box-shadow .45s var(--bubble);
+    backdrop-filter:blur(6px);
+  }
+  .sticker::before{ /* gloss swipe */
+    content:"";position:absolute;left:10px;right:40%;top:8px;height:34px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none;
+  }
+  .sticker:hover{transform:translateY(-8px) rotate(-1.5deg) scale(1.02);box-shadow:0 22px 44px rgba(90,80,160,.3)}
+  .sticker:nth-child(even):hover{transform:translateY(-8px) rotate(1.5deg) scale(1.02)}
+  .sticker .badge{
+    position:absolute;top:-16px;right:-10px;transform:rotate(8deg);
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:.66rem;letter-spacing:.06em;
+    padding:.45rem .8rem;border-radius:999px;border:2px solid #fff;color:#fff;
+    box-shadow:0 4px 10px rgba(90,80,160,.3);
+  }
+  .badge.p{background:var(--pink)} .badge.b{background:#3fa9f5} .badge.l{background:#7ac923} .badge.v{background:#9a6cf0}
+  .sticker h2{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.35rem;color:#3a2f5c;margin-bottom:.6rem}
+  .sticker p{font-size:.9rem;color:#5a5178}
+  .sticker .link{
+    display:inline-block;margin-top:1rem;font-family:'Fredoka',sans-serif;font-weight:600;font-size:.84rem;
+    color:#d1109a;border-bottom:2px dotted var(--pink);
+  }
+
+  /* ---------- events ticker board ---------- */
+  .board{
+    max-width:1100px;margin:1.5rem auto;padding:2rem 1.2rem;
+  }
+  .board .frame{
+    border-radius:30px;padding:2rem clamp(1.2rem,4vw,3rem);
+    background:linear-gradient(180deg,#ffffffcc,#e8f0f8cc 45%,#cfdceacc 50%,#f4f9ffcc 100%);
+    border:3px solid #fff;box-shadow:0 16px 40px rgba(90,80,160,.25), inset 0 -4px 8px rgba(120,140,170,.3);
+  }
+  .board h2{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(1.6rem,4vw,2.4rem);text-align:center;
+    background:linear-gradient(180deg,#6b7f95,#2a3d52 55%,#8fa8c0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:1.6rem;
+  }
+  .evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+  .evchip{
+    border-radius:18px;padding:1.1rem 1.2rem;background:rgba(255,255,255,.8);border:2px solid #fff;
+    box-shadow:0 6px 16px rgba(90,80,160,.15);
+    transition:transform .4s var(--bubble);
+  }
+  .evchip:hover{transform:translateY(-5px) rotate(1deg)}
+  .evchip b{font-family:'Fredoka',sans-serif;font-weight:700;color:#3a2f5c;display:block;font-size:1.05rem}
+  .evchip span{font-size:.78rem;color:#5a5178}
+  .evchip .n{
+    float:right;font-family:'Fredoka',sans-serif;font-weight:700;font-size:.72rem;color:#fff;
+    background:var(--pink);border-radius:999px;padding:.15rem .6rem;border:2px solid #fff;
+  }
+  .evchip:nth-child(2) .n{background:#7ac923}
+  .evchip:nth-child(3) .n{background:#3fa9f5}
+  .evchip:nth-child(4) .n{background:#9a6cf0}
+
+  /* ---------- hit counter ---------- */
+  .counter{
+    text-align:center;padding:1.5rem 1.2rem 4rem;font-family:'Fredoka',sans-serif;
+  }
+  .counter .lcd{
+    display:inline-flex;gap:4px;background:#1a1430;border-radius:12px;padding:.7rem .9rem;
+    border:3px solid #fff;box-shadow:0 8px 20px rgba(90,80,160,.3), inset 0 0 14px rgba(255,94,200,.4);
+  }
+  .counter .lcd span{
+    font-size:1.3rem;color:var(--lime);background:#241c42;border-radius:6px;padding:.15rem .5rem;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 8px var(--lime);
+  }
+  .counter p{margin-top:.7rem;font-size:.78rem;color:#5a5178;font-weight:600;letter-spacing:.08em}
+
+  footer{
+    position:relative;z-index:2;text-align:center;padding:1.6rem 1.2rem 2.4rem;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:.8rem;color:#5a4a80;
+  }
+  footer a{color:#d1109a;border-bottom:2px dotted var(--pink);margin:0 .5rem}
+</style>
+</head>
+<body>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">✦ vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./vixxies.html">the vixxies</a>
+    <a href="./guide.html">guide</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <!-- floating chrome stars -->
+  <div class="star" style="top:16rem;left:4vw" aria-hidden="true">
+    <svg width="72" height="72" viewBox="0 0 100 100">
+      <defs><linearGradient id="cs1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c3d3e2"/>
+        <stop offset=".5" stop-color="#748ca4"/><stop offset=".55" stop-color="#e8f2fc"/>
+        <stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+      <path d="M50 2 L61 37 L98 37 L68 59 L79 95 L50 73 L21 95 L32 59 L2 37 L39 37 Z"
+        fill="url(#cs1)" stroke="#fff" stroke-width="3"/>
+    </svg>
+  </div>
+  <div class="star slow" style="top:34rem;right:6vw" aria-hidden="true">
+    <svg width="54" height="54" viewBox="0 0 100 100">
+      <defs><linearGradient id="cs2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#ffc3e8"/>
+        <stop offset=".52" stop-color="#e05ab0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+      <path d="M50 2 L61 37 L98 37 L68 59 L79 95 L50 73 L21 95 L32 59 L2 37 L39 37 Z"
+        fill="url(#cs2)" stroke="#fff" stroke-width="3"/>
+    </svg>
+  </div>
+  <div class="star" style="top:60rem;left:8vw" aria-hidden="true">
+    <svg width="46" height="46" viewBox="0 0 100 100">
+      <defs><linearGradient id="cs3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#d2f5a8"/>
+        <stop offset=".52" stop-color="#8fc63f"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+      <path d="M50 2 L61 37 L98 37 L68 59 L79 95 L50 73 L21 95 L32 59 L2 37 L39 37 Z"
+        fill="url(#cs3)" stroke="#fff" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="chrome-title" viewBox="0 0 760 190" role="img" aria-labelledby="hero-title" id="hero-svg">
+      <title id="hero-title">vixxiv — done with you dot com</title>
+      <defs>
+        <linearGradient id="chromeMain" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".38" stop-color="#cfdcea"/>
+          <stop offset=".49" stop-color="#5c7590"/>
+          <stop offset=".52" stop-color="#eef6ff"/>
+          <stop offset=".62" stop-color="#9fb4c8"/>
+          <stop offset=".85" stop-color="#f6faff"/>
+          <stop offset="1" stop-color="#ffffff"/>
+        </linearGradient>
+        <linearGradient id="chromeEdge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8ea6bd"/><stop offset="1" stop-color="#33465c"/>
+        </linearGradient>
+        <filter id="bevel" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/>
+          <feSpecularLighting in="blur" surfaceScale="3" specularConstant=".9" specularExponent="14" lighting-color="#ffffff" result="spec">
+            <fePointLight x="380" y="-120" z="220"/>
+          </feSpecularLighting>
+          <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="specIn"/></feMerge>
+        </filter>
+      </defs>
+      <!-- drop shadow layer -->
+      <text x="50%" y="118" text-anchor="middle"
+        font-family="Fredoka, sans-serif" font-weight="700" font-size="128"
+        fill="rgba(70,50,120,.35)" transform="translate(0,7)">vixxiv</text>
+      <!-- chrome layer -->
+      <text x="50%" y="118" text-anchor="middle"
+        font-family="Fredoka, sans-serif" font-weight="700" font-size="128"
+        fill="url(#chromeMain)" stroke="url(#chromeEdge)" stroke-width="2.5" filter="url(#bevel)">vixxiv</text>
+      <text x="50%" y="168" text-anchor="middle"
+        font-family="Fredoka, sans-serif" font-weight="600" font-size="26"
+        fill="url(#chromeMain)" stroke="#33465c" stroke-width=".8" letter-spacing="8">DONE·WITH·YOU·DOT·COM</text>
+    </svg>
+    <span class="tag">✧ ur AI strategy bestie since VI·XX·IV ✧</span>
+    <p class="sub">Welcome 2 the portal!! vixxiv is an <b>AI strategy + digital transformation agency</b> with a done-with-you community for businesses not ready 2 hire an agency. Made by <b>doers, not gurus</b>. Wiggle ur mouse — it sparkles. Obviously.</p>
+    <div class="cta-row">
+      <a class="btn pink" href="./vixxies.html">✦ enter the vixxies ✦</a>
+      <a class="btn blue" href="./guide.html">how we built this</a>
+    </div>
+  </section>
+
+  <section class="shelf" aria-label="Community channels">
+    <article class="sticker">
+      <span class="badge p">so active</span>
+      <h2>💬 community</h2>
+      <p>The blog + forum where "here's what broke" gets more hearts than "here's my Lambo". Done with you, not for you — that's the whole vibe.</p>
+      <a class="link" href="./vixxies.html">nominate a helpful doer →</a>
+    </article>
+    <article class="sticker">
+      <span class="badge b">on air</span>
+      <h2>🎙️ the podcast</h2>
+      <p>The vixxiv podcast: real talk about AI strategy, digital transformation and brands — recorded by people mid-build, not post-exit.</p>
+      <a class="link" href="./vixxies.html">best episode of the year? →</a>
+    </article>
+    <article class="sticker">
+      <span class="badge l">new eps</span>
+      <h2>📺 DOru.tv</h2>
+      <p>Like guru — but made by ppl who actually DO the things they teach. Watch real projects get fixed on camera, rollbacks included.</p>
+      <a class="link" href="./vixxies.html">vote 4 top DOru →</a>
+    </article>
+    <article class="sticker">
+      <span class="badge v">sponsors</span>
+      <h2>🤝 the sponsor wall</h2>
+      <p>SaaS + AI companies who teach in the community instead of just slapping a logo on it. They show up, they build, they answer DMs.</p>
+      <a class="link" href="./vixxies.html">sponsor of the year →</a>
+    </article>
+  </section>
+
+  <section class="board" aria-labelledby="board-h">
+    <div class="frame">
+      <h2 id="board-h">17 events / year ✦ the lineup</h2>
+      <div class="evgrid">
+        <div class="evchip"><span class="n">×12</span><b>Tuesday 2</b><span>every 2nd Tuesday @ 2pm — the monthly meetup</span></div>
+        <div class="evchip"><span class="n">×3</span><b>DOruBash</b><span>Primavera · Verano · Invierno — 3 conferences, 0 fog machines (ok, one)</span></div>
+        <div class="evchip"><span class="n">×1</span><b>the vixxies</b><span>the annual digital awards livestream — chrome trophies 4 real work</span></div>
+        <div class="evchip"><span class="n">×1</span><b>vixx24</b><span>24-hour fundraising telethon — sleep is 4 gurus</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="counter" aria-label="Visitor counter">
+    <div class="lcd" id="lcd" aria-hidden="true">
+      <span>0</span><span>0</span><span>4</span><span>2</span><span>7</span><span>1</span><span>9</span>
+    </div>
+    <p>✧ doers served — u r next ✧</p>
+  </div>
+</main>
+
+<footer>
+  best viewed at any resolution, unlike 1999 ·
+  <a href="./vixxies.html">the vixxies</a><a href="./guide.html">build guide</a><a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- sparkling cursor trail ---------- */
+  var canvas = document.getElementById('trail');
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  function size(){
+    canvas.width = window.innerWidth*dpr; canvas.height = window.innerHeight*dpr;
+    canvas.style.width = window.innerWidth+'px'; canvas.style.height = window.innerHeight+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size();
+  window.addEventListener('resize', size);
+
+  var COLORS = ['#ff5ec8','#7ad1ff','#c8ff5e','#ffffff','#c9a6ff'];
+  var parts = [];
+  function star(x,y,r){
+    ctx.beginPath();
+    for(var i=0;i<8;i++){
+      var ang = i*Math.PI/4, rad = (i%2===0)? r : r*0.42;
+      ctx.lineTo(x+Math.cos(ang)*rad, y+Math.sin(ang)*rad);
+    }
+    ctx.closePath();
+  }
+  function spawn(x,y,burst){
+    var n = burst?10:2;
+    for(var i=0;i<n;i++){
+      parts.push({
+        x:x+(Math.random()-0.5)*10, y:y+(Math.random()-0.5)*10,
+        vx:(Math.random()-0.5)*(burst?4:1.2), vy:(Math.random()-0.5)*(burst?4:1.2)+0.4,
+        r:Math.random()*5+2, life:1, spin:Math.random()*Math.PI,
+        c:COLORS[(Math.random()*COLORS.length)|0]
+      });
+      if(parts.length>240) parts.shift();
+    }
+  }
+  if(!reduced){
+    window.addEventListener('pointermove', function(e){ spawn(e.clientX, e.clientY, false); }, {passive:true});
+    window.addEventListener('pointerdown', function(e){ spawn(e.clientX, e.clientY, true); }, {passive:true});
+  }
+  function tick(){
+    requestAnimationFrame(tick);
+    if(document.hidden) return;
+    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    for(var i=parts.length-1;i>=0;i--){
+      var p = parts[i];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.03; p.life-=0.022; p.spin+=0.05;
+      if(p.life<=0){ parts.splice(i,1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(p.life,0);
+      ctx.translate(p.x,p.y); ctx.rotate(p.spin); ctx.translate(-p.x,-p.y);
+      ctx.fillStyle = p.c;
+      star(p.x,p.y,p.r*p.life+1);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  tick();
+
+  /* ---------- odometer counter creep ---------- */
+  var lcd = document.getElementById('lcd');
+  if(lcd && !reduced){
+    var digits = lcd.querySelectorAll('span');
+    var val = 42719;
+    setInterval(function(){
+      if(document.hidden) return;
+      val += (Math.random()<0.7)?1:2;
+      var s = String(val).padStart(digits.length,'0');
+      for(var i=0;i<digits.length;i++) digits[i].textContent = s[i];
+    }, 2600);
+  }
+})();
+</script>
+</body>
+</html>

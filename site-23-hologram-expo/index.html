@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — Hologram Expo Hall</title>
+<meta name="description" content="Step into the vixxiv virtual venue: holographic booths for DOruBash, The vixxies, vixx24 and Tuesday 2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#010a0f;
+    --holo:#00e5ff;
+    --holo-dim:rgba(0,229,255,.55);
+    --amber:#ffb347;
+    --text:#c9f4fb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--void);color:var(--text);
+    font-family:'Rajdhani',sans-serif;
+    overflow:hidden;
+  }
+  canvas#hall{position:fixed;inset:0;display:block;cursor:crosshair;}
+  /* scanline shimmer */
+  .scan{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,229,255,.028) 0 1px, transparent 1px 3px);
+  }
+  .scan::after{
+    content:"";position:absolute;left:0;right:0;height:26vh;
+    background:linear-gradient(180deg, transparent, rgba(0,229,255,.06), transparent);
+    animation:sweep 7s linear infinite;
+  }
+  @keyframes sweep{from{top:-30vh}to{top:110vh}}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  /* chrome */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1rem 1.5rem;
+    border-bottom:1px solid rgba(0,229,255,.18);
+    background:linear-gradient(180deg, rgba(1,10,15,.85), rgba(1,10,15,0));
+  }
+  .mark{
+    font-weight:700;font-size:1.4rem;letter-spacing:.3em;text-transform:lowercase;
+    color:var(--holo);text-decoration:none;
+    text-shadow:0 0 14px rgba(0,229,255,.7);
+  }
+  .mark span{color:var(--amber);text-shadow:0 0 14px rgba(255,179,71,.6);}
+  nav{display:flex;gap:1.5rem;}
+  nav a{
+    font-family:'Share Tech Mono',monospace;font-size:.78rem;letter-spacing:.14em;
+    color:var(--holo-dim);text-decoration:none;text-transform:uppercase;
+    transition:color .3s, text-shadow .3s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--holo);text-shadow:0 0 10px rgba(0,229,255,.8);}
+  .hud{
+    position:fixed;left:1.5rem;bottom:1.4rem;z-index:20;
+    font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.1em;
+    color:rgba(0,229,255,.5);pointer-events:none;line-height:1.8;
+  }
+  .hud b{color:var(--amber);font-weight:400;}
+  .tagline{
+    position:fixed;z-index:20;top:5.2rem;left:1.5rem;max-width:330px;pointer-events:none;
+  }
+  .tagline h1{
+    font-size:clamp(1.4rem,3.4vw,2.1rem);font-weight:600;letter-spacing:.1em;
+    text-transform:uppercase;line-height:1.25;color:var(--text);
+    text-shadow:0 0 18px rgba(0,229,255,.35);
+  }
+  .tagline p{
+    margin-top:.5rem;font-family:'Share Tech Mono',monospace;font-size:.75rem;
+    letter-spacing:.08em;color:rgba(201,244,251,.65);line-height:1.7;
+  }
+  .tagline p b{color:var(--amber);font-weight:400;}
+  /* info panel */
+  .panel{
+    position:fixed;z-index:30;right:1.5rem;top:50%;transform:translateY(-50%);
+    width:min(390px, calc(100vw - 3rem));
+    background:rgba(1,14,20,.92);
+    border:1px solid rgba(0,229,255,.5);
+    box-shadow:0 0 34px rgba(0,229,255,.18), inset 0 0 24px rgba(0,229,255,.05);
+    padding:1.6rem 1.6rem 1.4rem;
+    clip-path:inset(0 0 100% 0);
+    opacity:0;pointer-events:none;
+    transition:clip-path .55s cubic-bezier(.16,1,.3,1), opacity .3s;
+  }
+  .panel.open{clip-path:inset(0 0 0% 0);opacity:1;pointer-events:auto;}
+  .panel::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,229,255,.05) 0 1px, transparent 1px 3px);
+  }
+  .panel .ptag{
+    font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.24em;
+    color:var(--amber);text-transform:uppercase;
+  }
+  .panel h2{
+    font-size:1.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--holo);text-shadow:0 0 16px rgba(0,229,255,.6);margin:.3rem 0 .8rem;
+  }
+  .panel p{font-size:1rem;line-height:1.6;color:rgba(201,244,251,.85);margin-bottom:.8rem;}
+  .panel .meta{
+    font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.1em;
+    color:rgba(0,229,255,.6);border-top:1px dashed rgba(0,229,255,.3);
+    padding-top:.8rem;line-height:2;
+  }
+  .panel .close{
+    position:absolute;top:.6rem;right:.6rem;
+    background:none;border:1px solid rgba(0,229,255,.4);color:var(--holo);
+    font-family:'Share Tech Mono',monospace;font-size:.75rem;
+    width:1.8rem;height:1.8rem;cursor:pointer;
+    transition:all .3s;
+  }
+  .panel .close:hover{background:rgba(0,229,255,.12);}
+  .panel .visit{
+    display:inline-block;margin-top:.4rem;
+    font-family:'Share Tech Mono',monospace;font-size:.75rem;letter-spacing:.16em;
+    color:var(--amber);text-decoration:none;text-transform:uppercase;
+    border:1px solid rgba(255,179,71,.5);padding:.5rem 1.1rem;
+    transition:all .3s;
+  }
+  .panel .visit:hover,.panel .visit:focus-visible{background:rgba(255,179,71,.12);}
+  .hintbar{
+    position:fixed;z-index:20;bottom:1.4rem;right:1.5rem;
+    font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.12em;
+    color:rgba(0,229,255,.55);pointer-events:none;text-transform:uppercase;
+    animation:blink 3s ease-in-out infinite;
+    text-align:right;
+  }
+  @keyframes blink{0%,100%{opacity:.45}50%{opacity:.95}}
+  @media (max-width:700px){
+    .tagline{top:4.6rem;left:1rem;max-width:250px;}
+    header{padding:.8rem 1rem;}
+    nav{gap:.8rem;}
+    nav a{font-size:.65rem;letter-spacing:.06em;}
+    .mark{font-size:1.1rem;letter-spacing:.2em;}
+    .hud{display:none;}
+    .panel{right:50%;transform:translate(50%,-50%);}
+    .hintbar{right:1rem;bottom:1rem;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .scan::after{animation:none;opacity:0;}
+    .hintbar{animation:none;}
+  }
+</style>
+</head>
+<body>
+<canvas id="hall" aria-label="Interactive holographic expo hall with four booths. Use the booth buttons in the info panels or tap a booth to inspect it." role="application"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vix<span>x</span>iv</a>
+  <nav aria-label="Primary">
+    <a href="./expo.html">Venue Map</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<div class="tagline">
+  <h1>The Venue Is Always Open</h1>
+  <p>17 digital events / year, projected here. <b>Done with you, not for you.</b> Approach a booth — your cursor is the projector.</p>
+</div>
+
+<div class="hud" aria-hidden="true">
+  SYS // vixxiv.expo.v6<br>
+  PROJECTION: <b>STABLE-ISH</b><br>
+  BOOTHS ONLINE: 4 / 4
+</div>
+
+<p class="hintbar" id="hint">click a booth to materialize its brief</p>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <button class="close" id="panelClose" aria-label="Close info panel">✕</button>
+  <p class="ptag" id="pTag"></p>
+  <h2 id="pTitle"></h2>
+  <p id="pBody"></p>
+  <p class="meta" id="pMeta"></p>
+  <a class="visit" href="./expo.html">Full venue map →</a>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('hall');
+  var ctx = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, CX = 0, CY = 0, F = 700;
+
+  /* ---------------- booths ---------------- */
+  var BOOTHS = [
+    { id:'dorubash', x:-420, z:620, w:220, h:190, d:150, label:'DORUBASH',
+      tag:'Conference × 3 / Year', title:'DOruBash',
+      body:'Three full-scale digital conferences a year — Primavera in spring, Verano in summer, Invierno in winter. Practitioners on every stage. Zero gurus admitted past security.',
+      meta:'FORMAT: MULTI-TRACK CONF<br>FREQ: 3× / YEAR<br>STATUS: <b style="color:#ffb347">PRIMAVERA · VERANO · INVIERNO</b>' },
+    { id:'vixxies', x:-140, z:840, w:200, h:250, d:150, label:'THE VIXXIES',
+      tag:'Awards Livestream / Annual', title:'The vixxies',
+      body:'One night a year the community gathers to give the work itself a trophy. Digital awards, live-streamed, voted by people who know what shipping feels like.',
+      meta:'FORMAT: AWARDS LIVESTREAM<br>FREQ: 1× / YEAR<br>DRESS CODE: HOLOGRAPHIC FORMAL' },
+    { id:'vixx24', x:160, z:780, w:210, h:170, d:170, label:'VIXX24',
+      tag:'Telethon / 24 Hours Straight', title:'vixx24',
+      body:'A 24-hour fundraising telethon livestream. Round-the-clock builds, teardowns and takeovers — the longest continuous transmission on the vixxiv grid.',
+      meta:'FORMAT: 24H LIVESTREAM<br>FREQ: 1× / YEAR<br>UPTIME REQUIRED: 100.000%' },
+    { id:'tuesday2', x:430, z:600, w:190, h:150, d:130, label:'TUESDAY 2',
+      tag:'Meetup / Monthly ×12', title:'Tuesday 2',
+      body:'Every second Tuesday at 2pm, twelve times a year. The heartbeat meetup of the done-with-you community — bring a problem, leave with a plan.',
+      meta:'FORMAT: COMMUNITY MEETUP<br>FREQ: 12× / YEAR<br>WHEN: 2ND TUESDAY · 14:00' }
+  ];
+
+  // build wireframe edges for each booth (box + roof beam + sign posts)
+  BOOTHS.forEach(function(b){
+    var w2 = b.w/2, d2 = b.d/2;
+    var c = [
+      [-w2,0,-d2],[w2,0,-d2],[w2,0,d2],[-w2,0,d2],          // floor
+      [-w2,b.h,-d2],[w2,b.h,-d2],[w2,b.h,d2],[-w2,b.h,d2]   // top
+    ];
+    var e = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    // sign frame above
+    var sy0 = b.h + 26, sy1 = b.h + 78;
+    c.push([-w2*0.85, sy0, 0], [w2*0.85, sy0, 0], [w2*0.85, sy1, 0], [-w2*0.85, sy1, 0]); // 8..11
+    e.push([8,9],[9,10],[10,11],[11,8]);
+    // posts
+    e.push([4,8],[5,9]);
+    // inner desk
+    c.push([-w2*0.6, 0, 0], [w2*0.6, 0, 0], [w2*0.6, b.h*0.42, 0], [-w2*0.6, b.h*0.42, 0]); // 12..15
+    e.push([12,13],[13,14],[14,15],[15,12]);
+    b.corners = c; b.edges = e;
+    b.signY = (sy0 + sy1) / 2;
+    b.flick = 1;                 // current flicker multiplier
+    b.glitch = null;             // active slice glitch
+    b.nextGlitch = 1 + Math.random()*4;
+    b.bright = 0;                // cursor-projector proximity 0..1
+    b.screen = {x:0, y:0, r:1};  // projected center for hit tests
+  });
+
+  /* ---------------- camera ---------------- */
+  var cam = { x:0, y:170, z:-40 };
+  var camT = { x:0, y:170, z:-40 };
+  var HOME = { x:0, y:170, z:-40 };
+  var focused = null;
+  var mouse = { x:0.5, y:0.5, px:-9999, py:-9999 };
+
+  function project(x, y, z, out){
+    var dx = x - cam.x, dy = y - cam.y, dz = z - cam.z;
+    if (dz < 24) return false;
+    var s = F / dz;
+    out.x = CX + dx * s;
+    out.y = CY - dy * s;
+    out.s = s;
+    return true;
+  }
+
+  /* ---------------- drawing ---------------- */
+  var pA = {x:0,y:0,s:0}, pB = {x:0,y:0,s:0};
+
+  function drawGrid(alpha){
+    ctx.strokeStyle = 'rgba(0,229,255,' + alpha + ')';
+    ctx.lineWidth = 1;
+    var z, x;
+    for (z = 120; z <= 2600; z += 130){
+      if (project(-1400, 0, z, pA) && project(1400, 0, z, pB)){
+        var fade = Math.max(0.08, 1 - z/2800);
+        ctx.globalAlpha = fade;
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+    }
+    for (x = -1400; x <= 1400; x += 130){
+      if (project(x, 0, 120, pA) && project(x, 0, 2600, pB)){
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBooth(b, t){
+    // flicker
+    if (!reduceMotion){
+      b.flick += ((0.82 + Math.random()*0.18) - b.flick) * 0.3;
+      b.nextGlitch -= 0.016;
+      if (b.nextGlitch <= 0){
+        b.glitch = { y0: Math.random()*b.h, h: 14 + Math.random()*30, dx: (Math.random()*2-1)*16, ttl: 0.12 + Math.random()*0.1 };
+        b.nextGlitch = 1.2 + Math.random()*4.5;
+      }
+      if (b.glitch){
+        b.glitch.ttl -= 0.016;
+        if (b.glitch.ttl <= 0) b.glitch = null;
+      }
+    }
+    var base = 0.34 + b.bright*0.62;
+    var alpha = base * (reduceMotion ? 1 : b.flick);
+    var isFocused = (focused === b);
+    if (isFocused) alpha = Math.min(1, alpha + 0.25);
+
+    var glow = 6 + b.bright*14;
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = 'rgba(0,229,255,0.9)';
+    ctx.shadowBlur = glow;
+
+    var i, e, c0, c1, gdx;
+    for (i=0; i<b.edges.length; i++){
+      e = b.edges[i];
+      c0 = b.corners[e[0]]; c1 = b.corners[e[1]];
+      var y0 = c0[1], y1 = c1[1];
+      gdx = 0;
+      if (b.glitch){
+        var mid = (y0 + y1) / 2;
+        if (mid > b.glitch.y0 && mid < b.glitch.y0 + b.glitch.h) gdx = b.glitch.dx;
+      }
+      if (project(b.x + c0[0] + gdx, y0, b.z + c0[2], pA) &&
+          project(b.x + c1[0] + gdx, y1, b.z + c1[2], pB)){
+        ctx.strokeStyle = 'rgba(0,229,255,' + alpha + ')';
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+      }
+    }
+    ctx.shadowBlur = 0;
+
+    // sign label
+    if (project(b.x, b.signY, b.z, pA)){
+      var fs = Math.max(9, 34 * pA.s);
+      ctx.font = '700 ' + fs + 'px Rajdhani, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,229,255,0.9)';
+      ctx.shadowBlur = 8 + b.bright*10;
+      ctx.fillStyle = 'rgba(0,229,255,' + Math.min(1, alpha + 0.15) + ')';
+      var lx = pA.x + (b.glitch ? b.glitch.dx * 0.4 : 0);
+      ctx.fillText(b.label, lx, pA.y);
+      ctx.shadowBlur = 0;
+      // amber status pip
+      ctx.fillStyle = 'rgba(255,179,71,' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(pA.x, pA.y - fs*0.95, Math.max(1.5, 3*pA.s*3), 0, Math.PI*2);
+      ctx.fill();
+    }
+    // record screen center for hit tests (booth mid-height)
+    if (project(b.x, b.h/2, b.z, pA)){
+      b.screen.x = pA.x; b.screen.y = pA.y;
+      b.screen.r = Math.max(40, b.w * pA.s * 0.75);
+    }
+  }
+
+  /* ---------------- loop ---------------- */
+  var running = true;
+  var t0 = performance.now();
+  function frame(now){
+    if (!running) return;
+    requestAnimationFrame(frame);
+    var t = (now - t0) / 1000;
+
+    // camera easing
+    var k = reduceMotion ? 1 : 0.06;
+    cam.x += (camT.x - cam.x) * k;
+    cam.y += (camT.y - cam.y) * k;
+    cam.z += (camT.z - cam.z) * k;
+
+    // idle drift from mouse (projector parallax)
+    if (!focused){
+      camT.x = HOME.x + (mouse.x - 0.5) * 130;
+      camT.y = HOME.y + (0.5 - mouse.y) * 46;
+    }
+
+    ctx.fillStyle = '#010a0f';
+    ctx.fillRect(0, 0, W, H);
+
+    // horizon glow
+    var hg = ctx.createLinearGradient(0, CY - 40, 0, CY + 130);
+    hg.addColorStop(0, 'rgba(0,229,255,0)');
+    hg.addColorStop(0.5, 'rgba(0,229,255,0.06)');
+    hg.addColorStop(1, 'rgba(0,229,255,0)');
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, CY - 40, W, 170);
+
+    drawGrid(0.16);
+
+    // proximity brightening
+    var i, b;
+    for (i=0; i<BOOTHS.length; i++){
+      b = BOOTHS[i];
+      var dx = mouse.px - b.screen.x, dy = mouse.py - b.screen.y;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      var target = (focused === b) ? 1 : Math.max(0, 1 - dist / 300);
+      b.bright += (target - b.bright) * 0.1;
+    }
+    // draw far-to-near
+    var order = BOOTHS.slice().sort(function(a,c){ return c.z - a.z; });
+    for (i=0; i<order.length; i++) drawBooth(order[i], t);
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ running = false; }
+    else if (!running){ running = true; requestAnimationFrame(frame); }
+  });
+
+  /* ---------------- interaction ---------------- */
+  canvas.addEventListener('pointermove', function(e){
+    mouse.x = e.clientX / W; mouse.y = e.clientY / H;
+    mouse.px = e.clientX; mouse.py = e.clientY;
+    var over = hitBooth(e.clientX, e.clientY);
+    canvas.style.cursor = over ? 'pointer' : 'crosshair';
+  });
+
+  function hitBooth(x, y){
+    var best = null, bestD = 1e9;
+    for (var i=0; i<BOOTHS.length; i++){
+      var b = BOOTHS[i];
+      var dx = x - b.screen.x, dy = y - b.screen.y;
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if (d < b.screen.r && d < bestD){ best = b; bestD = d; }
+    }
+    return best;
+  }
+
+  var panel = document.getElementById('panel');
+  function openBooth(b){
+    focused = b;
+    camT.x = b.x * 0.72;
+    camT.y = 150;
+    camT.z = b.z - 430;
+    document.getElementById('pTag').textContent = b.tag;
+    document.getElementById('pTitle').textContent = b.title;
+    document.getElementById('pBody').textContent = b.body;
+    document.getElementById('pMeta').innerHTML = b.meta;
+    panel.classList.add('open');
+    document.getElementById('hint').style.display = 'none';
+  }
+  function closeBooth(){
+    focused = null;
+    camT.x = HOME.x; camT.y = HOME.y; camT.z = HOME.z;
+    panel.classList.remove('open');
+  }
+  canvas.addEventListener('pointerdown', function(e){
+    var b = hitBooth(e.clientX, e.clientY);
+    if (b) openBooth(b);
+    else if (focused) closeBooth();
+  });
+  document.getElementById('panelClose').addEventListener('click', closeBooth);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeBooth();
+    // number keys focus booths (keyboard access)
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= BOOTHS.length) openBooth(BOOTHS[n-1]);
+  });
+
+  /* ---------------- sizing ---------------- */
+  function layout(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    CX = W / 2; CY = H * 0.44;
+    F = Math.min(W, H) * 0.9;
+    mouse.px = CX; mouse.py = CY;
+  }
+  var rt = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt); rt = setTimeout(layout, 140);
+  });
+  layout();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

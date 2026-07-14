@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Isometric City</title>
+<meta name="description" content="How the isometric city was built: 2D-canvas painter's algorithm, scroll-driven construction, inverse iso picking for district hover.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1128;--navy-deep:#060b1d;--paper:#dfe6f7;--paper-dim:rgba(223,230,247,.6);
+    --amber:#ffb35c;--cyan:#4be1ff;--magenta:#ff5fa8;--lime:#8df7a8;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:linear-gradient(to bottom,#060b1d,#0a1128 55%,#141b38) fixed;color:var(--paper);
+    font-family:'Sora',system-ui,sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:clamp(1.1rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:800;letter-spacing:.3em;font-size:1.05rem;color:var(--paper);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--amber)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--paper-dim);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+    padding:.3rem 0;border-bottom:1px solid transparent;transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--paper);border-color:var(--amber)}
+  a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+
+  main{max-width:50rem;margin:0 auto;padding:clamp(2.5rem,6vw,5rem) clamp(1.2rem,5vw,3rem) 6rem}
+  .kicker{font-size:.76rem;letter-spacing:.5em;text-transform:uppercase;color:var(--amber);margin-bottom:1.2rem}
+  h1{font-weight:800;font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;margin-bottom:1.2rem}
+  h2{font-weight:600;font-size:clamp(1.3rem,3vw,1.8rem);margin:3rem 0 1rem;
+    padding-top:2.2rem;border-top:1px solid rgba(223,230,247,.14)}
+  p{color:var(--paper-dim);margin-bottom:1rem}
+  strong{color:var(--paper);font-weight:600}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--amber);
+    background:rgba(255,179,92,.09);padding:.12em .4em;border-radius:4px}
+  ul{margin:0 0 1rem 1.2rem;color:var(--paper-dim)}
+  li{margin-bottom:.55rem}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1rem;margin:1.4rem 0}
+  .swatch{border:1px solid rgba(223,230,247,.16);border-radius:6px;overflow:hidden}
+  .swatch .chip{height:4.2rem}
+  .swatch figcaption{padding:.6rem .8rem;font-size:.72rem;letter-spacing:.1em;color:var(--paper-dim)}
+  .swatch figcaption b{display:block;color:var(--paper);font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;font-size:.66rem;margin-bottom:.15rem}
+
+  footer{border-top:1px solid rgba(223,230,247,.12);display:flex;justify-content:space-between;gap:1.5rem;
+    flex-wrap:wrap;padding:2.4rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-size:.78rem;letter-spacing:.14em;color:var(--paper-dim);text-decoration:none;margin:0}
+  footer a:hover{color:var(--amber)}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="Isometric city home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The City</a>
+    <a href="./journey.html">The Journey</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build guide · site 08</p>
+  <h1>Isometric City</h1>
+  <p>Concept: <strong>digital transformation as a city that builds itself.</strong> Nothing communicates "we build things with you, progressively, in the right order" like literally watching a skyline assemble under your scroll. Four districts, four vixxiv services; the avenues between them carry light like traffic that never stops — because the community doesn't.</p>
+
+  <h2>Concept narrative</h2>
+  <p>Transformation decks love the word "roadmap." We built the roads. The metaphor holds all the way down: AI strategy is the foundation district that goes up first (closest to the city center), branding is the neon, marketing is the freight yard, and community is the district where the windows never go dark. Scroll position is time; you are the construction schedule.</p>
+
+  <h2>Techniques (the actual machinery)</h2>
+  <ul>
+    <li><strong>Pure 2D canvas isometry</strong> — no Three.js. Projection is two lines of math: <code>x = (gx − gy)·TW</code>, <code>y = (gx + gy)·TH</code> with a 2:1 diamond tile. Each building is three filled quads: top diamond, SE face, SW face, shaded light-to-dark.</li>
+    <li><strong>Painter's algorithm</strong> — buildings and moving cars are pushed into one list each frame with depth <code>z = gx + gy</code> and sorted before drawing, so traffic correctly disappears behind towers.</li>
+    <li><strong>Scroll-driven construction</strong> — global scroll progress maps to a build clock. Each of ~160 buildings gets a threshold from its Manhattan distance to the city core plus deterministic jitter (a seeded <code>mulberry32</code> PRNG, so the city is identical on every visit). Height animates through <code>easeOutCubic</code>; displayed progress lerps toward the scroll target at 0.07 for that heavy, cranes-and-concrete feel.</li>
+    <li><strong>Inverse isometric picking</strong> — hover works by inverting the projection: <code>gx = (y/TH + x/TW)/2</code>, <code>gy = (y/TH − x/TW)/2</code>, floor to a tile, look up the district. The district's ground tiles and building faces brighten, and a tooltip names the service. On touch, tapping the city probes the same way.</li>
+    <li><strong>Procedural dressing</strong> — amber windows are seeded per building (with a slow sinusoidal flicker), 22% of buildings get a glowing neon roofline in their district's accent via <code>shadowBlur</code>, and dashed avenue center-lines plus warm/red light-trail particles sell the dusk.</li>
+    <li><strong>journey.html vignettes</strong> — five small canvases share the same iso renderer at different construction stages (survey stakes → slabs → frames → neon → full glow), each triggered by <code>IntersectionObserver</code> and animated only while settling, then the rAF loop stops entirely.</li>
+  </ul>
+
+  <h2>Design decisions</h2>
+  <ul>
+    <li><strong>Content floats as city-hall notices</strong>: narrow panels on translucent navy with a district-colored spine, spaced ~38vh apart so the city gets long uninterrupted construction beats between readings.</li>
+    <li><strong>The overlay is pointer-transparent</strong> (<code>pointer-events:none</code>, re-enabled on panels and links), so the cursor reaches the city everywhere except where there's actually something to read.</li>
+    <li><strong>Dusk, not night</strong>: the sky gradient runs navy into a violet-rose horizon so the amber windows read as warmth, not warning.</li>
+  </ul>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#060b1d"></div><figcaption><b>Deep dusk</b>#060B1D</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#0a1128"></div><figcaption><b>City navy</b>#0A1128</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#ffb35c"></div><figcaption><b>Window amber</b>#FFB35C</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#4be1ff"></div><figcaption><b>Neon cyan</b>#4BE1FF</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#ff5fa8"></div><figcaption><b>Neon magenta</b>#FF5FA8</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#8df7a8"></div><figcaption><b>Commons lime</b>#8DF7A8</figcaption></figure>
+  </div>
+
+  <h2>Performance notes</h2>
+  <ul>
+    <li>~160 buildings × 3 quads plus ground tiles is a few hundred canvas paths per frame — comfortably under budget at 60fps; <code>devicePixelRatio</code> is capped at 2.</li>
+    <li><code>shadowBlur</code> (the expensive call) is restricted to neon rooftops and car glows, and reset to 0 immediately after each use.</li>
+    <li>The loop pauses on <code>document.hidden</code>. Under <code>prefers-reduced-motion</code> the city renders fully built as a static painting, repainted only on hover so district highlighting still works.</li>
+    <li>All randomness is seeded — no layout shift, no flicker between visits, and the journey vignettes stop their rAF loops the moment they settle.</li>
+  </ul>
+</main>
+
+<footer>
+  <p>vixxiv · Isometric City build guide</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+</body>
+</html>

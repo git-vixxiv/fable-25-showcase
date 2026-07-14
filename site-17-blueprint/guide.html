@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Blueprint (site 17) · SHT 3</title>
+<meta name="description" content="How the cyanotype blueprint site was built: stroke-dashoffset drawing, crosshair readout, dimension lines, title-block design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base:#0b3d91; --base-deep:#082e70; --grid:#1155cc; --grid-major:#2a6be0;
+    --ink:#eaf2ff; --ink-dim:#a8c4f0; --accent:#ffd166;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Space Grotesk',sans-serif;color:var(--ink);background-color:var(--base);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(rgba(17,85,204,.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17,85,204,.55) 1px, transparent 1px);
+    background-size:120px 120px,120px 120px,12px 12px,12px 12px;
+    cursor:crosshair;overflow-x:hidden;
+  }
+  ::selection{background:var(--ink);color:var(--base)}
+  a{color:inherit}
+  :focus-visible{outline:2px dashed var(--accent);outline-offset:3px}
+
+  .sheet{max-width:1180px;margin:1.4rem auto 0;border:2px solid var(--ink);position:relative}
+  .sheet::before{content:"";position:absolute;inset:6px;border:1px solid rgba(234,242,255,.4);pointer-events:none}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;
+    border-bottom:1px solid var(--ink);padding:1.1rem clamp(1rem,3.5vw,2.4rem)}
+  .wordmark{font-weight:700;font-size:1.35rem;letter-spacing:.1em;text-decoration:none}
+  .wordmark span{font-family:'IBM Plex Mono',monospace;font-weight:300;font-size:.6rem;letter-spacing:.3em;color:var(--ink-dim);display:block}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,1.6rem);font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+  nav a{text-decoration:none;border-bottom:1px dashed transparent;padding:.3rem 0;transition:all .4s cubic-bezier(.16,1,.3,1)}
+  nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+  main{padding:clamp(2.2rem,6vh,4rem) clamp(1rem,3.5vw,2.4rem) 3rem;max-width:860px}
+  .fig-label{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.3em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:1rem}
+  h1{font-size:clamp(1.9rem,5.4vw,3.6rem);font-weight:700;line-height:1.05;max-width:18ch}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin-top:1.4rem;max-width:58ch;font-weight:300;line-height:1.95;color:var(--ink-dim);font-size:.98rem}
+  h2{font-size:clamp(1.25rem,3vw,1.8rem);font-weight:500;margin:3rem 0 1rem;padding-top:2rem;border-top:1px solid rgba(234,242,255,.35)}
+  h2::before{content:attr(data-no) "  ";font-family:'IBM Plex Mono',monospace;font-size:.6em;letter-spacing:.3em;color:var(--accent);display:block;margin-bottom:.5rem}
+  p{font-weight:300;line-height:1.95;color:var(--ink-dim);font-size:.92rem;margin-bottom:1rem;max-width:64ch}
+  p strong{color:var(--ink);font-weight:500}
+  ul{margin:0 0 1rem 1.2rem;max-width:64ch}
+  li{font-weight:300;line-height:1.9;color:var(--ink-dim);font-size:.92rem;margin-bottom:.55rem}
+  code{font-family:'IBM Plex Mono',monospace;font-size:.84em;color:var(--accent);background:rgba(255,209,102,.08);padding:.1em .4em;border-radius:2px}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:rgba(234,242,255,.4);border:1px solid rgba(234,242,255,.4);margin:1.6rem 0}
+  .swatch{background:var(--base)}
+  .swatch .chip{height:70px}
+  .swatch figcaption{padding:.6rem .7rem;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;line-height:1.8;color:var(--ink-dim)}
+  .swatch b{display:block;color:var(--ink);font-weight:500}
+
+  .titleblock{border-top:2px solid var(--ink);display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+    font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase}
+  .tb-cell{border-right:1px solid rgba(234,242,255,.5);border-bottom:1px solid rgba(234,242,255,.5);padding:.55rem .8rem}
+  .tb-cell:nth-child(4n){border-right:none}
+  .tb-cell b{display:block;font-weight:500;font-size:.78rem;letter-spacing:.08em;margin-top:.25rem;color:var(--ink)}
+  .tb-cell span{color:var(--ink-dim);font-size:.52rem}
+  .tb-cell a{text-decoration:none;border-bottom:1px dashed var(--ink-dim)}
+  .tb-cell a:hover{color:var(--accent);border-color:var(--accent)}
+  @media (max-width:700px){
+    .titleblock{grid-template-columns:1fr 1fr}
+    .tb-cell:nth-child(4n){border-right:1px solid rgba(234,242,255,.5)}
+    .tb-cell:nth-child(2n){border-right:none}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <a class="wordmark" href="./index.html" aria-label="vixxiv — sheet 1">vixxiv<span>DWG SET VI-XX-IV</span></a>
+    <nav aria-label="Site">
+      <a href="./index.html">Sheet 1</a>
+      <a href="./strategy.html">Sheet 2</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="fig-label">SHEET 3 OF 3 — BUILD METHODOLOGY</p>
+    <h1>Drawing the drawing: how <em>Blueprint</em> was built.</h1>
+    <p class="lede">Site 17 treats vixxiv's AI strategy practice as an architectural drawing set: cyanotype ground, white line-work that draws itself as you scroll, dimension lines annotating real copy, and a title block that takes the footer's job seriously. The metaphor is the argument — strategy should be measurable, versioned, and legible to the people who have to live in it.</p>
+
+    <h2 data-no="NOTE 01">Concept narrative</h2>
+    <p>Cyanotype blueprints are the original "single source of truth": one drawing, everyone builds from it, revisions are clouded and numbered. That's precisely vixxiv's pitch for AI strategy — a drafted, dimensioned plan built <strong>with</strong> the client — so the whole interface behaves like a drawing sheet. Sheet 1 is the general arrangement, Sheet 2 (strategy.html) is the five-figure method set, Sheet 3 is this methodology page.</p>
+
+    <h2 data-no="NOTE 02">Techniques used</h2>
+    <ul>
+      <li><strong>Self-drawing SVG</strong> — every stroke carries class <code>.draw</code>. On load, JS measures each with <code>SVGGeometryElement.getTotalLength()</code> (with a <code>getBBox()</code> perimeter fallback), sets <code>stroke-dasharray = L L</code> and <code>stroke-dashoffset = L</code>. An <code>IntersectionObserver</code> (threshold 0.25–0.3) flips the offset to 0; the 2.2–2.4s transition on <code>cubic-bezier(0.16, 1, 0.3, 1)</code> plus a 90ms per-stroke stagger produces the pen-plotter effect. Labels fade in 0.8s later via a <code>.drawn</code> class on the parent SVG.</li>
+      <li><strong>Crosshair + coordinate readout</strong> — two 1px fixed-position hairlines translated with <code>transform</code> (compositor-only, no layout), plus a mono readout chip showing zero-padded X/Y in "MM" (Y includes <code>scrollY</code>, like a real sheet position). Gated behind <code>(hover: hover) and (pointer: fine)</code> so touch devices never see a stuck crosshair; the CSS <code>cursor: crosshair</code> reinforces it.</li>
+      <li><strong>Graph-paper ground</strong> — four stacked <code>linear-gradient</code> background layers: a 120px major grid over a 12px minor grid, all in blueprint blues, zero images.</li>
+      <li><strong>Dimension lines</strong> — SVG <code>&lt;marker&gt;</code> arrowheads (<code>orient="auto-start-reverse"</code>) on accent-gold paths; in HTML copy, <code>.measure</code> blocks use a pseudo-element vertical rule with <code>writing-mode: vertical-rl</code> label text pulled from a <code>data-dim</code> attribute — dimension lines annotating actual paragraphs.</li>
+      <li><strong>Title block</strong> — a CSS grid table with project no. (VI-XX-IV, the Roman-numeral wink), scale, revision, and sheet index doubling as site navigation.</li>
+      <li><strong>Revision cloud</strong> — Figure 02's cloud is a chain of small SVG arcs (<code>a8 8 0 0 1 …</code>), the standard drafting symbol for "changed since last issue".</li>
+    </ul>
+
+    <h2 data-no="NOTE 03">Design decisions</h2>
+    <ul>
+      <li><strong>One accent only.</strong> Everything is ink-on-cyanotype except dimension gold (<code>#FFD166</code>), reserved for measurements, figure numbers, and hover states — the things a checker's red pen would touch.</li>
+      <li><strong>Non-scaling strokes.</strong> All line-work uses <code>vector-effect: non-scaling-stroke</code> so the drawings keep drafting-pen weight at every viewport width.</li>
+      <li><strong>The sheet is the layout.</strong> A double border (2px + inset 1px) frames all content, like a real drawing sheet's margin; sections read as figures with mono <code>FIG</code> labels rather than web "cards".</li>
+      <li><strong>Copy carries the metaphor</strong> — "existing condition", "as-built", "revision clouds", "joint occupancy" — without abandoning vixxiv's warm anti-guru voice.</li>
+    </ul>
+
+    <h2 data-no="NOTE 04">Palette</h2>
+    <div class="swatches">
+      <figure class="swatch"><div class="chip" style="background:#0b3d91"></div><figcaption><b>#0B3D91</b>CYANOTYPE BASE</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#082e70"></div><figcaption><b>#082E70</b>DEEP FIELD / CHIPS</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#1155cc"></div><figcaption><b>#1155CC</b>MINOR GRID</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#2a6be0"></div><figcaption><b>#2A6BE0</b>MAJOR GRID</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#eaf2ff"></div><figcaption><b>#EAF2FF</b>WHITE INK / LINE-WORK</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#ffd166"></div><figcaption><b>#FFD166</b>DIMENSION GOLD</figcaption></figure>
+    </div>
+
+    <h2 data-no="NOTE 05">Type system</h2>
+    <p><strong>Space Grotesk</strong> (300–700) for headings and prose — geometric enough to sit on a grid, warm enough for the community voice. <strong>IBM Plex Mono</strong> (300–500) for everything that would be hand-lettered on a real sheet: figure labels, dimensions, the coordinate readout, the title block. Letter-spacing does the "engineering lettering" work.</p>
+
+    <h2 data-no="NOTE 06">Performance &amp; resilience</h2>
+    <ul>
+      <li>No canvas, no WebGL — the whole site is CSS + SVG, so there is nothing to fall back from; it renders identically on a 2012 laptop.</li>
+      <li>Stroke animation is pure CSS transition after a one-time JS measurement pass; the browser composites it without per-frame JS. <code>IntersectionObserver</code> unobserves each SVG after it draws.</li>
+      <li>Crosshair updates are passive pointermove listeners writing only <code>transform</code> and <code>textContent</code>.</li>
+      <li><strong>Reduced motion</strong>: strokes are never dashed (drawings appear complete), label fades are disabled, smooth scrolling off. The site is fully legible with zero animation.</li>
+      <li>Total payload: two font families and ~40 KB of HTML per page. No images, no libraries.</li>
+    </ul>
+  </main>
+
+  <footer class="titleblock" aria-label="Drawing title block">
+    <div class="tb-cell"><span>Project</span><b>Build methodology — blueprint concept</b></div>
+    <div class="tb-cell"><span>Project No.</span><b>VI-XX-IV</b></div>
+    <div class="tb-cell"><span>Scale</span><b>1 : 1</b></div>
+    <div class="tb-cell"><span>Sheet</span><b>3 / 3</b></div>
+    <div class="tb-cell"><span>Drawn by</span><b>The community</b></div>
+    <div class="tb-cell"><span>Checked by</span><b>Doers, not gurus</b></div>
+    <div class="tb-cell"><span>Revision</span><b>REV C — 2026</b></div>
+    <div class="tb-cell"><span>Index</span><b><a href="./index.html">SHT 1</a> · <a href="./strategy.html">SHT 2</a> · <a href="../index.html">← Showcase</a></b></div>
+  </footer>
+</div>
+</body>
+</html>

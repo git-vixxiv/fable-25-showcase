@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — the city that builds itself</title>
+<meta name="description" content="Digital transformation as a city under construction. Scroll to raise the skyline; hover the districts to meet the services.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1128;
+    --navy-deep:#060b1d;
+    --paper:#dfe6f7;
+    --paper-dim:rgba(223,230,247,.6);
+    --amber:#ffb35c;
+    --cyan:#4be1ff;
+    --magenta:#ff5fa8;
+    --lime:#8df7a8;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{background:var(--navy-deep);color:var(--paper);font-family:'Sora',system-ui,sans-serif;
+    font-weight:300;line-height:1.6;overflow-x:hidden}
+  #city{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+  #tip{position:fixed;z-index:5;pointer-events:none;opacity:0;transform:translate(-50%,-130%);
+    background:rgba(6,11,29,.92);border:1px solid var(--amber);padding:.5rem .9rem;
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;
+    transition:opacity .3s var(--ease)}
+  #tip b{display:block;font-weight:600;letter-spacing:.1em;font-size:.85rem;text-transform:none;margin-top:.15rem}
+  #tip.on{opacity:1}
+
+  .overlay{position:relative;z-index:2;pointer-events:none}
+  .overlay a,.overlay .panel{pointer-events:auto}
+
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:clamp(1.1rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:800;letter-spacing:.3em;font-size:1.05rem;color:var(--paper);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--amber)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--paper-dim);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+    padding:.3rem 0;border-bottom:1px solid transparent;transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--paper);border-color:var(--amber)}
+  a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+
+  .hero{min-height:86vh;display:flex;flex-direction:column;justify-content:flex-start;
+    padding:clamp(2rem,6vh,4rem) clamp(1.2rem,6vw,5rem) 0}
+  .kicker{font-size:.76rem;letter-spacing:.5em;text-transform:uppercase;color:var(--amber);margin-bottom:1.2rem}
+  h1{font-weight:800;font-size:clamp(2.1rem,6.5vw,4.6rem);line-height:1.06;letter-spacing:-.01em;max-width:15em;
+    text-shadow:0 2px 30px rgba(6,11,29,.9)}
+  h1 span{color:var(--amber)}
+  .hero p.lede{margin-top:1.4rem;max-width:30rem;color:var(--paper-dim);
+    text-shadow:0 1px 18px rgba(6,11,29,.95)}
+  .hint{margin-top:2rem;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--paper-dim)}
+
+  .district-track{max-width:34rem;margin-left:clamp(1.2rem,6vw,5rem);margin-right:1.2rem}
+  .panel{background:rgba(6,11,29,.88);border:1px solid rgba(223,230,247,.14);border-left:3px solid var(--amber);
+    padding:clamp(1.6rem,4vw,2.6rem);margin:38vh 0}
+  .panel[data-accent="cyan"]{border-left-color:var(--cyan)}
+  .panel[data-accent="magenta"]{border-left-color:var(--magenta)}
+  .panel[data-accent="lime"]{border-left-color:var(--lime)}
+  .panel .num{font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--paper-dim)}
+  .panel h2{font-weight:600;font-size:clamp(1.3rem,3vw,1.8rem);margin:.6rem 0 .7rem;letter-spacing:.01em}
+  .panel[data-accent="amber"] h2{color:var(--amber)}
+  .panel[data-accent="cyan"] h2{color:var(--cyan)}
+  .panel[data-accent="magenta"] h2{color:var(--magenta)}
+  .panel[data-accent="lime"] h2{color:var(--lime)}
+  .panel p{color:var(--paper-dim);font-size:.95rem}
+
+  .finale{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 1.2rem}
+  .finale .panel{margin:0;border-left-width:1px;max-width:36rem}
+  .finale h2{font-weight:800;font-size:clamp(1.7rem,4.5vw,3rem);margin-bottom:1rem}
+  .finale h2 span{color:var(--amber)}
+  .btn{display:inline-block;margin-top:1.6rem;text-decoration:none;font-size:.8rem;letter-spacing:.26em;
+    text-transform:uppercase;padding:1rem 2.2rem;color:var(--navy-deep);background:var(--amber);font-weight:600;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(255,179,92,.35)}
+
+  footer{position:relative;z-index:2;background:var(--navy-deep);border-top:1px solid rgba(223,230,247,.12);
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.4rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-size:.78rem;letter-spacing:.14em;color:var(--paper-dim);text-decoration:none}
+  footer a:hover{color:var(--amber)}
+
+  @media (max-width:640px){
+    header{flex-direction:column;gap:.9rem;align-items:flex-start}
+    nav{justify-content:flex-start}
+    .panel{margin:30vh 0}
+    .district-track{margin-left:1.2rem}
+  }
+</style>
+</head>
+<body>
+<canvas id="city" aria-hidden="true"></canvas>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<div class="overlay">
+  <header>
+    <a class="wordmark" href="../index.html" aria-label="vixxiv — back to showcase hub">vi<em>xx</em>iv</a>
+    <nav aria-label="Primary">
+      <a href="./journey.html">The Journey</a>
+      <a href="./guide.html">How It Was Built</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">vixxiv · digital transformation, block by block</p>
+      <h1>Nobody's business arrives as a <span>skyline</span>.<br>It gets built.</h1>
+      <p class="lede">Scroll, and watch a city raise itself from empty lots — the way we build businesses: one district at a time, done with you, lights on before we leave. Hover the map to meet each district.</p>
+      <p class="hint" aria-hidden="true">scroll to break ground · hover the city</p>
+    </section>
+
+    <div class="district-track">
+      <section class="panel" data-accent="cyan" id="d-ai">
+        <p class="num">District 01 · northwest</p>
+        <h2>AI Strategy Quarter</h2>
+        <p>The first towers up are always the thinking ones. We map where AI actually pays for itself in your business — not where the demo looks coolest — and draft a strategy your team can execute without a research lab.</p>
+      </section>
+
+      <section class="panel" data-accent="magenta" id="d-brand">
+        <p class="num">District 02 · northeast</p>
+        <h2>Branding Heights</h2>
+        <p>Neon goes up next. Voice, identity, story — built with your hands on the tools in community workshops, so the brand still sounds like you when we're not in the room.</p>
+      </section>
+
+      <section class="panel" data-accent="amber" id="d-marketing">
+        <p class="num">District 03 · southwest</p>
+        <h2>Marketing Yards</h2>
+        <p>Freight moves through here. Campaigns, funnels, content engines — assembled in build-along sessions and stress-tested by people who ran the same routes last quarter.</p>
+      </section>
+
+      <section class="panel" data-accent="lime" id="d-community">
+        <p class="num">District 04 · southeast</p>
+        <h2>Community Commons</h2>
+        <p>The district that keeps the others honest. Forum, blog, podcast, DOru.tv, and seventeen digital events a year — Tuesday 2 monthly, three DOruBash conferences, the vixxies, and the vixx24 telethon. The lights here never fully go out.</p>
+      </section>
+    </div>
+
+    <section class="finale">
+      <div class="panel">
+        <h2>City complete.<br><span>Yours is next.</span></h2>
+        <p>Every skyline in this community was raised the same way: a plan, a crew, and somebody who'd built one before standing next to you. Done with you, not for you.</p>
+        <a class="btn" href="./journey.html">Walk the five districts of transformation</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>vixxiv · AI strategy · digital transformation · branding · marketing · community</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('city');
+  var ctx = canvas.getContext('2d');
+  var tip = document.getElementById('tip');
+
+  var W = 0, H = 0, scale = 1, originX = 0, originY = 0;
+  var TW = 26, TH = 13; // half-width, half-height of iso tile
+  var N = 14;           // grid is N x N; rows/cols 6 & 7 are avenues
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var DISTRICTS = {
+    ai:        { label:'AI Strategy Quarter',  service:'AI strategy',            accent:'#4be1ff' },
+    brand:     { label:'Branding Heights',     service:'Branding',               accent:'#ff5fa8' },
+    marketing: { label:'Marketing Yards',      service:'Marketing',              accent:'#ffb35c' },
+    community: { label:'Community Commons',    service:'Community, done-with-you', accent:'#8df7a8' }
+  };
+  function districtOf(gx, gy){
+    if (gx >= 6 && gx <= 7) return null;
+    if (gy >= 6 && gy <= 7) return null;
+    if (gx < 6  && gy < 6)  return 'ai';
+    if (gx > 7  && gy < 6)  return 'brand';
+    if (gx < 6  && gy > 7)  return 'marketing';
+    if (gx > 7  && gy > 7)  return 'community';
+    return null;
+  }
+
+  /* ---- build the city model (deterministic) ---- */
+  var buildings = [];
+  (function(){
+    var rnd = mulberry32(20260417);
+    for (var gy = 0; gy < N; gy++) {
+      for (var gx = 0; gx < N; gx++) {
+        var d = districtOf(gx, gy);
+        if (!d) continue;
+        if (rnd() < 0.16) continue; // leave some lots as plazas
+        var cx = (gx < 6) ? 2.5 : 10.5;
+        var cy = (gy < 6) ? 2.5 : 10.5;
+        var toCore = Math.abs(gx - cx) + Math.abs(gy - cy);
+        var h = 16 + rnd() * 30 + Math.max(0, 4 - toCore) * (14 + rnd() * 22);
+        buildings.push({
+          gx: gx, gy: gy, d: d,
+          h: h,
+          neon: rnd() < 0.22,
+          seed: Math.floor(rnd() * 1e9),
+          order: (Math.abs(gx - 6.5) + Math.abs(gy - 6.5)) + rnd() * 3.2
+        });
+      }
+    }
+    buildings.sort(function(a, b){ return a.order - b.order; });
+    for (var i = 0; i < buildings.length; i++) {
+      buildings[i].thr = (i / buildings.length) * 0.82;
+    }
+    buildings.sort(function(a, b){ return (a.gx + a.gy) - (b.gx + b.gy); });
+  })();
+
+  /* ---- cars on the avenues ---- */
+  var cars = [];
+  (function(){
+    var rnd = mulberry32(99);
+    for (var i = 0; i < 14; i++) {
+      cars.push({
+        axis: i % 2,                    // 0: varies gx, 1: varies gy
+        lane: (i % 4 < 2) ? 6.35 : 7.65,
+        s: rnd(),
+        v: (0.018 + rnd() * 0.03) * ((i % 4 < 2) ? 1 : -1),
+        warm: rnd() < 0.5
+      });
+    }
+  })();
+
+  function iso(gx, gy){
+    return { x: originX + (gx - gy) * TW * scale,
+             y: originY + (gx + gy) * TH * scale };
+  }
+  function unIso(px, py){
+    var rx = (px - originX) / (TW * scale);
+    var ry = (py - originY) / (TH * scale);
+    return { gx: (ry + rx) / 2, gy: (ry - rx) / 2 };
+  }
+
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = Math.max(0.42, Math.min(1.15, W / 980));
+    originX = W / 2;
+    originY = Math.max(90, H * 0.30);
+  }
+  window.addEventListener('resize', function(){ resize(); });
+  resize();
+
+  /* ---- painting ---- */
+  function shade(hex, f){
+    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    r = Math.min(255, Math.round(r * f)); g = Math.min(255, Math.round(g * f)); b = Math.min(255, Math.round(b * f));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function drawSky(){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#060b1d');
+    g.addColorStop(0.55, '#0a1128');
+    g.addColorStop(0.8, '#1b2247');
+    g.addColorStop(1, '#3a2b4e');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    // stars
+    var rnd = mulberry32(7);
+    ctx.fillStyle = 'rgba(223,230,247,.7)';
+    for (var i = 0; i < 70; i++) {
+      var x = rnd() * W, y = rnd() * H * 0.45, r = rnd() * 1.1 + 0.2;
+      ctx.globalAlpha = 0.25 + rnd() * 0.5;
+      ctx.fillRect(x, y, r, r);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function tilePath(gx, gy){
+    var c = iso(gx + 0.5, gy + 0.5);
+    var w = TW * scale, h = TH * scale;
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y - h);
+    ctx.lineTo(c.x + w, c.y);
+    ctx.lineTo(c.x, c.y + h);
+    ctx.lineTo(c.x - w, c.y);
+    ctx.closePath();
+  }
+
+  function drawGround(hoverD){
+    for (var gy = 0; gy < N; gy++) {
+      for (var gx = 0; gx < N; gx++) {
+        var road = (gx === 6 || gx === 7 || gy === 6 || gy === 7);
+        tilePath(gx, gy);
+        if (road) {
+          ctx.fillStyle = '#11172e';
+        } else {
+          var d = districtOf(gx, gy);
+          var lit = hoverD && d === hoverD;
+          ctx.fillStyle = lit ? '#1d2750' : ((gx + gy) % 2 ? '#141b38' : '#121834');
+        }
+        ctx.fill();
+      }
+    }
+    // avenue center lines
+    ctx.strokeStyle = 'rgba(255,179,92,.25)';
+    ctx.lineWidth = Math.max(1, 1.4 * scale);
+    ctx.setLineDash([6 * scale, 8 * scale]);
+    var a = iso(7, 0), b = iso(7, N);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    a = iso(0, 7); b = iso(N, 7);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawBuilding(b, prog, hoverD, t){
+    var p = Math.min(1, Math.max(0, (prog - b.thr) / 0.10));
+    if (p <= 0) return;
+    var e = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    var h = b.h * e * scale;
+    var lit = hoverD && b.d === hoverD;
+
+    var c = iso(b.gx + 0.5, b.gy + 0.5);
+    var w = TW * scale * 0.82, th = TH * scale * 0.82;
+    var topY = c.y - h;
+
+    var base = lit ? 1.45 : 1;
+    // left face (SW)
+    ctx.fillStyle = shade('#161d33', base);
+    ctx.beginPath();
+    ctx.moveTo(c.x - w, c.y);
+    ctx.lineTo(c.x, c.y + th);
+    ctx.lineTo(c.x, c.y + th - h);
+    ctx.lineTo(c.x - w, topY);
+    ctx.closePath(); ctx.fill();
+    // right face (SE)
+    ctx.fillStyle = shade('#232c48', base);
+    ctx.beginPath();
+    ctx.moveTo(c.x + w, c.y);
+    ctx.lineTo(c.x, c.y + th);
+    ctx.lineTo(c.x, c.y + th - h);
+    ctx.lineTo(c.x + w, topY);
+    ctx.closePath(); ctx.fill();
+    // top
+    ctx.fillStyle = shade('#31406b', base);
+    ctx.beginPath();
+    ctx.moveTo(c.x, topY - th);
+    ctx.lineTo(c.x + w, topY);
+    ctx.lineTo(c.x, topY + th);
+    ctx.lineTo(c.x - w, topY);
+    ctx.closePath(); ctx.fill();
+
+    // windows (only once mostly built)
+    if (e > 0.65) {
+      var rnd = mulberry32(b.seed);
+      var rows = Math.floor(h / (9 * scale));
+      var flick = reduced ? 1 : (0.85 + 0.15 * Math.sin(t * 0.001 + b.seed));
+      for (var r = 0; r < rows; r++) {
+        var y = c.y + th - (r + 0.8) * 9 * scale;
+        for (var col = 0; col < 2; col++) {
+          if (rnd() < 0.42) continue;
+          var wx = c.x + (col + 0.5) * (w / 2.4) + 1;
+          ctx.fillStyle = 'rgba(255,179,92,' + (0.5 + rnd() * 0.5) * flick * 0.85 + ')';
+          ctx.fillRect(wx, y - h * 0, 3 * scale, 4 * scale);
+          var wx2 = c.x - (col + 1) * (w / 2.4) + 1;
+          if (rnd() > 0.4) {
+            ctx.fillStyle = 'rgba(255,179,92,' + (0.3 + rnd() * 0.45) * flick * 0.7 + ')';
+            ctx.fillRect(wx2, y, 3 * scale, 4 * scale);
+          }
+        }
+      }
+    }
+    // neon roofline
+    if (b.neon && e > 0.9) {
+      var acc = DISTRICTS[b.d].accent;
+      ctx.strokeStyle = acc;
+      ctx.lineWidth = Math.max(1, 1.6 * scale);
+      ctx.shadowColor = acc;
+      ctx.shadowBlur = 10 * scale;
+      ctx.beginPath();
+      ctx.moveTo(c.x - w, topY);
+      ctx.lineTo(c.x, topY + th);
+      ctx.lineTo(c.x + w, topY);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function drawCar(car){
+    var gx, gy;
+    var pos = -0.5 + car.s * (N + 1) - 0.5;
+    if (car.axis === 0) { gx = pos; gy = car.lane; } else { gx = car.lane; gy = pos; }
+    if (gx < -0.5 || gx > N + 0.5 || gy < -0.5 || gy > N + 0.5) return;
+    var c = iso(gx, gy);
+    var col = car.warm ? 'rgba(255,224,178,.95)' : 'rgba(255,110,97,.9)';
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 8 * scale;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y - 2 * scale, 1.8 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  /* ---- interaction state ---- */
+  var targetProg = reduced ? 1 : 0, prog = reduced ? 1 : 0;
+  var hoverD = null, pointerX = -1, pointerY = -1;
+
+  function updateScroll(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    targetProg = max > 0 ? Math.min(1, window.scrollY / (max * 0.9)) : 1;
+  }
+  window.addEventListener('scroll', updateScroll, {passive:true});
+  updateScroll();
+
+  window.addEventListener('pointermove', function(e){
+    pointerX = e.clientX; pointerY = e.clientY;
+    var overContent = e.target !== canvas && e.target !== document.body && e.target !== document.documentElement;
+    var g = unIso(e.clientX, e.clientY);
+    var gx = Math.floor(g.gx), gy = Math.floor(g.gy);
+    var d = (gx >= 0 && gx < N && gy >= 0 && gy < N) ? districtOf(gx, gy) : null;
+    hoverD = overContent ? null : d;
+    if (hoverD) {
+      var D = DISTRICTS[hoverD];
+      tip.innerHTML = D.label + '<b style="color:' + D.accent + '">' + D.service + '</b>';
+      tip.style.left = e.clientX + 'px';
+      tip.style.top = e.clientY + 'px';
+      tip.classList.add('on');
+    } else {
+      tip.classList.remove('on');
+    }
+  }, {passive:true});
+  window.addEventListener('pointerdown', function(e){
+    // touch fallback: tap the city to probe districts
+    if (e.pointerType === 'touch') {
+      var g = unIso(e.clientX, e.clientY);
+      var gx = Math.floor(g.gx), gy = Math.floor(g.gy);
+      var d = (gx >= 0 && gx < N && gy >= 0 && gy < N) ? districtOf(gx, gy) : null;
+      if (d && e.target === canvas) {
+        hoverD = d;
+        var D = DISTRICTS[d];
+        tip.innerHTML = D.label + '<b style="color:' + D.accent + '">' + D.service + '</b>';
+        tip.style.left = e.clientX + 'px';
+        tip.style.top = e.clientY + 'px';
+        tip.classList.add('on');
+        setTimeout(function(){ tip.classList.remove('on'); hoverD = null; }, 2200);
+      }
+    }
+  }, {passive:true});
+
+  /* ---- main loop ---- */
+  var raf = null;
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    prog += (targetProg - prog) * 0.07;
+    if (!reduced) {
+      for (var i = 0; i < cars.length; i++) {
+        cars[i].s += cars[i].v * 0.016;
+        if (cars[i].s > 1) cars[i].s -= 1;
+        if (cars[i].s < 0) cars[i].s += 1;
+      }
+    }
+    paint(t);
+  }
+  function paint(t){
+    drawSky();
+    drawGround(hoverD);
+    // painter's algorithm: interleave cars & buildings by depth
+    var items = [];
+    var i;
+    for (i = 0; i < buildings.length; i++) items.push({ z: buildings[i].gx + buildings[i].gy, b: buildings[i] });
+    for (i = 0; i < cars.length; i++) {
+      var car = cars[i];
+      var pos = -0.5 + car.s * (N + 1) - 0.5;
+      var z = (car.axis === 0) ? pos + car.lane : car.lane + pos;
+      items.push({ z: z, c: car });
+    }
+    items.sort(function(a, b){ return a.z - b.z; });
+    for (i = 0; i < items.length; i++) {
+      if (items[i].b) drawBuilding(items[i].b, prog, hoverD, t);
+      else drawCar(items[i].c);
+    }
+  }
+
+  if (reduced) {
+    prog = 1;
+    paint(0);
+    window.addEventListener('resize', function(){ resize(); paint(0); });
+    // still repaint on hover for district highlight
+    window.addEventListener('pointermove', function(){ paint(0); }, {passive:true});
+  } else {
+    raf = requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+      else if (!raf) { raf = requestAnimationFrame(frame); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

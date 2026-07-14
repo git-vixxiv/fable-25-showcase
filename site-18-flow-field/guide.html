@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Flow Field (site 18)</title>
+<meta name="description" content="How the flow-field site was built: inline Perlin noise, ink-stroke particle rendering, attractor/repulsor cursor physics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,400&family=Libre+Franklin:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#f7f5f0; --ink:#1a1816; --ink-soft:#4a453f; --ink-faint:#8a837a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Libre Franklin',sans-serif;font-weight:300;background:var(--bone);color:var(--ink);overflow-x:hidden}
+  ::selection{background:var(--ink);color:var(--bone)}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+  /* faint static field texture behind content */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:repeating-linear-gradient(112deg,rgba(26,24,22,.05) 0 1px,transparent 1px 26px),
+                     repeating-linear-gradient(74deg,rgba(26,24,22,.04) 0 1px,transparent 1px 34px);
+  }
+  .page{position:relative;z-index:1}
+  header{display:flex;justify-content:space-between;align-items:baseline;padding:1.6rem clamp(1.2rem,4vw,3rem)}
+  .wordmark{font-family:'Fraunces',serif;font-weight:500;font-size:1.3rem;text-decoration:none}
+  nav{display:flex;gap:clamp(1rem,3vw,2rem);font-size:.7rem;letter-spacing:.26em;text-transform:uppercase}
+  nav a{text-decoration:none;border-bottom:1px solid transparent;transition:border-color .5s cubic-bezier(.16,1,.3,1)}
+  nav a:hover{border-color:var(--ink)}
+
+  main{max-width:720px;margin:0 auto;padding:clamp(2rem,7vh,5rem) 1.4rem 6rem}
+  .kicker{font-size:.64rem;letter-spacing:.4em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:1.2rem}
+  h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(2.1rem,5.6vw,3.6rem);line-height:1.08;margin-bottom:1.2rem;text-wrap:balance}
+  h1 em{font-style:italic;font-weight:400}
+  .lede{font-size:1rem;line-height:2;color:var(--ink-soft);margin-bottom:2rem}
+  h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.35rem,3.2vw,1.9rem);margin:3.2rem 0 1rem;line-height:1.2}
+  p{font-size:.92rem;line-height:2;color:var(--ink-soft);margin-bottom:1rem}
+  p strong{color:var(--ink);font-weight:500}
+  ul{margin:0 0 1rem 1.1rem}
+  li{font-size:.92rem;line-height:1.95;color:var(--ink-soft);margin-bottom:.6rem}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;background:rgba(26,24,22,.06);padding:.1em .4em;border-radius:2px}
+  pre{background:rgba(26,24,22,.05);border-left:2px solid var(--ink);padding:1rem 1.2rem;overflow-x:auto;margin:1.4rem 0;font-size:.78rem;line-height:1.8}
+  pre code{background:none;padding:0}
+  hr{border:none;border-top:1px solid rgba(26,24,22,.18);margin:3rem 0}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:1.6rem 0}
+  .swatch{border:1px solid rgba(26,24,22,.25)}
+  .swatch .chip{height:70px}
+  .swatch figcaption{padding:.6rem .8rem;font-size:.66rem;letter-spacing:.1em;line-height:1.8;color:var(--ink-soft)}
+  .swatch b{display:block;color:var(--ink);font-weight:500}
+
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:2rem clamp(1.2rem,4vw,3rem);
+    font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-faint);position:relative;z-index:1}
+  footer a{text-decoration:none;border-bottom:1px solid transparent}
+  footer a:hover{border-color:var(--ink);color:var(--ink)}
+  @media (max-width:640px){nav{gap:.8rem;font-size:.6rem}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="wordmark" href="./index.html" aria-label="vixxiv — field home">vixxiv</a>
+    <nav aria-label="Site">
+      <a href="./index.html">The Field</a>
+      <a href="./join.html">Join</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="kicker">build methodology · site 18</p>
+    <h1>Attraction, made <em>visible.</em></h1>
+    <p class="lede">Site 18 argues vixxiv's core belief — communities are fields of attraction, not funnels — by literally rendering one. Thousands of ink particles ride a Perlin flow field on bone-white paper; your cursor becomes something worth drifting toward. Hold down, and you become something worth avoiding. That's the entire pitch, playable.</p>
+
+    <h2>Concept narrative</h2>
+    <p>Marketing language is full of "pull" and "push", but sites never show it. Here the metaphor is the mechanic: the homepage field bends toward attention (attraction), pressing repels (the guru hard-sell), and on <code>join.html</code> the field permanently converges on the membership form — the community as a stable attractor. Monochrome keeps it editorial: this is a printed essay whose ink hasn't dried.</p>
+
+    <h2>Techniques used</h2>
+    <ul>
+      <li><strong>Improved Perlin noise (2002), implemented inline</strong> — a seeded LCG shuffles the 256-entry permutation table, then classic <code>fade / lerp / grad</code> trilinear interpolation gives <code>noise3(x, y, t)</code>. Time is the third dimension, so the field itself breathes at <code>tz += 0.0022</code> per frame. No libraries.</li>
+      <li><strong>Field sampling</strong> — each particle reads one noise value; <code>angle = noise3(x·0.0016, y·0.0016, tz) · 2π · 1.8</code>. The 1.8 multiplier lets the field curl back on itself, which produces the eddies.</li>
+      <li><strong>Pen-stroke rendering</strong> — nothing is a dot. Each frame draws a 1px line from a particle's previous to current position, all particles batched into a <em>single</em> <code>beginPath()/stroke()</code> call at 18% ink alpha. Instead of clearing, the canvas is veiled with <code>rgba(bone, 0.05)</code> each frame, so strokes accumulate like hatching, then slowly heal.</li>
+      <li><strong>Attractor / repulsor cursor</strong> — a pointer-position force with soft falloff <code>w = min(1.6, 30000 / (d² + 12000))</code> is added to the field vector; the sum is renormalised so speed stays constant (particles change <em>direction</em>, never panic). Within 220px of an attracting cursor a tangential term (<code>−dy, dx</code>) makes ink orbit rather than clump. <code>pointerdown</code> flips the sign ×1.6 — the repulsor. All pointer events, so touch drags work.</li>
+      <li><strong>Converging field on join.html</strong> — the anchor is the form card's live <code>getBoundingClientRect()</code> centre. Outside the card's halo particles are drawn inward; inside it they switch to orbit + mild inward bias, so the form stays legible inside a slow vortex. Submitting the (mock) form raises the pull — the field visibly commits with you.</li>
+      <li><strong>Calm pockets</strong> — copy sits in radial-gradient bone pools (<code>radial-gradient(closest-side, bone 55%, transparent)</code>) so type stays readable without ever drawing a box on the artwork; nav links get the same treatment via <code>box-shadow: 0 0 0 .45rem bone</code>.</li>
+    </ul>
+
+    <h2>The one function that matters</h2>
+    <pre><code>var a  = noise3(p.x*S, p.y*S, tz) * TAU * 1.8;  // the field
+var dx = Math.cos(a), dy = Math.sin(a);
+dx += (mx/d) * w * sgn;                          // the visitor
+dy += (my/d) * w * sgn;                          // sgn = -1.6 held down
+var vl = Math.sqrt(dx*dx + dy*dy);
+p.x += dx/vl * SPEED;  p.y += dy/vl * SPEED;     // direction, not speed</code></pre>
+
+    <h2>Design decisions</h2>
+    <ul>
+      <li><strong>Strict monochrome.</strong> One ink (#1A1816), one paper (#F7F5F0). Density is the only variable — like pen drawing, the medium the field imitates. Any accent colour would turn physics into decoration.</li>
+      <li><strong>Editorial type as counterweight.</strong> Fraunces (variable, optical sizing, real italics) gives the essay voice; Libre Franklin 300 handles wayfinding in spaced small caps. The looser the canvas, the more classical the type needs to be.</li>
+      <li><strong>Constant speed, variable direction.</strong> Early prototypes let the attractor accelerate particles — it read as panic. Normalising velocity makes attention look like <em>interest</em>, which is the brand point.</li>
+    </ul>
+
+    <h2>Palette</h2>
+    <div class="swatches">
+      <figure class="swatch"><div class="chip" style="background:#f7f5f0"></div><figcaption><b>#F7F5F0</b>bone white — paper</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#1a1816"></div><figcaption><b>#1A1816</b>ink — particles, type</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#4a453f"></div><figcaption><b>#4A453F</b>soft ink — body copy</figcaption></figure>
+      <figure class="swatch"><div class="chip" style="background:#8a837a"></div><figcaption><b>#8A837A</b>faint ink — wayfinding</figcaption></figure>
+    </div>
+
+    <h2>Performance notes</h2>
+    <ul>
+      <li>Particle count adapts to viewport: <code>(W·H)/520</code>, clamped 700–2600. One path, one stroke, zero allocations per frame; the only per-particle math is one noise call and two square roots.</li>
+      <li><code>devicePixelRatio</code> capped at 2; the trail-fade trick means no <code>clearRect</code>, no compositing layers.</li>
+      <li>rAF loop cancelled on <code>document.hidden</code>, resumed on return.</li>
+      <li><strong>Reduced motion</strong>: no loop at all — a single static pass draws the field as short hatch strokes on a 26px grid (a wind map, not an animation). All CSS transitions remain under 0.5s and are non-essential.</li>
+      <li>Canvas 2D everywhere — no WebGL needed, so the only fallback path is <code>getContext('2d')</code> returning null, which simply hides the canvas and leaves a clean editorial page.</li>
+    </ul>
+
+    <hr>
+    <p><strong>Files:</strong> <code>index.html</code> (the field) · <code>join.html</code> (the convergence) · <code>guide.html</code> (this sheet). Everything inline, nothing external but two Google Fonts.</p>
+  </main>
+
+  <footer>
+    <span>© 2026 vixxiv — vi·xx·iv reads the same both ways</span>
+    <span><a href="./index.html">field</a> · <a href="./join.html">join</a> · <a href="../index.html">← Showcase</a></span>
+  </footer>
+</div>
+</body>
+</html>

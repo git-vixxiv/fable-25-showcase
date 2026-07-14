@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv TV — Broadcasting 24/7</title>
+<meta name="description" content="The vixxiv community as a 24/7 TV station. Flip channels between the vixx24 telethon, DOru.tv, the podcast, and Tuesday 2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tube:#0a0c10;
+    --bezel:#15181f;
+    --phosphor:#e8f0e8;
+    --dim:#8a94a3;
+    --onair:#ff3b30;
+    --bar-y:#ffd400; --bar-c:#00e5ff; --bar-g:#00e676; --bar-m:#ff4dd2; --bar-r:#ff5252; --bar-b:#3d5afe;
+    --fringe-r:rgba(255,60,60,.55);
+    --fringe-c:rgba(0,229,255,.55);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:'Space Mono',monospace;
+    background:#000;color:var(--phosphor);
+    overflow:hidden;
+  }
+  ::selection{background:var(--bar-c);color:#000}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--bar-y);outline-offset:2px}
+  button{font-family:'Space Mono',monospace;color:inherit;background:none;border:none;cursor:pointer}
+
+  .set{
+    position:fixed;inset:0;
+    padding:clamp(6px,1.2vw,14px);
+    background:var(--bezel);
+    display:flex;
+  }
+  .tube{
+    position:relative;flex:1;overflow:hidden;border-radius:10px;
+    background:
+      radial-gradient(120% 90% at 50% 40%, #101623 0%, var(--tube) 70%);
+    box-shadow:inset 0 0 90px rgba(0,0,0,.9);
+    display:flex;flex-direction:column;
+  }
+  /* scanlines + vignette + flicker */
+  .tube::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:40;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+      radial-gradient(110% 100% at 50% 50%, transparent 62%, rgba(0,0,0,.5) 100%);
+  }
+  @keyframes flicker{0%,100%{opacity:1}50%{opacity:.965}}
+  .tube{animation:flicker .09s steps(2) infinite}
+  @media (prefers-reduced-motion:reduce){.tube{animation:none}}
+
+  .chroma{text-shadow:-1.5px 0 var(--fringe-r),1.5px 0 var(--fringe-c)}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:clamp(.5rem,2vw,1.4rem);
+    padding:.7rem clamp(.7rem,2.5vw,1.6rem);
+    font-size:clamp(.58rem,1.4vw,.72rem);letter-spacing:.14em;
+    border-bottom:1px solid rgba(232,240,232,.14);
+    z-index:10;
+  }
+  .onair{
+    display:inline-flex;align-items:center;gap:.45em;
+    color:#fff;background:var(--onair);
+    padding:.32em .7em;border-radius:2px;font-weight:700;
+  }
+  .onair::before{content:"";width:.55em;height:.55em;border-radius:50%;background:#fff;animation:blink 1.1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  @media (prefers-reduced-motion:reduce){.onair::before{animation:none}}
+  .chid{font-weight:700;color:var(--bar-y)}
+  .clockbox{margin-left:auto;display:flex;gap:1em;align-items:center;white-space:nowrap}
+  .rec{color:var(--onair)}
+  .smpte{display:flex;height:1.1em;width:clamp(60px,9vw,110px)}
+  .smpte i{flex:1}
+  @media (max-width:560px){.smpte{display:none}}
+
+  /* ---------- program area ---------- */
+  .program{position:relative;flex:1;min-height:0;z-index:5;display:flex}
+  .channel{
+    position:absolute;inset:0;overflow-y:auto;
+    display:none;flex-direction:column;justify-content:center;
+    padding:clamp(1.2rem,4vw,3.5rem) clamp(1rem,5vw,4rem);
+  }
+  .channel.active{display:flex}
+  .channel.hhold{animation:hhold .38s steps(3)}
+  @keyframes hhold{
+    0%{transform:translateX(-38px) skewX(-8deg)}
+    40%{transform:translateX(26px) skewX(5deg)}
+    75%{transform:translateX(-10px) skewX(-2deg)}
+    100%{transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){.channel.hhold{animation:none}}
+
+  .slate{font-size:clamp(.6rem,1.5vw,.75rem);letter-spacing:.34em;color:var(--dim);text-transform:uppercase;margin-bottom:1rem}
+  .channel h1,.channel h2{
+    font-family:'Archivo Black',sans-serif;text-transform:uppercase;
+    font-size:clamp(1.9rem,7.2vw,5rem);line-height:.98;letter-spacing:.01em;
+    margin-bottom:1.2rem;max-width:14ch;
+  }
+  .channel p.copy{max-width:52ch;font-size:clamp(.76rem,1.7vw,.92rem);line-height:1.95;color:#c6cfd9;margin-bottom:1rem}
+  .channel p.copy b{color:var(--phosphor)}
+  .bigno{
+    font-family:'Archivo Black',sans-serif;
+    font-size:clamp(2.4rem,9vw,6.4rem);letter-spacing:.02em;color:var(--bar-y);
+    margin:0.4rem 0 1rem;font-variant-numeric:tabular-nums;
+  }
+  .cta{
+    display:inline-block;margin-top:.6rem;text-decoration:none;
+    font-weight:700;font-size:clamp(.66rem,1.6vw,.8rem);letter-spacing:.24em;text-transform:uppercase;
+    border:2px solid var(--bar-y);color:var(--bar-y);padding:.85em 1.8em;
+    transition:all .3s cubic-bezier(.16,1,.3,1);
+  }
+  .cta:hover{background:var(--bar-y);color:#000}
+
+  .listing{list-style:none;margin-top:.6rem;max-width:560px;width:100%}
+  .listing li{
+    display:flex;gap:1em;align-items:baseline;
+    padding:.55em 0;border-bottom:1px dashed rgba(232,240,232,.18);
+    font-size:clamp(.68rem,1.6vw,.82rem);line-height:1.6;
+  }
+  .listing .t{color:var(--bar-c);font-weight:700;white-space:nowrap}
+  .listing .now{color:var(--bar-g)}
+
+  /* podcast eq bars */
+  .eq{display:flex;gap:5px;align-items:flex-end;height:56px;margin:1rem 0 1.4rem}
+  .eq i{width:9px;background:var(--bar-m);animation:eqb 1s ease-in-out infinite alternate}
+  .eq i:nth-child(2n){background:var(--bar-c);animation-duration:.8s}
+  .eq i:nth-child(3n){background:var(--bar-y);animation-duration:1.3s}
+  .eq i:nth-child(5n){background:var(--bar-g);animation-duration:.7s}
+  @keyframes eqb{from{height:12%}to{height:100%}}
+  @media (prefers-reduced-motion:reduce){.eq i{animation:none;height:55%}}
+
+  /* countdown */
+  .count{display:flex;gap:clamp(.8rem,3vw,2rem);margin:1.2rem 0 1.4rem;flex-wrap:wrap}
+  .count div{text-align:center}
+  .count b{font-family:'Archivo Black',sans-serif;display:block;font-size:clamp(1.6rem,5.5vw,3.4rem);color:var(--bar-c);font-variant-numeric:tabular-nums}
+  .count span{font-size:.6rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase}
+
+  /* ---------- channel buttons ---------- */
+  .dial{
+    position:absolute;right:clamp(.6rem,2vw,1.4rem);top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:.5rem;z-index:20;
+  }
+  .dial button{
+    font-size:.62rem;font-weight:700;letter-spacing:.18em;
+    border:1px solid rgba(232,240,232,.3);color:var(--dim);
+    padding:.55em .8em;background:rgba(10,12,16,.7);border-radius:2px;
+    transition:all .25s cubic-bezier(.16,1,.3,1);
+  }
+  .dial button:hover{color:var(--phosphor);border-color:var(--phosphor)}
+  .dial button[aria-pressed="true"]{color:#000;background:var(--bar-y);border-color:var(--bar-y)}
+  .dial .keys{font-size:.52rem;color:var(--dim);letter-spacing:.2em;text-align:center;border:none;background:none;padding:0;cursor:default}
+  @media (max-width:700px){
+    .dial{flex-direction:row;right:auto;left:50%;top:auto;bottom:calc(2.4rem + 44px);transform:translateX(-50%)}
+    .dial .keys{display:none}
+  }
+
+  /* ---------- static noise ---------- */
+  #static{
+    position:absolute;inset:0;z-index:30;display:none;
+    width:100%;height:100%;image-rendering:pixelated;
+  }
+
+  /* ---------- lower third ticker ---------- */
+  .lowerthird{z-index:15;border-top:2px solid var(--bar-y);background:#05060a}
+  .ticker-row{display:flex;align-items:stretch;height:44px}
+  .ticker-label{
+    display:flex;align-items:center;gap:.6em;padding:0 1em;
+    background:var(--bar-y);color:#000;font-weight:700;font-size:.62rem;letter-spacing:.2em;white-space:nowrap;
+  }
+  .ticker-view{flex:1;overflow:hidden;display:flex;align-items:center}
+  .ticker-track{display:inline-flex;white-space:nowrap;animation:tick 38s linear infinite;will-change:transform}
+  .ticker-track span{font-size:.68rem;letter-spacing:.18em;padding-right:4em;color:#c6cfd9}
+  .ticker-track b{color:var(--bar-g)}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){
+    .ticker-track{animation:none}
+  }
+  .navrow{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1.2rem;
+    padding:.5rem 1em;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+    border-top:1px solid rgba(232,240,232,.12);
+  }
+  .navrow a{text-decoration:none;transition:color .3s}
+  .navrow a:hover{color:var(--bar-y)}
+</style>
+</head>
+<body>
+
+<div class="set">
+  <div class="tube">
+
+    <div class="topbar">
+      <span class="onair" role="status">ON AIR</span>
+      <span class="chid chroma" id="chid">CH·01 VIXX24</span>
+      <div class="smpte" aria-hidden="true">
+        <i style="background:var(--bar-y)"></i><i style="background:var(--bar-c)"></i><i style="background:var(--bar-g)"></i>
+        <i style="background:var(--bar-m)"></i><i style="background:var(--bar-r)"></i><i style="background:var(--bar-b)"></i>
+      </div>
+      <div class="clockbox">
+        <span class="rec">● REC</span>
+        <time id="clock" datetime="">00:00:00</time>
+      </div>
+    </div>
+
+    <main class="program">
+      <!-- CH 01 -->
+      <section class="channel active" id="ch1" aria-label="Channel 1: vixx24 telethon">
+        <p class="slate">CH·01 · LIVE FUNDRAISING TELETHON · HOUR <span id="telehour">13</span> OF 24</p>
+        <h1 class="chroma">vixx24</h1>
+        <p class="copy"><b>Twenty-four hours. One community. Zero gurus.</b> The annual vixxiv telethon funds scholarships that put real businesses through a full done-with-you transformation. Phone bank staffed by people who do the work — because that's the only kind of people we have.</p>
+        <div class="bigno chroma">$<span id="total1">0</span></div>
+        <a class="cta" href="./vixx24.html">Pledge a tier →</a>
+      </section>
+
+      <!-- CH 02 -->
+      <section class="channel" id="ch2" aria-label="Channel 2: DOru.tv">
+        <p class="slate">CH·02 · DORU.TV · TONIGHT'S PROGRAMMING</p>
+        <h2 class="chroma">DOru.tv</h2>
+        <p class="copy">Like guru, but made by people who actually <b>DO</b> the things they teach. Screens shared, prompts visible, mistakes kept in the edit.</p>
+        <ul class="listing">
+          <li><span class="t">20:00</span><span class="now">▶ NOW — "We Automate a Real Invoice Pile"</span></li>
+          <li><span class="t">21:00</span><span>"An AI Roadmap in One Sitting" — strategy guild</span></li>
+          <li><span class="t">22:00</span><span>"Rebrand Autopsy: the palindrome trick" — branding guild</span></li>
+          <li><span class="t">23:00</span><span>"Failed Transformation Files, Ep. 9" — with receipts</span></li>
+        </ul>
+      </section>
+
+      <!-- CH 03 -->
+      <section class="channel" id="ch3" aria-label="Channel 3: the vixxiv podcast">
+        <p class="slate">CH·03 · THE VIXXIV PODCAST · SIMULCAST</p>
+        <h2 class="chroma">The Podcast</h2>
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="copy">Doers talking to doers. No motivational arcs, no upsells at minute forty — just what worked, what didn't, and the invoice totals to prove it.</p>
+        <ul class="listing">
+          <li><span class="t">EP 141</span><span class="now">▶ "Your CRM Is Lying To You" — 52 min</span></li>
+          <li><span class="t">EP 140</span><span>"Marketing After the Algorithm Ate It" — 47 min</span></li>
+          <li><span class="t">EP 139</span><span>"A Sponsor Teaches: shipping AI support without the cringe" — 58 min</span></li>
+        </ul>
+      </section>
+
+      <!-- CH 04 -->
+      <section class="channel" id="ch4" aria-label="Channel 4: Tuesday 2 meetup">
+        <p class="slate">CH·04 · TUESDAY 2 · MONTHLY MEETUP CHANNEL</p>
+        <h2 class="chroma">Tuesday 2</h2>
+        <p class="copy">Every <b>second Tuesday at 2pm</b>, the whole community in one room: wins, blockers, live problem-solving. Twelve a year, no reruns. Next transmission in:</p>
+        <div class="count" role="timer" aria-label="Countdown to next Tuesday 2">
+          <div><b id="cd-d">00</b><span>days</span></div>
+          <div><b id="cd-h">00</b><span>hrs</span></div>
+          <div><b id="cd-m">00</b><span>min</span></div>
+          <div><b id="cd-s">00</b><span>sec</span></div>
+        </div>
+        <p class="copy">Bring a real problem. Leave with a real next step — and eleven people who'll ask about it next month.</p>
+      </section>
+
+      <canvas id="static" aria-hidden="true"></canvas>
+
+      <div class="dial" role="group" aria-label="Channel switcher">
+        <button type="button" data-ch="1" aria-pressed="true">CH·01 VIXX24</button>
+        <button type="button" data-ch="2" aria-pressed="false">CH·02 DORU.TV</button>
+        <button type="button" data-ch="3" aria-pressed="false">CH·03 PODCAST</button>
+        <button type="button" data-ch="4" aria-pressed="false">CH·04 TUE 2</button>
+        <span class="keys" aria-hidden="true">▲ / ▼ KEYS</span>
+      </div>
+    </main>
+
+    <div class="lowerthird">
+      <div class="ticker-row">
+        <div class="ticker-label"><span aria-hidden="true">$</span> VIXX24 TOTAL <b id="total2">$0</b></div>
+        <div class="ticker-view" aria-hidden="true">
+          <div class="ticker-track" id="tickertrack"></div>
+        </div>
+      </div>
+      <nav class="navrow" aria-label="Site">
+        <span>vixxiv broadcasting corp — done with you, not for you</span>
+        <span>
+          <a href="./vixx24.html">Pledge tiers</a> ·
+          <a href="./guide.html">Build guide</a> ·
+          <a href="../index.html">← Showcase</a>
+        </span>
+      </nav>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- running clock ---------- */
+  var clock = document.getElementById('clock');
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function tickClock(){
+    var d = new Date();
+    var s = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    clock.textContent = s;
+    clock.setAttribute('datetime', s);
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* telethon hour of 24 (simulated from time of day) */
+  document.getElementById('telehour').textContent = String((new Date().getHours() % 24) + 1);
+
+  /* ---------- donation total (deterministic simulation from epoch) ---------- */
+  var EPOCH = Date.UTC(2026, 0, 1);
+  function donationTotal(){
+    var mins = (Date.now() - EPOCH) / 60000;
+    /* base drip + gentle waves so the number breathes */
+    return Math.floor(187424 + mins * 0.37 + Math.sin(mins / 7) * 90 + Math.sin(mins / 1.3) * 25);
+  }
+  var shown = donationTotal() - 260; /* start below so it counts up on load */
+  var t1 = document.getElementById('total1');
+  var t2 = document.getElementById('total2');
+  function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function updateTotals(){
+    var target = donationTotal();
+    shown += Math.max(1, Math.round((target - shown) * 0.12));
+    if (shown > target) shown = target;
+    t1.textContent = fmt(shown);
+    t2.textContent = '$' + fmt(shown);
+  }
+  updateTotals();
+  setInterval(updateTotals, reduced ? 2000 : 400);
+
+  /* ---------- ticker content ---------- */
+  var items = [
+    'PLEDGE LINE OPEN — <b>vixx24.html</b>',
+    'MEMBER WIN — Ana G. shipped her first AI intake bot, 14 hrs saved / wk',
+    'NEXT CONFERENCE — DORUBASH INVIERNO · WINTER',
+    'THE VIXXIES — nominations open on the forum',
+    'SPONSOR SPOT — our SaaS sponsors teach, they don’t pitch',
+    'TUESDAY 2 — every second Tuesday @ 2PM',
+    'DORU.TV — like guru, but made by people who actually DO the things they teach'
+  ];
+  var html = items.map(function(s){ return '<span>' + s + ' ·</span>'; }).join('');
+  var track = document.getElementById('tickertrack');
+  track.innerHTML = html + html; /* duplicated for seamless -50% loop */
+  if (reduced) track.innerHTML = '<span>' + items[0] + '</span><span>' + items[5] + '</span>';
+
+  /* ---------- countdown to next second Tuesday 2pm ---------- */
+  function nextTuesday2(){
+    var now = new Date();
+    for (var k = 0; k < 14; k++){
+      var d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+      var dow = d.getDay(); /* 0 sun ... 2 tue */
+      var offset = (2 - dow + 7) % 7;
+      var second = new Date(d.getFullYear(), d.getMonth(), 1 + offset + 7, 14, 0, 0);
+      if (second > now) return second;
+    }
+    return now;
+  }
+  var target2 = nextTuesday2();
+  var cdD = document.getElementById('cd-d'), cdH = document.getElementById('cd-h'),
+      cdM = document.getElementById('cd-m'), cdS = document.getElementById('cd-s');
+  function tickCountdown(){
+    var ms = target2 - new Date();
+    if (ms < 0){ target2 = nextTuesday2(); ms = target2 - new Date(); }
+    var sec = Math.floor(ms / 1000);
+    cdD.textContent = pad(Math.floor(sec / 86400));
+    cdH.textContent = pad(Math.floor(sec / 3600) % 24);
+    cdM.textContent = pad(Math.floor(sec / 60) % 60);
+    cdS.textContent = pad(sec % 60);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  /* ---------- static noise burst ---------- */
+  var stat = document.getElementById('static');
+  var sctx = stat.getContext('2d');
+  var burstUntil = 0, burstRaf = null;
+  function noiseFrame(){
+    var w = 180, h = 120;
+    if (stat.width !== w){ stat.width = w; stat.height = h; }
+    var img = sctx.createImageData(w, h);
+    var buf = new Uint32Array(img.data.buffer);
+    for (var i = 0; i < buf.length; i++){
+      var v = (Math.random() * 255) | 0;
+      buf[i] = (255 << 24) | (v << 16) | (v << 8) | v;
+    }
+    sctx.putImageData(img, 0, 0);
+    /* horizontal-hold tear: re-draw a band of itself offset */
+    var y = (Math.random() * h) | 0;
+    var bh = 8 + ((Math.random() * 22) | 0);
+    var dx = ((Math.random() * 60) | 0) - 30;
+    sctx.drawImage(stat, 0, y, w, bh, dx, y, w, bh);
+  }
+  function burst(){
+    if (performance.now() < burstUntil){
+      noiseFrame();
+      burstRaf = requestAnimationFrame(burst);
+    } else {
+      stat.style.display = 'none';
+      burstRaf = null;
+    }
+  }
+
+  /* ---------- channel switching ---------- */
+  var current = 1;
+  var names = { 1: 'CH·01 VIXX24', 2: 'CH·02 DORU.TV', 3: 'CH·03 PODCAST', 4: 'CH·04 TUE 2' };
+  var chid = document.getElementById('chid');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.dial button[data-ch]'));
+
+  function setChannel(n){
+    if (n === current) return;
+    if (n < 1) n = 4;
+    if (n > 4) n = 1;
+    var oldEl = document.getElementById('ch' + current);
+    var newEl = document.getElementById('ch' + n);
+    current = n;
+    chid.textContent = names[n];
+    buttons.forEach(function(b){
+      b.setAttribute('aria-pressed', String(Number(b.dataset.ch) === n));
+    });
+    oldEl.classList.remove('active', 'hhold');
+    newEl.classList.add('active');
+    if (!reduced && !document.hidden && sctx){
+      stat.style.display = 'block';
+      burstUntil = performance.now() + 380;
+      if (burstRaf === null) burst();
+      newEl.classList.remove('hhold');
+      void newEl.offsetWidth; /* restart animation */
+      newEl.classList.add('hhold');
+    }
+  }
+
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ setChannel(Number(b.dataset.ch)); });
+  });
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowUp'){ e.preventDefault(); setChannel(current - 1); }
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); setChannel(current + 1); }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && burstRaf !== null){
+      cancelAnimationFrame(burstRaf); burstRaf = null; stat.style.display = 'none';
+    }
+  });
+})();
+</script>
+</body>
+</html>

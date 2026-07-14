@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — guide · a Swiss grid with a magnetic heart</title>
+<meta name="description" content="Build methodology for the vixxiv Swiss-grid concept: canvas rule overlay, Gaussian magnetic distortion, per-character baseline bulge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#e2231a; --black:#111111; --white:#fafafa; --rule:#dcdcdc; --gray:#6f6f6f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--white);color:var(--black);
+    font-family:'Inter Tight',Helvetica,Arial,sans-serif;overflow-x:hidden;
+  }
+  ::selection{background:var(--red);color:#fff}
+  :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+  .gridlines{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / 12)),
+      repeating-linear-gradient(0deg, #e6e6e6 0 1px, transparent 1px 88px);
+    opacity:.5;
+  }
+  header.bar{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.1rem clamp(1.2rem,4vw,3rem);
+    background:rgba(250,250,250,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--black);
+  }
+  .wordmark{font-weight:900;font-size:1.35rem;letter-spacing:-.04em;color:var(--black);text-decoration:none;display:flex;align-items:center;gap:.55rem}
+  .wordmark::before{content:"";width:.85em;height:.85em;background:var(--red);display:inline-block}
+  nav.links{display:flex;gap:clamp(1rem,3vw,2.2rem)}
+  nav.links a{
+    color:var(--black);text-decoration:none;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.02em;
+    position:relative;padding:.2rem 0;
+  }
+  nav.links a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--red);transition:width .35s cubic-bezier(0.16,1,0.3,1)}
+  nav.links a:hover::after{width:100%}
+
+  main{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:clamp(7rem,15vh,10rem) clamp(1.2rem,4vw,3rem) 5rem}
+  .meta-row{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+    font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);
+    border-top:1px solid var(--black);padding-top:.6rem;margin-bottom:2.4rem;
+  }
+  .meta-row .red{color:var(--red)}
+  h1{font-size:clamp(2.4rem,8vw,5.6rem);font-weight:900;letter-spacing:-.045em;line-height:.98;margin-bottom:1.4rem}
+  h1 .red{color:var(--red)}
+  .standfirst{max-width:52ch;font-size:1.02rem;line-height:1.75;font-weight:500;color:#2a2a2a;margin-bottom:3.5rem}
+  .standfirst b{background:var(--black);color:var(--white);padding:0 .3em;font-weight:600}
+
+  section.rule-block{border-top:1px solid var(--black);padding:2.4rem 0 2.8rem}
+  .blk{display:grid;grid-template-columns:minmax(60px,1fr) 4fr;gap:clamp(1rem,3vw,2.5rem)}
+  .blk>*{min-width:0}
+  .blk .n{font-weight:800;color:var(--red);font-size:1rem;font-variant-numeric:tabular-nums}
+  .blk h2{font-size:clamp(1.4rem,3.5vw,2.1rem);font-weight:900;letter-spacing:-.03em;margin-bottom:1rem}
+  .blk p{max-width:60ch;line-height:1.8;font-size:.95rem;color:#2a2a2a;margin-bottom:.9rem}
+  .blk p b{color:var(--black)}
+  code{
+    font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:.84em;
+    background:#ececec;border:1px solid #d5d5d5;padding:.08em .4em;border-radius:3px;
+  }
+  pre{
+    background:var(--black);color:#f0f0f0;padding:1.2rem 1.3rem;overflow-x:auto;margin:1.1rem 0;
+    border-left:4px solid var(--red);
+  }
+  pre code{background:none;border:0;padding:0;font-size:.78rem;line-height:1.75;color:#f0f0f0}
+  ul.flush{list-style:none;max-width:62ch}
+  ul.flush li{
+    padding:.6rem 0 .6rem 1.5rem;position:relative;border-bottom:1px solid var(--rule);
+    font-size:.93rem;line-height:1.75;color:#2a2a2a;
+  }
+  ul.flush li::before{content:"";position:absolute;left:0;top:1.05em;width:8px;height:8px;background:var(--red)}
+  ul.flush li b{color:var(--black)}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--black);border:1px solid var(--black);margin-top:1.2rem}
+  .sw{background:var(--white)}
+  .sw .chip{height:70px}
+  .sw .meta{padding:.6rem .8rem}
+  .sw .meta b{display:block;font-size:.76rem;font-weight:800;letter-spacing:-.01em}
+  .sw .meta span{font-size:.72rem;color:var(--gray);font-family:ui-monospace,Consolas,monospace}
+
+  footer{
+    position:relative;z-index:2;border-top:1px solid var(--black);
+    padding:2rem clamp(1.2rem,4vw,3rem) 3rem;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gray);
+  }
+  footer a{color:var(--black);text-decoration:none;border-bottom:2px solid transparent}
+  footer a:hover{border-bottom-color:var(--red)}
+  footer .vi{color:var(--red)}
+  @media (max-width:820px){ .blk{grid-template-columns:1fr} }
+  @media (max-width:600px){ nav.links a{font-size:.66rem} }
+</style>
+</head>
+<body>
+
+<div class="gridlines" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="wordmark" href="./index.html">vixxiv</a>
+  <nav class="links" aria-label="Main">
+    <a href="./index.html">Home</a>
+    <a href="./work.html">Index of Work</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="meta-row">
+    <span>Build guide — site 14</span>
+    <span class="red">VI XX IV</span>
+    <span>Method, stated flush left</span>
+  </div>
+  <h1>Rigor, with a <span class="red">pulse.</span></h1>
+  <p class="standfirst">International Typographic Style says the grid is truth: objective, neutral, immovable. vixxiv agrees with everything except the last word — because the whole brand is people leaning in and <b>getting their hands on the system.</b> So the grid here is real, visible… and it flinches, warmly, when you reach for it.</p>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">01</div>
+      <div>
+        <h2>Concept — the hidden playful heart</h2>
+        <p>Red, black, white. Flush-left hierarchy. Numbered sections 01–04 (Strategy, Brand, Marketing, Community). Tabular figures. A visible modular grid, exactly as Müller-Brockmann would demand. The single transgression: <b>the grid distorts magnetically around the cursor</b> — the layout system itself behaves like a community member: rigorous, but never untouchable. Done with you, not carved in stone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">02</div>
+      <div>
+        <h2>The bending grid</h2>
+        <p>A fixed full-viewport 2D <code>&lt;canvas&gt;</code> redraws 13 column rules and ~12 baseline rows every frame. Each rule is a polyline sampled every 26px, and every sample point is pushed radially away from the (lerped) cursor by a Gaussian falloff:</p>
+        <pre><code>f = exp( −d² / 2σ² ) · STRENGTH      // σ = 130px, strength = 34px
+point += normalize(point − cursor) · f</code></pre>
+        <p>The cursor position itself is lerped at <code>0.14</code> per frame, so releasing the pointer lets every line <b>spring back through the same smooth field</b> — no separate spring simulation needed; the falloff function is the spring. Horizontal rules are offset by <code>−scrollY % 88</code> so the baseline grid stays glued to the document, not the glass. A small red crosshair and a hairline circle mark the field radius: the system annotating its own exception, like a printer's registration mark.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">03</div>
+      <div>
+        <h2>Baseline-shift type bulge</h2>
+        <p>Headlines marked <code>data-magnetic</code> are split into per-character <code>&lt;span&gt;</code>s via a <code>TreeWalker</code> (preserving nested markup like the red line). Each character caches its untransformed page-space center — recomputed on resize and after <code>document.fonts.ready</code>, since metrics shift when Inter Tight arrives. Per frame, each character samples the <b>same Gaussian field as the grid</b> (55% horizontal, 85% vertical) and lerps toward its displacement at <code>0.16</code>. Type and grid bend as one material because they share one equation.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">04</div>
+      <div>
+        <h2>The index of work</h2>
+        <p>work.html is a strict typographic table: No. / Client / Engagement / Year in a four-column grid collapsing to three on small screens. Each row is a real <code>&lt;button aria-expanded&gt;</code> — hover or focus inverts the entire row to <b>solid red with white type</b> (the one permitted color, used at full volume for exactly one row at a time), and activation slides open a black detail band via measured <code>max-height</code> with <code>cubic-bezier(0.16,1,0.3,1)</code>. Touch users get the same interaction from the tap alone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">05</div>
+      <div>
+        <h2>Type system</h2>
+        <p>One family only: <b>Inter Tight</b> (400–900), the closest Google face to a modern Helvetica with properly tight display spacing. Hierarchy comes exclusively from size, weight and position — mega-heads at 900 with <code>−0.045em</code> tracking and <code>0.94</code> leading, meta-rows in 600 uppercase with open tracking, body at 400/1.75. Numbers are always <code>font-variant-numeric: tabular-nums</code>. No italics anywhere: the grid doesn't slouch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">06</div>
+      <div>
+        <h2>Palette</h2>
+        <div class="swatches">
+          <div class="sw"><div class="chip" style="background:#e2231a"></div><div class="meta"><b>Swiss red</b><span>#e2231a</span></div></div>
+          <div class="sw"><div class="chip" style="background:#111111"></div><div class="meta"><b>Ink black</b><span>#111111</span></div></div>
+          <div class="sw"><div class="chip" style="background:#fafafa;border-bottom:1px solid #dcdcdc"></div><div class="meta"><b>Paper white</b><span>#fafafa</span></div></div>
+          <div class="sw"><div class="chip" style="background:#dcdcdc"></div><div class="meta"><b>Hairline</b><span>#dcdcdc</span></div></div>
+          <div class="sw"><div class="chip" style="background:#6f6f6f"></div><div class="meta"><b>Caption gray</b><span>#6f6f6f</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rule-block">
+    <div class="blk">
+      <div class="n" aria-hidden="true">07</div>
+      <div>
+        <h2>Performance &amp; accessibility</h2>
+        <ul class="flush">
+          <li><b>~400 line samples + ~80 characters per frame</b> — trivial for canvas and the compositor; character spans move via <code>transform</code> only, and transforms are removed entirely when displacement falls under 0.05px, so an idle page does zero style writes.</li>
+          <li><code>devicePixelRatio</code> capped at 2; the RAF loop halts on <code>visibilitychange</code>.</li>
+          <li><b>prefers-reduced-motion:</b> characters are never split, the canvas renders the grid straight and static, and the work-index expansion becomes instant. The page is then pure, unapologetic Swiss print.</li>
+          <li>Landmarks, real buttons with <code>aria-expanded</code>, focus-visible outlines in red, black-on-near-white body copy at ~15:1 contrast, and tabular numerals for screen-reader-stable ordering.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© vixxiv — <span class="vi">VI XX IV</span></span>
+  <span><a href="./index.html">Home</a> · <a href="./work.html">Index of Work</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+</body>
+</html>

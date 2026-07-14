@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — terminal DOru · build guide</title>
+<meta name="description" content="How the DOru.tv CRT terminal was built: a real command parser, phosphor CSS, typewriter queues and ImageData static.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#020a04;
+    --ph:#33ff66;
+    --ph-dim:#1c9e44;
+    --amber:#ffb000;
+    --glow:0 0 6px rgba(51,255,102,.55), 0 0 24px rgba(51,255,102,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:radial-gradient(ellipse 120% 100% at 50% 0%, #04160a 0%, var(--bg) 60%, #000 100%);
+    min-height:100vh;
+    font-family:'VT323',ui-monospace,monospace;
+    color:var(--ph);
+    text-shadow:var(--glow);
+    font-size:clamp(16px,1.9vw,20px);
+    line-height:1.45;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:50;pointer-events:none;
+    background:repeating-linear-gradient(0deg,
+      rgba(0,0,0,.26) 0px, rgba(0,0,0,.26) 1px, transparent 1px, transparent 3px);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:51;pointer-events:none;
+    background:radial-gradient(ellipse 150% 120% at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%);
+  }
+  ::selection{background:var(--ph);color:var(--bg)}
+  a{color:var(--amber)}
+  a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+  header{
+    display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
+    padding:1.1rem clamp(1rem,4vw,2.6rem);
+    border-bottom:1px solid rgba(51,255,102,.25);
+    color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5);
+  }
+  header nav{display:flex;gap:1.1rem;flex-wrap:wrap}
+
+  main{max-width:900px;margin:0 auto;padding:1.8rem clamp(1rem,4vw,2.6rem) 4rem}
+  h1{
+    font-weight:normal;color:var(--amber);text-shadow:0 0 8px rgba(255,176,0,.5);
+    font-size:clamp(1.5rem,4.5vw,2.4rem);line-height:1.1;margin-bottom:.6rem;
+  }
+  .lede{color:var(--ph);max-width:72ch;margin-bottom:2rem}
+  .lede b{color:var(--amber);font-weight:normal}
+
+  section{
+    border:1px solid var(--ph-dim);background:rgba(2,20,8,.55);
+    padding:1.3rem clamp(1rem,3vw,1.8rem) 1.4rem;margin-bottom:1.4rem;
+  }
+  h2{
+    font-weight:normal;color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5);
+    font-size:1.25em;margin-bottom:.7rem;
+  }
+  h2::before{content:"// ";color:var(--ph-dim);text-shadow:none}
+  p,li{color:var(--ph);max-width:72ch}
+  p{margin-bottom:.7rem}
+  p b,li b{color:var(--amber);font-weight:normal}
+  .dim{color:var(--ph-dim);text-shadow:none}
+  ul{margin:0 0 .7rem 1.4rem}
+  li{margin-bottom:.4rem}
+  code{
+    color:var(--amber);background:rgba(255,176,0,.07);
+    border:1px solid rgba(255,176,0,.25);padding:0 .35em;font-family:inherit;font-size:.95em;
+  }
+  pre{
+    border:1px solid var(--ph-dim);background:#010703;
+    padding:.9rem 1.1rem;overflow-x:auto;margin:.9rem 0;line-height:1.4;font-size:.9em;
+  }
+  pre code{border:none;background:none;padding:0;color:var(--ph)}
+  pre .a{color:var(--amber)}
+
+  .swatches{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.6rem}
+  .sw{width:150px;border:1px solid var(--ph-dim);font-size:.78em;background:#010703}
+  .sw .chip{height:52px;border-bottom:1px solid var(--ph-dim)}
+  .sw .lab{padding:.4rem .6rem;color:var(--ph-dim);text-shadow:none}
+  .sw .lab b{display:block;color:var(--ph);text-shadow:var(--glow)}
+
+  footer{
+    border-top:1px solid rgba(51,255,102,.25);
+    padding:1.2rem clamp(1rem,4vw,2.6rem) 2rem;
+    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    color:var(--ph-dim);text-shadow:none;font-size:.9em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <span>DOru.tv ▸ SERVICE MANUAL ▸ CH 34</span>
+  <nav aria-label="Primary">
+    <a href="./index.html">[terminal]</a>
+    <a href="./dorutv.html">[listings]</a>
+    <a href="../index.html">[← Showcase]</a>
+  </nav>
+</header>
+
+<main>
+  <h1>SERVICE_MANUAL.TXT — how this terminal was soldered</h1>
+  <p class="lede">Concept: DOru.tv's whole promise is <b>"watch the actual work"</b> — so the site is the most honest machine on the web: a terminal. No hero image can fake competence at a blinking prompt. Visitors don't browse vixxiv; they <b>operate</b> it. Everything below is vanilla HTML/CSS/JS — no libraries, no images, no build step.</p>
+
+  <section>
+    <h2>the command interpreter</h2>
+    <p>The prompt is <b>real</b>. A command table maps names to handlers; input is trimmed, lowercased, split on whitespace, and dispatched:</p>
+    <pre><code><span class="a">var</span> COMMANDS = { help, watch, events, join, about, guide, showcase, clear };
+<span class="a">var</span> name = input.toLowerCase().split(/\s+/)[0];
+<span class="a">if</span> (COMMANDS[name]) COMMANDS[name]();
+<span class="a">else</span> print('command not found: … gurus type "secrets". doers type "help".');</code></pre>
+    <ul>
+      <li><b>Navigation commands</b> (<code>watch</code>, <code>guide</code>, <code>showcase</code>) print a tuning sequence, then set <code>location.href</code> — with the target printed as a plain link first, so navigation never depends on the timer.</li>
+      <li><b>History</b>: arrow-up/down recall past commands, like any shell worth its salt.</li>
+      <li><b>Clickable fallbacks</b>: every command exists as a key-row button that pipes into the same <code>run()</code> — touch users get the full terminal without a keyboard. Aliases (<code>ls</code>, <code>doru</code>) forgive muscle memory.</li>
+    </ul>
+    <p class="dim">User input is escaped before it is echoed into the output DOM — a terminal should not be an XSS vector, even a fake one.</p>
+  </section>
+
+  <section>
+    <h2>the block cursor trick</h2>
+    <p>Browsers won't render a fat phosphor block caret, so the visible prompt is a mirror: a real <code>&lt;input&gt;</code> sits functionally focusable but visually parked off-canvas, and its value is echoed into a <code>&lt;span&gt;</code> followed by a <code>█</code>-sized block element blinking via <code>steps(1)</code> keyframes. Clicking anywhere on the screen refocuses the input, so it always behaves like one surface. Screen readers get the input's real label plus an <code>aria-live</code> output region; on touch devices focus isn't stolen at boot, because the key row is the intended path.</p>
+  </section>
+
+  <section>
+    <h2>phosphor, scanlines, barrel glass</h2>
+    <ul>
+      <li><b>Glow</b>: two-radius <code>text-shadow</code> (6px tight + 24px bloom) on #33ff66 over #020a04 — the phosphor look is 90% text-shadow discipline.</li>
+      <li><b>Scanlines</b>: a <code>::before</code> overlay of <code>repeating-linear-gradient</code> — 1px dark line every 3px — plus a faint 3px RGB stripe on the horizontal axis for shadow-mask chroma fringing.</li>
+      <li><b>Barrel distortion</b>: simulated optically rather than geometrically — a rounded bezel, deep inset shadows, a top glass highlight ellipse and a corner-darkening radial vignette on <code>::after</code>. It reads as curved glass without warping (and therefore blurring) the live text.</li>
+      <li><b>Tube flicker</b>: a 7s <code>steps(1)</code> opacity animation that dips 3 frames per cycle. Disabled — along with the blink and typewriter — under <code>prefers-reduced-motion</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>typewriter queue &amp; ASCII logo</h2>
+    <p>Boot copy types through a <b>job queue</b>: each job is an array of lines; each line reveals 3 characters per 14ms tick, then rests 60ms — brisk enough to skip nothing, mechanical enough to feel like baud. Jobs chain via callbacks, so the boot sequence, logo drop and prompt reveal are one deterministic pipeline. With reduced motion, the same pipeline runs with instant line rendering — identical output, zero animation.</p>
+    <p>The ASCII wordmark lives in a <code>&lt;script type="text/plain"&gt;</code> template — backslash-heavy art stays out of JS string escaping entirely, and JS just reads <code>.textContent</code> into a <code>&lt;pre&gt;</code>.</p>
+  </section>
+
+  <section>
+    <h2>channel static (dorutv.html)</h2>
+    <p>Each episode card hides a 96×72 canvas stretched over its 4:3 "tube". On hover/focus/tap, a per-card loop fills an <code>ImageData</code> buffer with random luma mapped into the phosphor palette (G full, R×0.25, B×0.45) and stamps a rolling sync bar driven by <code>performance.now()</code>:</p>
+    <pre><code><span class="a">for</span> (i = 0; i &lt; data.length; i += 4) {
+  v = (Math.random() * 256) | 0;
+  data[i] = v*0.25; data[i+1] = v; data[i+2] = v*0.45; data[i+3] = 255;
+}</code></pre>
+    <p>The tiny buffer scaled up by CSS gives chunky, period-correct snow at trivial cost. Loops start on <code>pointerenter</code>/<code>focus</code>, stop on leave/blur, halt when <code>document.hidden</code>, and under reduced motion render a single frozen frame of snow instead of animating. Tap toggles on touch (gated by <code>hover:none</code>).</p>
+  </section>
+
+  <section>
+    <h2>palette &amp; type</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#020a04"></div><div class="lab"><b>#020a04</b>tube black</div></div>
+      <div class="sw"><div class="chip" style="background:#33ff66"></div><div class="lab"><b>#33ff66</b>phosphor green</div></div>
+      <div class="sw"><div class="chip" style="background:#1c9e44"></div><div class="lab"><b>#1c9e44</b>dim phosphor</div></div>
+      <div class="sw"><div class="chip" style="background:#ffb000"></div><div class="lab"><b>#ffb000</b>amber · system</div></div>
+      <div class="sw"><div class="chip" style="background:#ff5533"></div><div class="lab"><b>#ff5533</b>error red</div></div>
+    </div>
+    <p style="margin-top:.8rem">One face only: <b>VT323</b>, a faithful DEC VT terminal digitisation. Hierarchy comes from the two-phosphor convention — green for content, amber for system/status — exactly how real dual-phosphor rigs were wired.</p>
+  </section>
+
+  <section>
+    <h2>performance &amp; care</h2>
+    <ul>
+      <li>The homepage idles at <b>zero</b> rAF cost — typewriter uses timeouts that end, blink and flicker are compositor CSS. Only the listings page animates, and only per-hovered card.</li>
+      <li>Noise canvases are 96×72 — about 27KB of pixel writes per frame per active card, nowhere near budget.</li>
+      <li>Reduced motion: no typewriter, no blink, no flicker, no rolling static, no pulsing "now tuning" — the terminal becomes a calm, fully-readable document.</li>
+      <li>No WebGL used, so no WebGL fallback needed — this site's floor <em>is</em> the fallback aesthetic.</li>
+      <li>Accessibility: landmarks, labelled nav, an <code>aria-live</code> terminal output, a real labelled input, focusable episode cards with descriptive <code>aria-label</code>s, amber focus outlines, and body text at ≈12:1 contrast.</li>
+      <li>Responsive: the bezel letterboxes into any viewport; font-size, padding and the ASCII logo scale with <code>clamp()</code>; at 375×812 the key row wraps and the hint hides.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>vixxiv · terminal DOru · service manual</span>
+  <span><a href="./index.html">[terminal]</a> <a href="./dorutv.html">[listings]</a> <a href="../index.html">[← Showcase]</a></span>
+</footer>
+</body>
+</html>

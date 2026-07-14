@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The vixxiv Paste-Up — community stories, cut &amp; glued</title>
+<meta name="description" content="Community stories as a handmade editorial collage: torn paper, typewriter type, and a marker-pen invitation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f4ecd9;
+    --cream-2:#efe4c8;
+    --kraft:#c9a876;
+    --kraft-deep:#a8813f;
+    --tomato:#e0432d;
+    --navy:#1e2a4a;
+    --navy-soft:rgba(30,42,74,.72);
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    background:var(--cream);
+    background-image:
+      radial-gradient(rgba(168,129,63,.06) 1px, transparent 1.5px),
+      linear-gradient(180deg, var(--cream), var(--cream-2));
+    background-size:9px 9px, auto;
+    color:var(--navy);
+    font-family:'Lora',Georgia,serif;
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  .tw{font-family:'Special Elite','Courier New',monospace}
+
+  /* torn paper: displacement lives on ::before so text stays crisp */
+  .paper{position:relative;isolation:isolate;transition:transform .5s var(--ease)}
+  .paper::before{content:"";position:absolute;inset:-6px;z-index:-1;background:var(--pbg,#fbf6e9)}
+  .paper.t1::before{filter:url(#torn1) drop-shadow(2px 4px 3px rgba(30,42,74,.22))}
+  .paper.t2::before{filter:url(#torn2) drop-shadow(3px 3px 3px rgba(30,42,74,.22))}
+  .paper.t3::before{filter:url(#torn3) drop-shadow(2px 5px 4px rgba(30,42,74,.2))}
+  .paper.t4::before{filter:url(#torn4) drop-shadow(4px 4px 3px rgba(30,42,74,.24))}
+  .paper::after{content:"";position:absolute;inset:8% 4%;z-index:-2;border-radius:6px;
+    box-shadow:0 18px 34px rgba(30,42,74,.35);opacity:0;transition:opacity .5s var(--ease)}
+  .paper{transform:rotate(var(--rot,0deg))}
+  .paper:hover{transform:rotate(0deg) translateY(-6px)}
+  .paper:hover::after{opacity:1}
+  @media (prefers-reduced-motion:reduce){
+    .paper,.paper::after{transition:none}
+    .paper:hover{transform:rotate(var(--rot,0deg))}
+  }
+
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+    padding:clamp(1.2rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{text-decoration:none;color:var(--navy);font-family:'Special Elite',monospace;
+    font-size:1.3rem;letter-spacing:.18em}
+  .wordmark em{font-style:normal;color:var(--tomato)}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2rem);flex-wrap:wrap}
+  nav a{color:var(--navy-soft);text-decoration:none;font-family:'Special Elite',monospace;
+    font-size:.85rem;letter-spacing:.1em;padding:.3rem 0;border-bottom:2px solid transparent;
+    transition:color .4s var(--ease),border-color .4s var(--ease)}
+  nav a:hover{color:var(--tomato);border-color:var(--tomato)}
+  a:focus-visible{outline:2px dashed var(--tomato);outline-offset:4px}
+
+  .collage{position:relative;max-width:72rem;margin:0 auto;
+    padding:clamp(2rem,6vw,4.5rem) clamp(1.2rem,5vw,4rem) clamp(4rem,8vw,7rem)}
+  .masthead{--pbg:#fbf6e9;--rot:-1.2deg;max-width:44rem;padding:clamp(1.8rem,5vw,3.4rem)}
+  .masthead .vol{font-size:.78rem;letter-spacing:.28em;color:var(--tomato);text-transform:uppercase}
+  h1{font-family:'Special Elite',monospace;font-weight:400;
+    font-size:clamp(2rem,6.4vw,4.4rem);line-height:1.08;margin:.6rem 0 1rem;letter-spacing:.01em}
+  h1 mark{background:var(--tomato);color:var(--cream);padding:0 .18em}
+  .masthead p{max-width:34rem;color:var(--navy-soft);font-size:clamp(1rem,1.6vw,1.12rem)}
+
+  .scrap{position:absolute;z-index:-1}
+  .scrap.k1{--pbg:var(--kraft);--rot:3deg;width:clamp(9rem,22vw,16rem);height:clamp(7rem,15vw,11rem);
+    right:clamp(.5rem,6vw,5rem);top:clamp(1rem,4vw,3rem)}
+  .scrap.r1{--pbg:var(--tomato);--rot:-5deg;width:clamp(5rem,12vw,8rem);height:clamp(5rem,12vw,8rem);
+    right:clamp(3rem,16vw,13rem);top:clamp(8rem,20vw,14rem)}
+  .scrap.n1{--pbg:var(--navy);--rot:7deg;width:clamp(4rem,9vw,6.5rem);height:clamp(6rem,13vw,9rem);
+    right:clamp(.2rem,3vw,2.5rem);top:clamp(10rem,26vw,18rem)}
+  .scrap .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Special Elite',monospace;font-size:.72rem;letter-spacing:.2em;color:rgba(244,236,217,.9);
+    text-transform:uppercase;text-align:center;padding:.5rem}
+
+  .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:clamp(1.6rem,3.5vw,2.6rem);
+    max-width:72rem;margin:0 auto;padding:0 clamp(1.2rem,5vw,4rem) clamp(4rem,8vw,6rem)}
+  .stub{padding:1.6rem 1.4rem}
+  .stub.t1,.stub.t3{--pbg:#fbf6e9}
+  .stub.t2{--pbg:var(--cream-2)}
+  .stub.t4{--pbg:#f0e0bd}
+  .stub .tag{display:inline-block;font-family:'Special Elite',monospace;font-size:.68rem;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--cream);background:var(--navy);padding:.25rem .6rem;margin-bottom:.8rem}
+  .stub.hot .tag{background:var(--tomato)}
+  .stub h3{font-family:'Special Elite',monospace;font-weight:400;font-size:1.15rem;margin-bottom:.5rem}
+  .stub p{font-size:.9rem;color:var(--navy-soft)}
+  .stub .when{display:block;margin-top:.9rem;font-style:italic;font-size:.85rem;color:var(--kraft-deep)}
+
+  .pull{max-width:72rem;margin:0 auto;padding:0 clamp(1.2rem,5vw,4rem) clamp(4rem,8vw,7rem);
+    display:flex;justify-content:center}
+  .pull .paper{--pbg:var(--kraft);--rot:1.6deg;max-width:38rem;padding:clamp(2rem,5vw,3.2rem)}
+  .pull blockquote{font-size:clamp(1.25rem,2.8vw,1.8rem);line-height:1.5;font-style:italic;color:#3b2f14}
+  .pull blockquote b{color:var(--tomato);font-style:normal}
+  .pull cite{display:block;margin-top:1.2rem;font-style:normal;font-family:'Special Elite',monospace;
+    font-size:.8rem;letter-spacing:.16em;color:#5d4a20}
+
+  .cta-zone{text-align:center;padding:0 1.2rem clamp(5rem,10vw,8rem)}
+  .cta-zone p.lead{font-family:'Special Elite',monospace;font-size:1rem;letter-spacing:.1em;
+    color:var(--navy-soft);margin-bottom:1.6rem}
+  .circled{position:relative;display:inline-block;padding:1.1rem 2.6rem;text-decoration:none;
+    font-family:'Special Elite',monospace;font-size:clamp(1.1rem,2.4vw,1.5rem);letter-spacing:.08em;color:var(--navy)}
+  .circled svg{position:absolute;inset:-18% -9%;width:118%;height:136%;overflow:visible;pointer-events:none}
+  .circled svg path{fill:none;stroke:var(--tomato);stroke-width:4.5;stroke-linecap:round;
+    stroke-dasharray:620;stroke-dashoffset:620;opacity:.9}
+  .circled.drawn svg path{transition:stroke-dashoffset 1.4s var(--ease) .2s;stroke-dashoffset:0}
+  .circled:hover{color:var(--tomato)}
+  @media (prefers-reduced-motion:reduce){
+    .circled svg path{stroke-dashoffset:0;transition:none}
+  }
+
+  .tape{position:absolute;width:5.5rem;height:1.6rem;background:rgba(233,214,160,.75);
+    box-shadow:0 1px 3px rgba(30,42,74,.15);transform:rotate(var(--trot,-4deg))}
+  .masthead .tape{top:-0.8rem;left:12%}
+  .pull .tape{top:-0.8rem;right:10%;--trot:5deg}
+
+  footer{background:var(--navy);color:rgba(244,236,217,.85);
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.6rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-family:'Special Elite',monospace;font-size:.82rem;letter-spacing:.1em;
+    color:rgba(244,236,217,.85);text-decoration:none}
+  footer a:hover{color:var(--tomato)}
+
+  @media (max-width:700px){
+    .scrap.k1{top:auto;bottom:-3rem}
+    .scrap.r1{display:none}
+    .scrap.n1{top:auto;bottom:-5rem;right:4rem}
+  }
+</style>
+</head>
+<body>
+<!-- torn-edge filters: turbulence displaces the paper edges -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="torn1" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032 0.041" numOctaves="4" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="torn2" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.028" numOctaves="4" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="torn3" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026 0.05" numOctaves="3" seed="27" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="torn4" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="4" seed="42" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<header>
+  <a class="wordmark" href="../index.html" aria-label="vixxiv — back to showcase hub">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./stories.html">The Corkboard</a>
+    <a href="./guide.html">How It Was Built</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="collage" aria-labelledby="mast-h">
+    <div class="paper masthead t1" data-depth="0.05">
+      <span class="tape" aria-hidden="true"></span>
+      <p class="vol tw">The vixxiv paste-up · vol. IV · community edition</p>
+      <h1 id="mast-h">Real stories,<br>cut out and <mark>glued down</mark>.</h1>
+      <p>This is what a done-with-you community looks like when you empty it onto a desk: ticket stubs from seventeen events a year, torn corners of launched projects, and the kind of stories nobody writes in a case study. All paper. All true. No gurus were consulted.</p>
+    </div>
+    <div class="paper scrap k1 t2" data-depth="0.14" aria-hidden="true"><span class="label">exhibit A:<br>actual work</span></div>
+    <div class="paper scrap r1 t3" data-depth="0.22" aria-hidden="true"><span class="label">doers,<br>not talkers</span></div>
+    <div class="paper scrap n1 t4" data-depth="0.1" aria-hidden="true"><span class="label">VI·XX·IV</span></div>
+  </section>
+
+  <section class="strip" aria-label="The event calendar, as ticket stubs">
+    <article class="paper stub t2" style="--rot:-1.6deg" data-depth="0.07">
+      <span class="tag">Monthly</span>
+      <h3>Tuesday 2</h3>
+      <p>The community meetup. Every second Tuesday at 2pm — twelve a year, no reruns. Bring the thing you're stuck on.</p>
+      <span class="when">next: second Tuesday, 2:00pm</span>
+    </article>
+    <article class="paper stub hot t3" style="--rot:1.4deg" data-depth="0.12">
+      <span class="tag">3× a year</span>
+      <h3>DOruBash</h3>
+      <p>Primavera, Verano, Invierno. Three conferences of field reports and build-alongs, run by people with the mud still on their boots.</p>
+      <span class="when">spring · summer · winter</span>
+    </article>
+    <article class="paper stub t1" style="--rot:-.8deg" data-depth="0.09">
+      <span class="tag">Annual</span>
+      <h3>The vixxies</h3>
+      <p>The digital awards livestream. Statuettes for shipped work only — "almost launched" is not a category.</p>
+      <span class="when">one glorious night a year</span>
+    </article>
+    <article class="paper stub hot t4" style="--rot:2.1deg" data-depth="0.15">
+      <span class="tag">24 hours</span>
+      <h3>vixx24</h3>
+      <p>The fundraising telethon. A full day of the community teaching, building, and passing the hat — live, unedited, gloriously tired by hour nineteen.</p>
+      <span class="when">around the clock, once a year</span>
+    </article>
+  </section>
+
+  <section class="pull" aria-labelledby="pull-q">
+    <div class="paper t3" data-depth="0.08">
+      <span class="tape" aria-hidden="true"></span>
+      <blockquote id="pull-q">&ldquo;I came for an AI strategy. I stayed because when my launch broke at 11pm, <b>four members showed up in the forum</b> before I'd finished typing the question.&rdquo;</blockquote>
+      <cite>— pinned to the corkboard, March · read the rest inside</cite>
+    </div>
+  </section>
+
+  <section class="cta-zone">
+    <p class="lead">the glue is still wet. there's room on the board.</p>
+    <a class="circled" href="./stories.html" id="cta">
+      Read the member stories
+      <svg viewBox="0 0 200 60" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M18,32 C14,12 62,4 102,5 C150,6 192,12 191,29 C190,49 148,57 98,56 C52,55 12,50 14,33 C15,22 40,13 74,10"/>
+      </svg>
+    </a>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · scissors, glue &amp; strategy · done with you, not for you</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* marker-pen circle draws itself when the CTA scrolls into view */
+  var cta = document.getElementById('cta');
+  if (!reduced && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { cta.classList.add('drawn'); io.disconnect(); }
+      });
+    }, { threshold: 0.6 });
+    io.observe(cta);
+  } else {
+    cta.classList.add('drawn');
+  }
+
+  /* scroll parallax between paper layers */
+  if (reduced) return;
+  var layers = [];
+  document.querySelectorAll('[data-depth]').forEach(function(el){
+    layers.push({ el: el, depth: parseFloat(el.getAttribute('data-depth')), cur: 0 });
+  });
+  var raf = null;
+  /* hover straighten is folded into the same transform writer so nothing fights */
+  layers.forEach(function(L){
+    L.el.addEventListener('pointerenter', function(){ L.hovered = true; });
+    L.el.addEventListener('pointerleave', function(){ L.hovered = false; });
+  });
+  function frame2(){
+    raf = requestAnimationFrame(frame2);
+    var y = window.scrollY;
+    for (var i = 0; i < layers.length; i++) {
+      var L = layers[i];
+      var target = -y * L.depth;
+      L.cur += (target - L.cur) * 0.09;
+      L.lift = (L.lift || 0) + (((L.hovered ? 1 : 0) - (L.lift || 0)) * 0.14);
+      if (L.rot === undefined) {
+        var r = getComputedStyle(L.el).getPropertyValue('--rot');
+        L.rot = r ? parseFloat(r) : 0;
+      }
+      var rotNow = L.rot * (1 - L.lift);
+      var yNow = L.cur - 6 * L.lift;
+      L.el.style.transform = 'translate3d(0,' + yNow.toFixed(2) + 'px,0) rotate(' + rotNow.toFixed(2) + 'deg)';
+      L.el.style.transition = 'none';
+    }
+  }
+  raf = requestAnimationFrame(frame2);
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+    else if (!raf) { raf = requestAnimationFrame(frame2); }
+  });
+})();
+</script>
+</body>
+</html>

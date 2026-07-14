@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — Unhurried Digital Transformation</title>
+<meta name="description" content="A raked-sand zen garden you can rake with your cursor. vixxiv: digital transformation at a breathing pace, done with you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;600&family=Karla:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sand:#ece7da;
+    --sand-deep:#ddd6c4;
+    --ink:#1f1d1a;
+    --ink-soft:#57524a;
+    --vermilion:#d34e2a;
+    --stone:#8d8a7f;
+    --breath:cubic-bezier(.4,0,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    font-family:'Karla',sans-serif;font-weight:300;
+    background:var(--sand);color:var(--ink);
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--vermilion);color:#fff}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--vermilion);outline-offset:5px}
+
+  /* ---------- sand ---------- */
+  #sand{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
+  /* CSS fallback ripples if WebGL missing */
+  .sand-fallback{
+    position:fixed;inset:0;z-index:-1;
+    background:
+      repeating-linear-gradient(94deg,
+        rgba(31,29,26,.055) 0 2px, transparent 2px 13px),
+      radial-gradient(140% 110% at 50% 0%, var(--sand) 55%, var(--sand-deep));
+  }
+
+  /* ---------- stones ---------- */
+  .stone{position:fixed;z-index:1;pointer-events:none}
+  .stone svg{display:block;width:100%;height:auto}
+  .stone .shadow{
+    position:absolute;left:8%;top:58%;width:150%;height:52%;
+    background:radial-gradient(closest-side,rgba(31,29,26,.30),transparent 72%);
+    transform:rotate(6deg) skewX(-38deg) scaleY(.5);transform-origin:left center;
+    filter:blur(4px);z-index:-1;
+  }
+  .stone-a{right:9vw;bottom:16vh;width:clamp(90px,12vw,170px)}
+  .stone-b{left:6vw;top:56vh;width:clamp(56px,7vw,100px)}
+  @media (max-width:700px){.stone-b{display:none}}
+
+  /* ---------- enso ---------- */
+  #enso{
+    position:fixed;z-index:1;pointer-events:none;
+    right:clamp(.5rem,6vw,7rem);top:clamp(4.5rem,12vh,8rem);
+    width:clamp(180px,26vw,360px);height:auto;opacity:.92;
+  }
+
+  /* ---------- chrome ---------- */
+  header{
+    position:relative;z-index:3;
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:2rem clamp(1.4rem,5vw,4rem);
+  }
+  .wordmark{font-family:'Zen Old Mincho',serif;font-weight:600;font-size:1.25rem;letter-spacing:.24em;text-decoration:none}
+  nav{display:flex;gap:clamp(1.1rem,3vw,2.4rem);font-size:.66rem;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft)}
+  nav a{text-decoration:none;padding-bottom:.3em;border-bottom:1px solid transparent;transition:border-color 1.2s var(--breath),color 1.2s var(--breath)}
+  nav a:hover{border-color:var(--vermilion);color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  .garden{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:flex;align-items:center;
+    padding:0 clamp(1.4rem,7vw,7rem)}
+  .hero-copy{max-width:30rem}
+  .kicker{font-size:.66rem;letter-spacing:.5em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:2rem}
+  h1{
+    font-family:'Zen Old Mincho',serif;font-weight:400;
+    font-size:clamp(2.1rem,5.4vw,3.9rem);line-height:1.28;letter-spacing:.02em;text-wrap:balance;
+  }
+  h1 b{font-weight:600}
+  .breathline{
+    margin-top:2.6rem;min-height:3.2em;
+    font-size:clamp(.9rem,1.7vw,1.05rem);line-height:2.1;color:var(--ink-soft);
+    opacity:0;transition:opacity 4s var(--breath);
+  }
+  .breathline.in{opacity:1}
+  .rake-hint{margin-top:2.4rem;font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--ink-soft)}
+  .cta-row{margin-top:3rem;display:flex;gap:1.6rem;align-items:center;flex-wrap:wrap}
+  .cta{
+    display:inline-block;text-decoration:none;
+    font-size:.68rem;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--ink);border:1px solid var(--ink);padding:1.1em 2.2em;
+    transition:all 1.4s var(--breath);background:rgba(236,231,218,.6);
+  }
+  .cta:hover{background:var(--ink);color:var(--sand);letter-spacing:.42em}
+  .cta.brush{border:none;background:none;color:var(--vermilion);padding:1.1em 0;border-bottom:1px solid transparent}
+  .cta.brush:hover{border-bottom-color:var(--vermilion);letter-spacing:.42em}
+
+  /* ---------- below ---------- */
+  section.still{
+    position:relative;z-index:2;
+    min-height:90vh;display:grid;place-items:center;text-align:center;
+    padding:16vh clamp(1.4rem,7vw,7rem);
+  }
+  .still-inner{max-width:34rem;opacity:0;transform:translateY(24px);transition:opacity 4s var(--breath),transform 4s var(--breath)}
+  .still-inner.seen{opacity:1;transform:none}
+  section.still h2{font-family:'Zen Old Mincho',serif;font-weight:400;font-size:clamp(1.5rem,3.6vw,2.4rem);line-height:1.5;margin-bottom:1.8rem;text-wrap:balance}
+  section.still p{font-size:.95rem;line-height:2.2;color:var(--ink-soft);margin-bottom:1.2rem}
+  section.still p b{color:var(--ink);font-weight:500}
+  .vermilion-rule{width:3.2rem;height:2px;background:var(--vermilion);margin:0 auto 2.4rem}
+
+  footer{
+    position:relative;z-index:2;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    padding:2.4rem clamp(1.4rem,5vw,4rem) 3rem;
+    font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  footer a{text-decoration:none;border-bottom:1px solid transparent;transition:all 1.2s var(--breath)}
+  footer a:hover{color:var(--ink);border-color:var(--vermilion)}
+  @media (max-width:640px){
+    nav{gap:.8rem;font-size:.58rem;letter-spacing:.22em}
+    #enso{opacity:.5}
+  }
+</style>
+</head>
+<body>
+
+<div class="sand-fallback" aria-hidden="true"></div>
+<canvas id="sand" aria-hidden="true"></canvas>
+
+<!-- stones -->
+<div class="stone stone-a" aria-hidden="true">
+  <div class="shadow"></div>
+  <svg viewBox="0 0 200 150">
+    <defs>
+      <radialGradient id="stg-a" cx="38%" cy="26%" r="85%">
+        <stop offset="0%" stop-color="#a5a296"/>
+        <stop offset="55%" stop-color="#8d8a7f"/>
+        <stop offset="100%" stop-color="#5f5c53"/>
+      </radialGradient>
+    </defs>
+    <path fill="url(#stg-a)" d="M28 108 C10 82 26 44 62 30 C96 16 150 18 174 44 C196 68 194 100 168 118 C138 138 96 140 64 132 C46 128 38 122 28 108 Z"/>
+    <path fill="rgba(255,255,255,.14)" d="M56 44 C80 30 124 28 148 40 C120 36 84 40 56 44 Z"/>
+  </svg>
+</div>
+<div class="stone stone-b" aria-hidden="true">
+  <div class="shadow"></div>
+  <svg viewBox="0 0 200 150">
+    <defs>
+      <radialGradient id="stg-b" cx="40%" cy="24%" r="85%">
+        <stop offset="0%" stop-color="#9c9a8e"/>
+        <stop offset="60%" stop-color="#84816f"/>
+        <stop offset="100%" stop-color="#57544a"/>
+      </radialGradient>
+    </defs>
+    <path fill="url(#stg-b)" d="M36 100 C22 74 40 42 76 34 C112 26 154 36 168 62 C182 88 168 116 134 126 C100 136 54 128 36 100 Z"/>
+  </svg>
+</div>
+
+<canvas id="enso" width="440" height="440" aria-hidden="true"></canvas>
+
+<header>
+  <a class="wordmark" href="../index.html" aria-label="vixxiv — back to showcase hub">vixxiv</a>
+  <nav aria-label="Site">
+    <a href="./approach.html">The Path</a>
+    <a href="./guide.html">Build Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <div class="garden">
+    <div class="hero-copy">
+      <p class="kicker">digital transformation · unhurried</p>
+      <h1>Rushed transformation is just <b>expensive disruption.</b></h1>
+      <p class="breathline" id="breathline" aria-live="polite"></p>
+      <p class="rake-hint">draw your cursor through the sand — the garden heals in its own time</p>
+      <div class="cta-row">
+        <a class="cta" href="./approach.html">Walk the path</a>
+        <a class="cta brush" href="./guide.html">How this garden grows</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="still" aria-labelledby="still-h">
+    <div class="still-inner">
+      <div class="vermilion-rule" aria-hidden="true"></div>
+      <h2 id="still-h">vixxiv is a done-with-you community, and gardens are the original done-with-you.</h2>
+      <p>Nobody rakes your garden for you and calls it yours. We work beside businesses that aren't ready to hire an agency — AI strategy, digital transformation, branding, marketing — one deliberate stroke at a time, with people who <b>do</b> the work, not gurus who describe it.</p>
+      <p>The rhythm keeps us honest: Tuesday 2 every month, three DOruBash seasons, the vixxies, vixx24. Seventeen moments a year to stop, look at the sand, and rake the next line together.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 vixxiv · vi—xx—iv · the same forwards and back</span>
+  <span><a href="./approach.html">the path</a> · <a href="./guide.html">build guide</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================= breathing copy ================= */
+  var phrases = [
+    'Hurry is not a strategy.',
+    'AI adopted at a breathing pace outlasts AI adopted in a panic.',
+    'Done with you, not for you.',
+    'The sand remembers every stroke. So does your team.',
+    'Transformation is a practice, not a launch date.'
+  ];
+  var bl = document.getElementById('breathline');
+  var pi = 0;
+  bl.textContent = phrases[0];
+  if (reduced){
+    bl.classList.add('in');
+  } else {
+    requestAnimationFrame(function(){ bl.classList.add('in'); });
+    setInterval(function(){
+      bl.classList.remove('in');
+      setTimeout(function(){
+        pi = (pi + 1) % phrases.length;
+        bl.textContent = phrases[pi];
+        bl.classList.add('in');
+      }, 4200);
+    }, 12000);
+  }
+
+  /* ================= slow reveals ================= */
+  var inner = document.querySelector('.still-inner');
+  if (reduced){
+    inner.classList.add('seen');
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('seen'); io.unobserve(e.target); } });
+    }, { threshold: 0.3 });
+    io.observe(inner);
+  }
+
+  /* ================= enso (vermilion, brush-textured) ================= */
+  (function drawEnso(){
+    var c = document.getElementById('enso');
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    var S = 440, cx = S / 2, cy = S / 2, R = 158;
+    var start = -Math.PI * 0.62;         /* begin upper-left */
+    var sweep = Math.PI * 1.86;          /* nearly closed — the enso gap */
+    ctx.lineCap = 'round';
+
+    function strokeAt(t0, t1){
+      /* lay many short arc segments; width + alpha vary like a drying brush */
+      var steps = Math.max(2, Math.round((t1 - t0) * 160));
+      for (var i = 0; i < steps; i++){
+        var t = t0 + (t1 - t0) * (i / steps);
+        var a = start + sweep * t;
+        var wob = Math.sin(t * 23.7) * 2.2 + Math.sin(t * 9.1) * 3.1;
+        var r = R + wob;
+        var x = cx + Math.cos(a) * r;
+        var y = cy + Math.sin(a) * r;
+        var body = Math.sin(Math.min(t / 0.12, 1) * Math.PI / 2);      /* soft entry */
+        var dry = t > 0.82 ? Math.max(0.12, 1 - (t - 0.82) / 0.2) : 1;  /* dry exit */
+        var w = (13 + Math.sin(t * 6.3) * 4) * body * dry;
+        /* main ink */
+        ctx.fillStyle = 'rgba(211,78,42,' + (0.5 * dry + 0.25) + ')';
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(0.4, w / 2), 0, Math.PI * 2);
+        ctx.fill();
+        /* bristle flecks */
+        if (i % 3 === 0){
+          ctx.fillStyle = 'rgba(211,78,42,0.22)';
+          ctx.beginPath();
+          ctx.arc(x + Math.sin(t * 57) * w * 0.8, y + Math.cos(t * 41) * w * 0.8, Math.max(0.3, w * 0.16), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    if (reduced){
+      strokeAt(0, 1);
+      return;
+    }
+    var t0 = null, drawn = 0, DUR = 2600;
+    function frame(ts){
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / DUR);
+      var eased = 1 - Math.pow(1 - p, 3);
+      if (eased > drawn){ strokeAt(drawn, eased); drawn = eased; }
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* ================= raked sand (raw WebGL) ================= */
+  var canvas = document.getElementById('sand');
+  var gl = canvas.getContext('webgl', { antialias: false }) ||
+           canvas.getContext('experimental-webgl');
+  if (!gl){ canvas.style.display = 'none'; return; } /* CSS fallback remains */
+
+  var VSH = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }';
+  var FSH = [
+    'precision mediump float;',
+    'uniform vec2 u_res;',
+    'uniform sampler2D u_trail;',
+    'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+    'float noise(vec2 p){',
+    '  vec2 i = floor(p), f = fract(p);',
+    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),',
+    '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
+    '}',
+    'void main(){',
+    '  vec2 st = gl_FragCoord.xy / u_res;',
+    '  vec2 p = st; p.x *= u_res.x / u_res.y;',
+    /* rake direction meanders slowly across the garden */
+    '  float ang = (noise(p * 0.7) - 0.5) * 0.85;',
+    '  vec2 dir = vec2(cos(ang), sin(ang));',
+    '  float warp = noise(p * 2.6) * 1.6 + noise(p * 6.0) * 0.45;',
+    '  float band = sin(dot(p, dir) * 78.0 + warp * 2.4);',
+    '  float ridge = pow(0.5 + 0.5 * band, 1.5);',
+    /* cursor grooves from trail texture (v flipped) */
+    '  vec2 tuv = vec2(st.x, 1.0 - st.y);',
+    '  float m = texture2D(u_trail, tuv).r;',
+    '  float e = 1.5 / 256.0;',
+    '  float gx = texture2D(u_trail, tuv + vec2(e, 0.0)).r - texture2D(u_trail, tuv - vec2(e, 0.0)).r;',
+    '  float gy = texture2D(u_trail, tuv + vec2(0.0, e)).r - texture2D(u_trail, tuv - vec2(0.0, e)).r;',
+    /* sand body with soft top light */
+    '  vec3 sand = vec3(0.928, 0.906, 0.856);',
+    '  vec3 col = sand * (0.90 + 0.10 * ridge);',
+    '  col -= vec3(0.055, 0.06, 0.07) * (1.0 - ridge);',
+    /* grooves darken; their upper lips catch light, lower cast shade */
+    '  col *= 1.0 - m * 0.24;',
+    '  col += vec3(0.22, 0.20, 0.17) * max(0.0, gy) * 2.2;',
+    '  col -= vec3(0.16, 0.16, 0.17) * max(0.0, -gy) * 1.8;',
+    '  col += vec3(0.06) * abs(gx);',
+    /* grain + gentle vignette */
+    '  col -= hash(gl_FragCoord.xy) * 0.045;',
+    '  float vig = smoothstep(1.25, 0.35, distance(st, vec2(0.5, 0.55)));',
+    '  col *= 0.93 + 0.07 * vig;',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'
+  ].join('\n');
+
+  function compile(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+    return s;
+  }
+  var vs = compile(gl.VERTEX_SHADER, VSH);
+  var fs = compile(gl.FRAGMENT_SHADER, FSH);
+  if (!vs || !fs){ canvas.style.display = 'none'; return; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){ canvas.style.display = 'none'; return; }
+  gl.useProgram(prog);
+
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uRes = gl.getUniformLocation(prog, 'u_res');
+  var uTrail = gl.getUniformLocation(prog, 'u_trail');
+
+  /* trail canvas: white strokes on black, healed by slow fade */
+  var T = 256;
+  var trail = document.createElement('canvas');
+  trail.width = trail.height = T;
+  var tctx = trail.getContext('2d');
+  tctx.fillStyle = '#000';
+  tctx.fillRect(0, 0, T, T);
+  tctx.lineCap = tctx.lineJoin = 'round';
+
+  var tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.uniform1i(uTrail, 0);
+
+  function uploadTrail(){
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, trail);
+  }
+
+  var W = 0, H = 0;
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', function(){ resize(); if (reduced) renderOnce(); });
+  resize();
+
+  /* rake input */
+  var px = null, py = null;
+  window.addEventListener('pointermove', rake, { passive: true });
+  window.addEventListener('pointerdown', function(e){ px = null; py = null; rake(e); }, { passive: true });
+  function rake(e){
+    if (reduced) return;
+    var x = (e.clientX / W) * T;
+    var y = (e.clientY / H) * T;
+    if (px !== null){
+      /* three tines of the rake */
+      var dx = x - px, dy = y - py;
+      var len = Math.sqrt(dx * dx + dy * dy) + 0.001;
+      var nx = -dy / len, ny = dx / len;
+      for (var k = -1; k <= 1; k++){
+        var off = k * 4.5;
+        tctx.strokeStyle = k === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.55)';
+        tctx.lineWidth = k === 0 ? 5 : 3.4;
+        tctx.beginPath();
+        tctx.moveTo(px + nx * off, py + ny * off);
+        tctx.lineTo(x + nx * off, y + ny * off);
+        tctx.stroke();
+      }
+    }
+    px = x; py = y;
+  }
+
+  function heal(){
+    /* the garden slowly forgets */
+    tctx.fillStyle = 'rgba(0,0,0,0.016)';
+    tctx.fillRect(0, 0, T, T);
+  }
+
+  function render(){
+    uploadTrail();
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function renderOnce(){ render(); }
+
+  if (reduced){
+    renderOnce();
+  } else {
+    var rafId = null;
+    function loop(){
+      rafId = requestAnimationFrame(loop);
+      heal();
+      render();
+    }
+    loop();
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden){ if (rafId !== null){ cancelAnimationFrame(rafId); rafId = null; } }
+      else if (rafId === null){ loop(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

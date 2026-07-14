@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — DOru.tv terminal · type help to begin</title>
+<meta name="description" content="DOru.tv as a phosphor CRT terminal. Type help, watch, events, join or about — or click. Made by people who actually DO the things they teach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#020a04;
+    --ph:#33ff66;       /* phosphor green */
+    --ph-dim:#1c9e44;
+    --amber:#ffb000;
+    --glow:0 0 6px rgba(51,255,102,.55), 0 0 24px rgba(51,255,102,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:#000;
+    font-family:'VT323',ui-monospace,monospace;
+    color:var(--ph);
+    overflow:hidden;
+  }
+  ::selection{background:var(--ph);color:var(--bg)}
+  a{color:var(--amber);text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  /* ---------- the CRT bezel ---------- */
+  .rig{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse 90% 90% at 50% 45%, #101410, #000 80%);
+    padding:clamp(.4rem,2vw,1.6rem);
+  }
+  .crt{
+    position:relative;width:min(1080px,100%);height:min(760px,100%);
+    background:
+      radial-gradient(ellipse 120% 120% at 50% 45%, #04160a 0%, var(--bg) 70%);
+    border-radius:clamp(12px,2.5vw,34px);
+    overflow:hidden;
+    box-shadow:
+      inset 0 0 120px rgba(0,0,0,.85),
+      inset 0 0 18px rgba(51,255,102,.12),
+      0 0 0 6px #0a0d0a, 0 0 0 10px #151a15, 0 24px 80px rgba(0,0,0,.9);
+  }
+  /* scanlines */
+  .crt::before{
+    content:"";position:absolute;inset:0;z-index:40;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg,
+        rgba(0,0,0,.28) 0px, rgba(0,0,0,.28) 1px,
+        transparent 1px, transparent 3px),
+      repeating-linear-gradient(90deg,
+        rgba(255,0,80,.025) 0px, rgba(0,255,120,.02) 1px, rgba(0,80,255,.025) 2px, transparent 3px);
+  }
+  /* barrel-distortion glass: corner shading + curved highlight */
+  .crt::after{
+    content:"";position:absolute;inset:0;z-index:41;pointer-events:none;
+    background:
+      radial-gradient(ellipse 46% 20% at 50% 4%, rgba(255,255,255,.05), transparent 70%),
+      radial-gradient(ellipse 150% 130% at 50% 50%, transparent 58%, rgba(0,0,0,.42) 88%, rgba(0,0,0,.85) 100%);
+    border-radius:inherit;
+  }
+  @keyframes flicker{
+    0%,100%{opacity:1} 96%{opacity:1} 97%{opacity:.86} 98%{opacity:1} 99%{opacity:.93}
+  }
+  .screen{animation:flicker 7s steps(1) infinite}
+  @media (prefers-reduced-motion: reduce){ .screen{animation:none} }
+
+  /* ---------- screen content ---------- */
+  .screen{
+    position:absolute;inset:0;z-index:10;
+    padding:clamp(.9rem,2.5vw,2rem) clamp(1rem,3vw,2.4rem);
+    display:flex;flex-direction:column;
+    font-size:clamp(15px,1.9vw,21px);
+    line-height:1.32;
+    text-shadow:var(--glow);
+  }
+  .statusbar{
+    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5);
+    border-bottom:1px solid rgba(51,255,102,.25);
+    padding-bottom:.35rem;margin-bottom:.6rem;font-size:.85em;
+  }
+  .statusbar nav{display:flex;gap:1.1rem}
+  .statusbar a{color:var(--amber)}
+  .statusbar a:hover{color:#ffd670}
+
+  #term{
+    flex:1;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:var(--ph-dim) transparent;
+    cursor:text;
+  }
+  #term::-webkit-scrollbar{width:8px}
+  #term::-webkit-scrollbar-thumb{background:var(--ph-dim)}
+  #out{white-space:pre-wrap;word-break:break-word}
+  #out .amber{color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5)}
+  #out .dim{color:var(--ph-dim);text-shadow:none}
+  #out .err{color:#ff5533;text-shadow:0 0 6px rgba(255,85,51,.5)}
+  #out .logo{color:var(--ph);line-height:1.05;font-size:clamp(9px,1.7vw,19px)}
+  #out a{color:var(--amber)}
+
+  .promptline{display:flex;align-items:baseline;flex-wrap:wrap}
+  .ps1{color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5);margin-right:.5ch;white-space:nowrap}
+  #echo{white-space:pre-wrap;word-break:break-all}
+  .blk{
+    display:inline-block;width:.62ch;height:1em;transform:translateY(.12em);
+    background:var(--ph);box-shadow:var(--glow);
+    animation:blink 1.06s steps(1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .blk{animation:none} }
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  #cmd{
+    position:absolute;opacity:0.01;width:1px;height:1px;left:-100px;
+    /* real input kept off-canvas but focusable: screen readers + mobile keyboards still work */
+  }
+
+  /* clickable fallback keys */
+  .keys{
+    display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;
+    border-top:1px solid rgba(51,255,102,.25);padding-top:.55rem;
+  }
+  .keys button{
+    font-family:inherit;font-size:.82em;
+    background:transparent;color:var(--ph);
+    border:1px solid var(--ph-dim);padding:.15rem .8rem;cursor:pointer;
+    text-shadow:var(--glow);
+  }
+  .keys button:hover{background:var(--ph);color:var(--bg);text-shadow:none}
+  .keys .hint{color:var(--ph-dim);font-size:.75em;align-self:center;margin-left:auto}
+  @media (max-width:560px){ .keys .hint{display:none} }
+</style>
+</head>
+<body>
+<!-- ASCII logo template (read by JS, never shown raw) -->
+<script type="text/plain" id="logo-tpl">
+__   __  _  __  __ __  __  _  __   __
+\ \ / / (_) \ \/ / \ \/ / (_) \ \ / /
+ \ V /  | |  >  <   >  <  | |  \ V /
+  \_/   |_| /_/\_\ /_/\_\ |_|   \_/
+</script>
+
+<div class="rig">
+  <div class="crt">
+    <div class="screen">
+      <header class="statusbar">
+        <span>DOru.tv ▸ CH 34 ▸ SIGNAL: STRONG</span>
+        <nav aria-label="Primary">
+          <a href="./dorutv.html">[listings]</a>
+          <a href="./guide.html">[guide]</a>
+          <a href="../index.html">[← Showcase]</a>
+        </nav>
+      </header>
+
+      <main id="term" aria-label="vixxiv terminal">
+        <div id="out" aria-live="polite"></div>
+        <div class="promptline" id="pline" hidden>
+          <span class="ps1">doer@vixxiv:~$</span><span id="echo"></span><span class="blk" aria-hidden="true"></span>
+        </div>
+        <label for="cmd" class="ps1" style="position:absolute;left:-9999px">Terminal command input</label>
+        <input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </main>
+
+      <footer class="keys" aria-label="Command shortcuts">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="watch">watch</button>
+        <button type="button" data-cmd="events">events</button>
+        <button type="button" data-cmd="join">join</button>
+        <button type="button" data-cmd="about">about</button>
+        <button type="button" data-cmd="clear">clear</button>
+        <span class="hint">or just type — this terminal is real</span>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var term = document.getElementById('term');
+  var out = document.getElementById('out');
+  var pline = document.getElementById('pline');
+  var echo = document.getElementById('echo');
+  var cmd = document.getElementById('cmd');
+  var LOGO = document.getElementById('logo-tpl').textContent.replace(/^\n/,'').replace(/\n$/,'');
+
+  /* ---------- output helpers ---------- */
+  function scrollDown(){ term.scrollTop = term.scrollHeight; }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function addHTML(html){
+    var d = document.createElement('div');
+    d.innerHTML = html;
+    out.appendChild(d);
+    scrollDown();
+    return d;
+  }
+
+  /* typewriter queue */
+  var queue = [], typing = false;
+  function typeLines(lines, cls, then){
+    queue.push({lines:lines, cls:cls, then:then});
+    if(!typing) next();
+  }
+  function next(){
+    var job = queue.shift();
+    if(!job){ typing = false; return; }
+    typing = true;
+    var i = 0;
+    function line(){
+      if(i >= job.lines.length){
+        if(job.then) job.then();
+        next(); return;
+      }
+      var text = job.lines[i++];
+      var el = document.createElement('div');
+      if(job.cls) el.className = job.cls;
+      out.appendChild(el);
+      if(reduced){
+        el.textContent = text || ' ';
+        scrollDown();
+        setTimeout(line, 0);
+      }else{
+        var c = 0;
+        (function chars(){
+          /* type 3 chars per tick — brisk, still mechanical */
+          c = Math.min(text.length, c+3);
+          el.textContent = text.slice(0,c) || ' ';
+          scrollDown();
+          if(c < text.length) setTimeout(chars, 14);
+          else setTimeout(line, text.length ? 60 : 20);
+        })();
+      }
+    }
+    line();
+  }
+
+  /* ---------- commands ---------- */
+  var COMMANDS = {
+    help: function(){
+      addHTML(
+        '<span class="amber">available commands</span>\n'+
+        '  help      this list\n'+
+        '  watch     tune into DOru.tv (channel listings)\n'+
+        '  events    the 17 live events / year\n'+
+        '  join      become a doer\n'+
+        '  about     what is vixxiv?\n'+
+        '  guide     how this terminal was built\n'+
+        '  showcase  back to the hub\n'+
+        '  clear     wipe the phosphor\n'+
+        '<span class="dim">tip: arrow-up recalls history. every command has a clickable key below.</span>'
+      );
+    },
+    watch: function(){
+      typeLines(['tuning DOru.tv ...','locking channel 34 ... OK','warming phosphor ... OK'], 'dim', function(){
+        addHTML('<span class="amber">&gt;&gt; opening channel listings</span> — or click: <a href="./dorutv.html">./dorutv.html</a>');
+        setTimeout(function(){ window.location.href = './dorutv.html'; }, reduced ? 400 : 1100);
+      });
+    },
+    events: function(){
+      addHTML(
+        '<span class="amber">vixxiv live schedule — 17 events / year</span>\n'+
+        '  TUESDAY 2 ........... monthly x12 · 2nd tuesday, 14:00\n'+
+        '                        one hour, one topic, real screens shared\n'+
+        '  DORUBASH PRIMAVERA .. spring conf · plant the strategy\n'+
+        '  DORUBASH VERANO ..... summer conf · build in public\n'+
+        '  DORUBASH INVIERNO ... winter conf · harvest + retros\n'+
+        '  THE VIXXIES ......... annual awards livestream · receipts win\n'+
+        '  VIXX24 .............. 24h fundraising telethon · no sleep till pledged\n'+
+        '<span class="dim">all events run live and done-with-you. lurkers tolerated, doers adored.</span>'
+      );
+    },
+    join: function(){
+      addHTML(
+        '<span class="amber">MEMBERSHIP.TXT</span>\n'+
+        '  vixxiv community = blog + forum + podcast + DOru.tv + all 17 events\n'+
+        '  built for businesses not yet ready to hire an agency\n'+
+        '  rule 1: show the work    rule 2: done WITH you    rule 3: no gurus\n'+
+        '  sponsors: SaaS &amp; AI companies who teach, not banner-drop\n'+
+        '\n  status: <span class="amber">doors open</span> — say hi at the next tuesday 2 (type events)'
+      );
+    },
+    about: function(){
+      addHTML(
+        '<span class="amber">ABOUT VIXXIV</span>\n'+
+        '  an AI strategy &amp; digital transformation agency that also\n'+
+        '  runs the done-with-you community for doers.\n'+
+        '  DOru.tv: like guru — but made by people who actually DO\n'+
+        '  the things they teach. live builds, real rollbacks, zero jump cuts.\n'+
+        '  the name: vixxiv — a palindrome. roman numerals VI XX IV.\n'+
+        '  confident, warm, anti-guru. done with you, not for you.'
+      );
+    },
+    guide: function(){
+      addHTML('<span class="amber">&gt;&gt; opening build guide</span> — or click: <a href="./guide.html">./guide.html</a>');
+      setTimeout(function(){ window.location.href = './guide.html'; }, reduced ? 400 : 900);
+    },
+    showcase: function(){
+      addHTML('<span class="amber">&gt;&gt; leaving the terminal</span> — or click: <a href="../index.html">../index.html</a>');
+      setTimeout(function(){ window.location.href = '../index.html'; }, reduced ? 400 : 900);
+    },
+    clear: function(){
+      out.innerHTML = '';
+    }
+  };
+  COMMANDS.doru = COMMANDS.watch;
+  COMMANDS.ls = COMMANDS.help;
+
+  var history = [], hIdx = -1;
+  function run(raw){
+    var input = raw.trim();
+    addHTML('<span class="amber">doer@vixxiv:~$</span> ' + (esc(input) || ''));
+    if(!input) return;
+    history.push(input); hIdx = history.length;
+    var name = input.toLowerCase().split(/\s+/)[0];
+    if(COMMANDS[name]) COMMANDS[name]();
+    else addHTML('<span class="err">command not found: '+esc(name)+'</span> <span class="dim">— gurus type "secrets". doers type "help".</span>');
+    scrollDown();
+  }
+
+  /* ---------- input wiring ---------- */
+  cmd.addEventListener('input', function(){ echo.textContent = cmd.value; scrollDown(); });
+  cmd.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      var v = cmd.value; cmd.value = ''; echo.textContent = '';
+      run(v);
+    }else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      if(history.length){ hIdx = Math.max(0, hIdx-1); cmd.value = history[hIdx]; echo.textContent = cmd.value; }
+    }else if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      if(history.length){
+        hIdx = Math.min(history.length, hIdx+1);
+        cmd.value = hIdx === history.length ? '' : history[hIdx];
+        echo.textContent = cmd.value;
+      }
+    }
+  });
+  /* click/tap terminal (not links) → focus the hidden input */
+  term.addEventListener('click', function(e){
+    if(e.target.closest('a')) return;
+    cmd.focus({preventScroll:true});
+  });
+  document.querySelectorAll('.keys button').forEach(function(b){
+    b.addEventListener('click', function(){
+      run(b.getAttribute('data-cmd'));
+      cmd.focus({preventScroll:true});
+    });
+  });
+
+  /* ---------- boot sequence ---------- */
+  typeLines([
+    'VIXXIV BIOS v20.26 — phosphor check ... OK',
+    'memory .............. 640K (enough for doers)',
+    'guru detection ...... 0 FOUND (as designed)',
+    'loading DORU.TV driver ... OK',
+    'tuning channel 34 ... SIGNAL FOUND'
+  ], 'dim', function(){
+    var pre = document.createElement('pre');
+    pre.className = 'logo';
+    pre.textContent = LOGO;
+    out.appendChild(pre);
+    typeLines([
+      'done-with-you terminal · like guru, but it actually works',
+      ''
+    ], null, function(){
+      addHTML('<span class="amber">type</span> help <span class="amber">or click a key below to begin.</span>');
+      pline.hidden = false;
+      scrollDown();
+      /* don't steal focus on touch devices — the key row is their path */
+      if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+        cmd.focus({preventScroll:true});
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Four Disciplines — vixxiv</title>
+<meta name="description" content="AI strategy, digital transformation, branding, marketing — vixxiv's four disciplines as sumi-e ink studies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2ead8; --sumi:#1c1a17; --sumi-soft:#3a362f; --seal:#b3272d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--paper);color:var(--sumi);
+    font-family:'Zen Kaku Gothic New',sans-serif;font-weight:300;line-height:1.7;
+    overflow-x:hidden;
+  }
+  #paper{position:fixed;inset:0;z-index:-2;}
+  ::selection{background:var(--seal);color:var(--paper);}
+  a:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+  header{
+    position:sticky;top:0;z-index:40;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.2rem 1.8rem;mix-blend-mode:multiply;
+  }
+  .mark{font-family:'Shippori Mincho',serif;font-weight:700;font-size:1.3rem;letter-spacing:.32em;color:var(--sumi);text-decoration:none;}
+  nav{display:flex;gap:1.6rem;}
+  nav a{
+    font-size:.82rem;letter-spacing:.24em;text-transform:uppercase;color:var(--sumi-soft);
+    text-decoration:none;border-bottom:1px solid transparent;
+    transition:border-color .4s cubic-bezier(.16,1,.3,1);
+  }
+  nav a:hover,nav a:focus-visible{border-bottom-color:var(--seal);color:var(--sumi);}
+  .lede{text-align:center;padding:9vh 1.4rem 4vh;}
+  .lede h1{
+    font-family:'Shippori Mincho',serif;font-weight:500;
+    font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.14em;margin-bottom:1rem;
+  }
+  .lede p{max-width:36rem;margin:0 auto;color:var(--sumi-soft);font-size:1.06rem;}
+  .lede p b{color:var(--seal);font-weight:500;}
+  section.study{
+    max-width:1060px;margin:0 auto;padding:12vh 1.6rem;
+    display:grid;grid-template-columns:minmax(200px,300px) 1fr;
+    gap:clamp(2rem,6vw,5rem);align-items:center;
+  }
+  section.study:nth-of-type(even){direction:rtl;}
+  section.study:nth-of-type(even) > *{direction:ltr;}
+  .glyph-wrap{position:relative;}
+  .glyph{width:100%;height:auto;display:block;}
+  .glyph path{fill:none;stroke:var(--sumi);stroke-linecap:round;stroke-linejoin:round;opacity:.92;}
+  .glyph.armed path{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);}
+  .glyph.drawn path{animation:drawStroke 1s cubic-bezier(.4,0,.2,1) forwards;animation-delay:var(--d);}
+  @keyframes drawStroke{to{stroke-dashoffset:0;}}
+  .romaji{
+    position:absolute;bottom:-1.6rem;left:50%;transform:translateX(-50%);
+    font-size:.75rem;letter-spacing:.5em;text-transform:uppercase;color:var(--sumi-soft);white-space:nowrap;
+  }
+  .num{
+    font-family:'Shippori Mincho',serif;font-size:.8rem;letter-spacing:.5em;
+    color:var(--seal);margin-bottom:.6rem;text-transform:uppercase;
+  }
+  .study h2{
+    font-family:'Shippori Mincho',serif;font-weight:500;
+    font-size:clamp(1.6rem,3.8vw,2.3rem);letter-spacing:.06em;line-height:1.3;margin-bottom:1rem;
+  }
+  .study p{max-width:32rem;font-size:1.03rem;color:var(--sumi-soft);margin-bottom:.9rem;}
+  .study p strong{color:var(--sumi);font-weight:500;}
+  .divider{display:block;width:min(560px,82vw);margin:0 auto;height:auto;opacity:.85;}
+  .close{text-align:center;padding:10vh 1.4rem 12vh;}
+  .close p{max-width:32rem;margin:0 auto 2rem;color:var(--sumi-soft);font-size:1.05rem;}
+  .close a{
+    display:inline-block;font-size:.9rem;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--paper);background:var(--sumi);text-decoration:none;padding:.95rem 2.4rem;
+    transition:background .4s cubic-bezier(.16,1,.3,1);
+  }
+  .close a:hover,.close a:focus-visible{background:var(--seal);}
+  footer{text-align:center;padding:2rem 1.4rem 3rem;font-size:.78rem;letter-spacing:.34em;text-transform:uppercase;color:var(--sumi-soft);}
+  @media (max-width:760px){
+    section.study{grid-template-columns:1fr;padding:9vh 1.4rem;gap:2.6rem;text-align:center;}
+    section.study:nth-of-type(even){direction:ltr;}
+    .glyph-wrap{max-width:220px;margin:0 auto;}
+    .study p{margin-left:auto;margin-right:auto;}
+    header{padding:1rem;}
+    nav{gap:.9rem;}
+    nav a{font-size:.72rem;letter-spacing:.14em;}
+    .mark{font-size:1.05rem;letter-spacing:.2em;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .glyph.armed path{stroke-dasharray:none;stroke-dashoffset:0;}
+    .glyph.drawn path{animation:none;}
+  }
+</style>
+</head>
+<body>
+<canvas id="paper" aria-hidden="true"></canvas>
+
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Ink</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <div class="lede">
+    <h1>The Four Disciplines</h1>
+    <p>Every vixxiv engagement is brush practice in four strokes. Not four departments — four <b>disciplines</b>, studied until the hand stops thinking. Done with you, until you can do.</p>
+  </div>
+
+  <svg class="divider" viewBox="0 0 560 24" aria-hidden="true">
+    <path fill="#1c1a17" opacity="0.8" d="M8,14 C90,8 180,16 280,11 C380,6 470,15 552,10 C553,12 552,13 550,14 C460,19 370,10 278,15 C186,20 96,12 10,18 C7,17 7,15 8,14 Z"/>
+  </svg>
+
+  <section class="study" aria-labelledby="h1s">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: saki — ahead">
+        <path stroke-width="14" d="M80,30 Q72,46 60,56"/>
+        <path stroke-width="13" d="M44,58 L130,54"/>
+        <path stroke-width="14" d="M88,34 L88,88"/>
+        <path stroke-width="15" d="M34,94 L164,89"/>
+        <path stroke-width="14" d="M72,98 Q68,128 44,152"/>
+        <path stroke-width="14" d="M120,98 L122,138 Q124,158 150,150"/>
+      </svg>
+      <p class="romaji">saki · ahead</p>
+    </div>
+    <div>
+      <p class="num">Study I</p>
+      <h2 id="h1s">AI Strategy</h2>
+      <p>Before the brush touches paper, the whole painting exists in the painter’s mind. AI strategy is that seeing-first: which models, which workflows, which of your people it lifts — decided <strong>before</strong> a single tool is bought.</p>
+      <p>We map it with you in working sessions, on your real data, your real margins. No forty-page deck you’ll never open. One clear sheet, ink still drying, that your team executes next Monday.</p>
+    </div>
+  </section>
+
+  <section class="study" aria-labelledby="h2s">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: ka — to change, transform">
+        <path stroke-width="15" d="M62,34 Q50,66 34,86"/>
+        <path stroke-width="14" d="M54,72 L54,162"/>
+        <path stroke-width="15" d="M148,50 Q120,86 86,104"/>
+        <path stroke-width="14" d="M118,34 L118,140 Q118,162 152,152"/>
+      </svg>
+      <p class="romaji">ka · transform</p>
+    </div>
+    <div>
+      <p class="num">Study II</p>
+      <h2 id="h2s">Digital Transformation</h2>
+      <p>Ink cannot be un-brushed, and a business cannot be un-transformed — so the stroke must be sure. We rebuild processes one at a time, with the people who run them holding the brush alongside us.</p>
+      <p>Transformation done <strong>to</strong> a company breeds resentment; done <strong>with</strong> it, momentum. That’s the whole difference between our community and a consultancy invoice.</p>
+    </div>
+  </section>
+
+  <section class="study" aria-labelledby="h3s">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: na — name">
+        <path stroke-width="16" d="M96,26 Q78,60 44,86"/>
+        <path stroke-width="15" d="M84,42 Q122,52 134,64 Q104,92 72,106"/>
+        <path stroke-width="13" d="M96,64 Q102,74 104,82"/>
+        <path stroke-width="13" d="M68,120 L138,116 L142,166 L72,170 L68,120"/>
+      </svg>
+      <p class="romaji">na · name</p>
+    </div>
+    <div>
+      <p class="num">Study III</p>
+      <h2 id="h3s">Branding</h2>
+      <p>A brand is a name brushed so consistently that people recognize the hand before they read the word. Palindrome, numeral, lowercase — <strong>vixxiv</strong> practices what it stamps.</p>
+      <p>We work your name the same way: voice, mark, and story drilled together until every touchpoint is unmistakably yours. Then we press the seal and step back.</p>
+    </div>
+  </section>
+
+  <section class="study" aria-labelledby="h4s">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: ichi — market">
+        <path stroke-width="14" d="M100,24 L102,44"/>
+        <path stroke-width="15" d="M38,60 L166,55"/>
+        <path stroke-width="14" d="M64,82 L64,142"/>
+        <path stroke-width="14" d="M64,82 L140,78 L144,138"/>
+        <path stroke-width="15" d="M103,60 L103,168"/>
+      </svg>
+      <p class="romaji">ichi · market</p>
+    </div>
+    <div>
+      <p class="num">Study IV</p>
+      <h2 id="h4s">Marketing</h2>
+      <p>The market is a crowded street; most brands shout. Sumi-e teaches the opposite — one confident stroke and generous empty space. Campaigns with fewer, better gestures.</p>
+      <p>Every tactic we recommend has been run on <strong>our own</strong> community first: the blog, the podcast, DOru.tv, seventeen events a year. We eat the ink we sell.</p>
+    </div>
+  </section>
+
+  <svg class="divider" viewBox="0 0 560 24" aria-hidden="true">
+    <path fill="#1c1a17" opacity="0.8" d="M552,12 C470,7 380,17 280,12 C180,7 90,16 8,11 C7,13 8,14 10,15 C100,20 190,10 282,15 C374,19 464,11 550,17 C553,16 553,13 552,12 Z"/>
+  </svg>
+
+  <section class="close">
+    <p>Four strokes. One practice. If your business is not yet ready for an agency, it is exactly ready for vixxiv.</p>
+    <a href="./index.html">← Back to the scroll</a>
+  </section>
+</main>
+
+<footer>vixxiv · doers, not talkers · done with you, not for you</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  var paper = document.getElementById('paper');
+  var pctx = paper.getContext('2d');
+  function drawPaper(){
+    var w = window.innerWidth, h = window.innerHeight;
+    paper.width = w * DPR; paper.height = h * DPR;
+    paper.style.width = w + 'px'; paper.style.height = h + 'px';
+    pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    pctx.fillStyle = '#f2ead8';
+    pctx.fillRect(0, 0, w, h);
+    var i, n = Math.floor(w * h / 900);
+    for (i=0; i<n; i++){
+      var x = Math.random()*w, y = Math.random()*h;
+      var len = 6 + Math.random()*26, a = Math.random()*Math.PI;
+      pctx.strokeStyle = Math.random() < 0.5 ? 'rgba(120,105,80,0.05)' : 'rgba(255,255,250,0.07)';
+      pctx.lineWidth = 0.7;
+      pctx.beginPath(); pctx.moveTo(x, y);
+      pctx.lineTo(x + Math.cos(a)*len, y + Math.sin(a)*len); pctx.stroke();
+    }
+    n = Math.floor(w * h / 4200);
+    for (i=0; i<n; i++){
+      pctx.fillStyle = 'rgba(96,80,58,' + (0.03 + Math.random()*0.05) + ')';
+      pctx.fillRect(Math.random()*w, Math.random()*h, 1.4, 1.4);
+    }
+    var g = pctx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.35, w/2, h/2, Math.max(w,h)*0.78);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(74,60,40,0.10)');
+    pctx.fillStyle = g; pctx.fillRect(0, 0, w, h);
+  }
+  var rt = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt); rt = setTimeout(drawPaper, 160);
+  });
+  drawPaper();
+
+  var glyphs = document.querySelectorAll('.glyph');
+  glyphs.forEach(function(g){
+    var delay = 0;
+    g.querySelectorAll('path').forEach(function(p){
+      var len = Math.ceil(p.getTotalLength()) + 2;
+      p.style.setProperty('--len', len);
+      p.style.setProperty('--d', delay.toFixed(2) + 's');
+      delay += 0.38;
+    });
+    g.classList.add('armed');
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add('drawn'); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.45});
+  glyphs.forEach(function(g){ io.observe(g); });
+})();
+</script>
+</body>
+</html>

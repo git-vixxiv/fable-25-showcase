@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Corkboard — vixxiv member stories</title>
+<meta name="description" content="Member stories pinned as index cards on the vixxiv community corkboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f4ecd9;--card:#fbf6e9;--kraft:#c9a876;--kraft-deep:#a8813f;
+    --cork:#b58e5a;--cork-dark:#96703d;
+    --tomato:#e0432d;--navy:#1e2a4a;--navy-soft:rgba(30,42,74,.72);
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(rgba(60,38,12,.14) 1.2px, transparent 1.8px),
+      radial-gradient(rgba(255,240,205,.1) 1px, transparent 1.6px),
+      linear-gradient(160deg,var(--cork),var(--cork-dark));
+    background-size:11px 11px, 17px 17px, auto;
+    color:var(--navy);font-family:'Lora',Georgia,serif;line-height:1.6;overflow-x:hidden;
+  }
+  /* cork frame */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
+    border:clamp(8px,1.4vw,16px) solid #6d4c24;
+    box-shadow:inset 0 0 40px rgba(40,24,4,.4)}
+
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+    padding:clamp(1.6rem,3.5vw,2.4rem) clamp(1.6rem,5vw,4rem);position:relative;z-index:2}
+  .wordmark{text-decoration:none;color:var(--card);font-family:'Special Elite',monospace;
+    font-size:1.3rem;letter-spacing:.18em;text-shadow:0 1px 2px rgba(40,24,4,.5)}
+  .wordmark em{font-style:normal;color:#ffd9d1}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2rem);flex-wrap:wrap}
+  nav a{color:rgba(251,246,233,.85);text-decoration:none;font-family:'Special Elite',monospace;
+    font-size:.85rem;letter-spacing:.1em;padding:.3rem 0;border-bottom:2px solid transparent;
+    transition:color .4s var(--ease),border-color .4s var(--ease)}
+  nav a:hover{color:#fff;border-color:#ffd9d1}
+  a:focus-visible{outline:2px dashed #ffd9d1;outline-offset:4px}
+
+  .board-title{position:relative;z-index:2;max-width:40rem;
+    margin:clamp(.5rem,2vw,1.5rem) auto clamp(2rem,4vw,3rem);text-align:center;padding:0 1.4rem}
+  .board-title .paper-note{position:relative;display:inline-block;background:var(--card);
+    padding:clamp(1.4rem,4vw,2.2rem) clamp(1.6rem,5vw,3rem);transform:rotate(-.8deg);
+    box-shadow:0 8px 22px rgba(40,24,4,.4)}
+  h1{font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(1.7rem,5vw,3rem);line-height:1.1}
+  h1 mark{background:var(--tomato);color:var(--card);padding:0 .18em}
+  .board-title p{margin-top:.8rem;color:var(--navy-soft);font-size:.98rem;font-style:italic}
+
+  .board{position:relative;z-index:2;max-width:74rem;margin:0 auto;
+    padding:0 clamp(1.6rem,5vw,4rem) clamp(5rem,9vw,8rem);
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));
+    gap:clamp(1.8rem,4vw,3rem)}
+  .card{position:relative;background:
+      repeating-linear-gradient(to bottom,transparent 0 26px,rgba(30,42,74,.12) 26px 27px),
+      linear-gradient(#fdf9ee,#f6eed7);
+    padding:2.2rem 1.4rem 1.6rem;min-height:15rem;
+    transform:rotate(var(--rot,0deg));
+    box-shadow:2px 6px 14px rgba(40,24,4,.38);
+    transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+    opacity:0;translate:0 26px}
+  .card.pinned{opacity:1;translate:0 0}
+  .card{transition:transform .45s var(--ease),box-shadow .45s var(--ease),
+    opacity .8s var(--ease),translate .8s var(--ease)}
+  .card:hover{transform:rotate(0deg) translateY(-7px);box-shadow:4px 18px 30px rgba(40,24,4,.5);z-index:4}
+  @media (prefers-reduced-motion:reduce){
+    .card{opacity:1;translate:0 0;transition:none}
+    .card:hover{transform:rotate(var(--rot,0deg))}
+  }
+  .pin{position:absolute;top:.55rem;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%, #ff9d8d, var(--tomato) 55%, #8c1d0e);
+    box-shadow:0 3px 4px rgba(40,24,4,.45), inset 0 -2px 3px rgba(90,10,0,.5)}
+  .pin.blue{background:radial-gradient(circle at 34% 30%, #8fa4d8, var(--navy) 60%, #0c1328);
+    box-shadow:0 3px 4px rgba(40,24,4,.45), inset 0 -2px 3px rgba(4,8,20,.6)}
+  .card h2{font-family:'Special Elite',monospace;font-weight:400;font-size:1.06rem;line-height:1.35;
+    margin-bottom:.6rem;color:var(--navy)}
+  .card h2 b{color:var(--tomato);font-weight:400}
+  .card p{font-size:.9rem;color:var(--navy-soft);line-height:1.65}
+  .card .sig{display:block;margin-top:1rem;font-style:italic;font-size:.84rem;color:var(--kraft-deep)}
+  .card .stamp{position:absolute;right:.8rem;bottom:.7rem;font-family:'Special Elite',monospace;
+    font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tomato);
+    border:1.5px solid var(--tomato);border-radius:3px;padding:.18rem .45rem;opacity:.75;
+    transform:rotate(-6deg)}
+
+  .board-foot{position:relative;z-index:2;text-align:center;padding:0 1.4rem clamp(4rem,8vw,6rem)}
+  .board-foot .paper-note{display:inline-block;background:var(--kraft);color:#3b2f14;
+    font-family:'Special Elite',monospace;font-size:.95rem;letter-spacing:.08em;
+    padding:1.2rem 2rem;transform:rotate(1.2deg);box-shadow:0 8px 22px rgba(40,24,4,.4)}
+  .board-foot a{color:var(--tomato);text-decoration:underline}
+
+  footer{position:relative;z-index:2;background:var(--navy);color:rgba(244,236,217,.85);
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.6rem clamp(1.6rem,5vw,4rem)}
+  footer p,footer a{font-family:'Special Elite',monospace;font-size:.82rem;letter-spacing:.1em;
+    color:rgba(244,236,217,.85);text-decoration:none}
+  footer a:hover{color:#ffd9d1}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="The vixxiv Paste-Up home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The Paste-Up</a>
+    <a href="./guide.html">How It Was Built</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <div class="board-title">
+    <div class="paper-note">
+      <h1>The community <mark>corkboard</mark></h1>
+      <p>Member stories, pinned where everyone can see them. Straighten one out — it'll lean back when you let go.</p>
+    </div>
+  </div>
+
+  <section class="board" aria-label="Member stories">
+    <article class="card" style="--rot:-2.2deg">
+      <span class="pin" aria-hidden="true"></span>
+      <h2>&ldquo;My bakery chain got an <b>AI strategy</b> before it got a second oven.&rdquo;</h2>
+      <p>Marisol joined after one Tuesday 2. Six months of done-with-you sessions later, her ordering system predicts Saturday demand better than her head baker — who now sleeps in.</p>
+      <span class="sig">— Marisol V. · member year 2</span>
+      <span class="stamp" aria-hidden="true">shipped</span>
+    </article>
+
+    <article class="card" style="--rot:1.8deg">
+      <span class="pin blue" aria-hidden="true"></span>
+      <h2>&ldquo;I rebranded live at <b>DOruBash Primavera</b> with 60 people watching.&rdquo;</h2>
+      <p>Terrifying? Yes. But the logo that survived sixty practitioners' questions survived the market too. Dele's studio booked out four months after launch.</p>
+      <span class="sig">— Dele A. · design studio, Lagos</span>
+      <span class="stamp" aria-hidden="true">shipped</span>
+    </article>
+
+    <article class="card" style="--rot:-1.1deg">
+      <span class="pin" aria-hidden="true"></span>
+      <h2>&ldquo;The forum answered at 11:47pm. <b>On launch night.</b>&rdquo;</h2>
+      <p>Priya's checkout broke with her campaign already live. Four members debugged it with her in a thread that's now taught, step by step, on DOru.tv.</p>
+      <span class="sig">— Priya S. · e-commerce, year 1</span>
+      <span class="stamp" aria-hidden="true">rescued</span>
+    </article>
+
+    <article class="card" style="--rot:2.6deg">
+      <span class="pin blue" aria-hidden="true"></span>
+      <h2>&ldquo;We won a <b>vixxie</b> with a marketing budget of exactly zero.&rdquo;</h2>
+      <p>A landscaping company, a phone camera, and a content system built in community workshops. Best Organic Campaign, as voted by people who read the analytics, not the vibes.</p>
+      <span class="sig">— the Greenline crew</span>
+      <span class="stamp" aria-hidden="true">awarded</span>
+    </article>
+
+    <article class="card" style="--rot:-2.8deg">
+      <span class="pin" aria-hidden="true"></span>
+      <h2>&ldquo;I taught my first session at <b>vixx24</b>, hour sixteen.&rdquo;</h2>
+      <p>Nobody warns you that teaching at 4am to raise money for the community you learned from is the proudest you'll ever feel while that tired. Sam's session funded twelve scholarships.</p>
+      <span class="sig">— Sam K. · from student to teacher</span>
+      <span class="stamp" aria-hidden="true">full circle</span>
+    </article>
+
+    <article class="card" style="--rot:1.2deg">
+      <span class="pin blue" aria-hidden="true"></span>
+      <h2>&ldquo;Our 'digital transformation' was <b>three spreadsheets in a trench coat</b>. Was.&rdquo;</h2>
+      <p>The community audit found it in twenty minutes. The rebuild took a season of build-alongs. Rosa's team now onboards clients in two days instead of three weeks.</p>
+      <span class="sig">— Rosa &amp; team · logistics, year 3</span>
+      <span class="stamp" aria-hidden="true">shipped</span>
+    </article>
+
+    <article class="card" style="--rot:-1.6deg">
+      <span class="pin" aria-hidden="true"></span>
+      <h2>&ldquo;I lurked for a year. The podcast <b>outed me</b>.&rdquo;</h2>
+      <p>Episode 24 described Jonas's exact situation so precisely he posted his first forum thread from the parking lot. His question became a Tuesday 2 session. His answer became his agency.</p>
+      <span class="sig">— Jonas M. · recovering lurker</span>
+      <span class="stamp" aria-hidden="true">converted</span>
+    </article>
+
+    <article class="card" style="--rot:2.2deg">
+      <span class="pin blue" aria-hidden="true"></span>
+      <h2>&ldquo;A sponsor session <b>saved me $18k</b>. A sponsor. Session.&rdquo;</h2>
+      <p>Not a pitch — a teardown of Ana's actual automation stack by an engineer who builds the tool. She left with fewer subscriptions and a working pipeline. The sponsor left with a customer for life anyway.</p>
+      <span class="sig">— Ana R. · consulting, year 2</span>
+      <span class="stamp" aria-hidden="true">verified</span>
+    </article>
+  </section>
+
+  <div class="board-foot">
+    <p class="paper-note">Your card goes here next. <a href="./index.html">Start at the paste-up</a> — the community will hand you the pin.</p>
+  </div>
+</main>
+
+<footer>
+  <p>vixxiv · the corkboard · stories by doers</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cards = document.querySelectorAll('.card');
+  if (reduced || !('IntersectionObserver' in window)) {
+    cards.forEach(function(c){ c.classList.add('pinned'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) {
+        var el = en.target;
+        // slight stagger based on column position for a hand-pinned rhythm
+        var delay = (Array.prototype.indexOf.call(cards, el) % 4) * 90;
+        setTimeout(function(){ el.classList.add('pinned'); }, delay);
+        io.unobserve(el);
+      }
+    });
+  }, { threshold: 0.2 });
+  cards.forEach(function(c){ io.observe(c); });
+})();
+</script>
+</body>
+</html>

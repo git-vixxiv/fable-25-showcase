@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv arcade — level select · player levels of membership</title>
+<meta name="description" content="Choose your player level: the vixxiv community's membership tiers as arcade level-select cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Chakra+Petch:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --magenta:#ff2d95; --cyan:#19e6ff; --violet:#12042b; --violet-2:#2b0a4d;
+    --amber:#ffb347; --ink:#eae6ff; --dim:#9d8fc7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, #3d0d5e 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 115%, #26064a 0%, transparent 60%),
+      var(--violet);
+    color:var(--ink);font-family:'Chakra Petch',sans-serif;min-height:100vh;overflow-x:hidden;
+  }
+  ::selection{background:var(--magenta);color:#fff}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  .tube{font-family:'Monoton',cursive;font-weight:400}
+  .neon-magenta{color:#fff;text-shadow:0 0 2px #fff,0 0 7px var(--magenta),0 0 16px var(--magenta),0 0 34px var(--magenta)}
+  .neon-cyan{color:#eafcff;text-shadow:0 0 2px #fff,0 0 7px var(--cyan),0 0 16px var(--cyan),0 0 30px rgba(25,230,255,.6)}
+  .neon-amber{color:#fff6e8;text-shadow:0 0 2px #fff,0 0 7px var(--amber),0 0 18px var(--amber)}
+
+  .crt{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.15) 2px 4px),
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%);
+    mix-blend-mode:multiply;
+  }
+
+  header.nav{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    padding:1rem 1.4rem;position:relative;z-index:2;
+  }
+  .nav .wordmark{font-family:'Monoton',cursive;font-size:1.5rem;text-decoration:none}
+  .nav nav{display:flex;gap:1.4rem;flex-wrap:wrap}
+  .nav a.link{
+    color:var(--ink);text-decoration:none;text-transform:uppercase;letter-spacing:.25em;font-size:.72rem;
+    padding:.35rem 0;border-bottom:1px solid transparent;transition:all .3s cubic-bezier(0.16,1,0.3,1);
+  }
+  .nav a.link:hover{color:var(--cyan);text-shadow:0 0 8px var(--cyan);border-bottom-color:var(--cyan)}
+
+  main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:3rem clamp(1.2rem,5vw,3rem) 5rem}
+  .head{text-align:center;margin-bottom:3.5rem}
+  .head .kicker{letter-spacing:.5em;text-transform:uppercase;font-size:.7rem;color:var(--cyan);margin-bottom:1rem}
+  .head h1{font-size:clamp(2.2rem,7vw,4.5rem);line-height:1.15}
+  .head p{color:var(--dim);max-width:56ch;margin:1.4rem auto 0;line-height:1.9;font-weight:300}
+  .head p strong{color:var(--ink)}
+
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1.6rem}
+  .level{
+    position:relative;border-radius:14px;padding:2rem 1.6rem 1.8rem;cursor:pointer;
+    background:linear-gradient(170deg, rgba(43,10,77,.85), rgba(10,1,24,.92));
+    border:1.5px solid rgba(157,143,199,.35);
+    transition:transform .45s cubic-bezier(0.16,1,0.3,1), box-shadow .45s, border-color .45s;
+    outline:none;
+  }
+  .level:hover,.level:focus-visible,.level.selected{
+    transform:translateY(-10px) scale(1.02);
+    border-color:var(--lvl,#ff2d95);
+    box-shadow:0 0 0 1px var(--lvl,#ff2d95), 0 18px 50px rgba(0,0,0,.6), 0 0 44px color-mix(in srgb, var(--lvl,#ff2d95) 40%, transparent);
+  }
+  .level .num{
+    font-size:.68rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dim);margin-bottom:1rem;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .level .num .diff{letter-spacing:.15em}
+  .level h2{font-family:'Monoton',cursive;font-size:1.7rem;font-weight:400;margin-bottom:.4rem;line-height:1.25}
+  .level .price{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--amber);margin-bottom:1.2rem}
+  .level ul{list-style:none;margin-bottom:1.4rem}
+  .level li{
+    font-size:.84rem;color:var(--dim);font-weight:300;line-height:1.6;padding:.42rem 0 .42rem 1.4rem;position:relative;
+    border-bottom:1px dashed rgba(157,143,199,.18);
+  }
+  .level li::before{content:"▸";position:absolute;left:0;color:var(--lvl,#ff2d95)}
+  .level li strong{color:var(--ink);font-weight:600}
+  .level .go{
+    display:inline-block;font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--ink);
+    border:1px solid var(--lvl,#ff2d95);border-radius:4px;padding:.7rem 1.2rem;text-decoration:none;
+    transition:all .3s;
+  }
+  .level:hover .go,.level.selected .go{
+    box-shadow:0 0 18px color-mix(in srgb, var(--lvl,#ff2d95) 55%, transparent);
+    text-shadow:0 0 8px var(--lvl,#ff2d95);
+  }
+  /* difficulty pips */
+  .pips{display:inline-flex;gap:4px}
+  .pips i{width:9px;height:9px;border-radius:2px;background:rgba(157,143,199,.25);transform:skewX(-12deg)}
+  .pips i.on{background:var(--lvl,#ff2d95);box-shadow:0 0 8px var(--lvl,#ff2d95)}
+
+  .hint{text-align:center;margin-top:3rem;color:var(--dim);font-size:.72rem;letter-spacing:.35em;text-transform:uppercase}
+  .hint kbd{
+    border:1px solid var(--dim);border-radius:4px;padding:.15rem .5rem;font-family:inherit;font-size:.68rem;margin:0 .2rem;
+  }
+
+  .events{
+    margin-top:5rem;border-top:1px solid rgba(255,45,149,.35);padding-top:3rem;
+  }
+  .events h2{font-size:clamp(1.5rem,4vw,2.2rem);margin-bottom:.6rem;text-align:center}
+  .events p.sub{text-align:center;color:var(--dim);font-weight:300;margin-bottom:2.2rem}
+  .bonus{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+  .stage{
+    border:1px solid rgba(25,230,255,.3);border-radius:10px;padding:1.2rem 1.1rem;
+    background:rgba(18,4,43,.7);transition:all .35s cubic-bezier(0.16,1,0.3,1);
+  }
+  .stage:hover{border-color:var(--cyan);box-shadow:0 0 26px rgba(25,230,255,.25);transform:translateY(-4px)}
+  .stage b{display:block;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4rem}
+  .stage span{font-size:.78rem;color:var(--dim);font-weight:300;line-height:1.6;display:block}
+  .stage .tag{font-size:.6rem;letter-spacing:.3em;color:var(--amber);text-transform:uppercase;margin-bottom:.5rem;display:block}
+
+  footer{
+    text-align:center;padding:3rem 1.5rem 4rem;color:var(--dim);
+    font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;line-height:2.4;position:relative;z-index:2;
+  }
+  footer a{color:var(--cyan);text-decoration:none}
+  footer a:hover{text-shadow:0 0 10px var(--cyan)}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(0.16,1,0.3,1), transform .8s cubic-bezier(0.16,1,0.3,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    .level,.stage{transition:none}
+  }
+  @media (max-width:600px){
+    .nav a.link{letter-spacing:.15em;font-size:.62rem}
+  }
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="wordmark neon-magenta" href="./index.html">vixxiv</a>
+  <nav aria-label="Main">
+    <a class="link" href="./index.html">Attract Mode</a>
+    <a class="link" href="./guide.html">How It Was Built</a>
+    <a class="link" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="head">
+    <p class="kicker">Level select</p>
+    <h1 class="tube neon-cyan">Choose your player</h1>
+    <p>Every business enters the arcade at a different level. <strong>None of them play alone.</strong> Use the arrow keys or hover to browse — pick the machine that matches where you are, not where a guru says you should be.</p>
+  </div>
+
+  <div class="levels" role="list" aria-label="Membership levels">
+    <article class="level reveal" role="listitem" tabindex="0" style="--lvl:#19e6ff">
+      <div class="num"><span>Level 01</span><span class="pips" aria-label="Difficulty 1 of 4"><i class="on"></i><i></i><i></i><i></i></span></div>
+      <h2 class="neon-cyan">Insert Coin</h2>
+      <p class="price">Free · forever</p>
+      <ul>
+        <li><strong>Community forum</strong> — post blockers, get answers from doers</li>
+        <li><strong>Blog</strong> — playbooks written after the work, not before</li>
+        <li><strong>Tuesday 2</strong> — the monthly meetup, second Tuesday at 2pm</li>
+        <li>Watch-along access to <strong>DOru.tv</strong> free tier</li>
+      </ul>
+      <a class="go" href="./index.html#main">Press Start</a>
+    </article>
+
+    <article class="level reveal" role="listitem" tabindex="0" style="--lvl:#ff2d95">
+      <div class="num"><span>Level 02</span><span class="pips" aria-label="Difficulty 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+      <h2 class="neon-magenta">Player One</h2>
+      <p class="price">Membership</p>
+      <ul>
+        <li>Everything in Insert Coin, plus…</li>
+        <li><strong>Full DOru.tv library</strong> — real builds by people who do the work</li>
+        <li><strong>All 17 live events</strong> — DOruBash Primavera, Verano &amp; Invierno included</li>
+        <li>The <strong>vixxiv podcast</strong> backstage feed &amp; AMAs</li>
+      </ul>
+      <a class="go" href="./index.html#main">Select</a>
+    </article>
+
+    <article class="level reveal" role="listitem" tabindex="0" style="--lvl:#ffb347">
+      <div class="num"><span>Level 03</span><span class="pips" aria-label="Difficulty 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+      <h2 class="neon-amber">Co-op Mode</h2>
+      <p class="price">Done with you</p>
+      <ul>
+        <li>Everything in Player One, plus…</li>
+        <li><strong>Work sessions with our strategists</strong> — same screen, same doc</li>
+        <li><strong>AI strategy &amp; digital transformation</strong> sprints, built together</li>
+        <li>Brand &amp; marketing reviews where <strong>you keep the controller</strong></li>
+      </ul>
+      <a class="go" href="./index.html#main">Select</a>
+    </article>
+
+    <article class="level reveal" role="listitem" tabindex="0" style="--lvl:#b26bff">
+      <div class="num"><span>Level 04</span><span class="pips" aria-label="Difficulty 4 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+      <h2 style="color:#f3e8ff;text-shadow:0 0 2px #fff,0 0 7px #b26bff,0 0 16px #b26bff,0 0 34px #b26bff">Boss Mode</h2>
+      <p class="price">Full agency</p>
+      <ul>
+        <li>For teams ready to bring in the crew</li>
+        <li><strong>End-to-end AI strategy</strong> &amp; transformation engagements</li>
+        <li><strong>Branding &amp; marketing</strong> delivered by the people who teach it</li>
+        <li>Graduates back into the community — <strong>the loop never closes</strong></li>
+      </ul>
+      <a class="go" href="./index.html#main">Select</a>
+    </article>
+  </div>
+
+  <p class="hint">Keyboard: <kbd>←</kbd><kbd>→</kbd> browse · <kbd>Enter</kbd> select</p>
+
+  <section class="events reveal" aria-label="Bonus stages — annual events">
+    <h2 class="tube neon-magenta">Bonus stages</h2>
+    <p class="sub">17 live digital events a year. No continues needed.</p>
+    <div class="bonus">
+      <div class="stage"><span class="tag">×12 / year</span><b class="neon-cyan">Tuesday 2</b><span>The monthly meetup. Every second Tuesday, 2pm — demos, hot seats, zero pitches.</span></div>
+      <div class="stage"><span class="tag">Spring</span><b class="neon-magenta">DOruBash Primavera</b><span>The spring conference. Fresh strategies planted, live.</span></div>
+      <div class="stage"><span class="tag">Summer</span><b class="neon-amber">DOruBash Verano</b><span>The summer conference. Big builds in the long light.</span></div>
+      <div class="stage"><span class="tag">Winter</span><b class="neon-cyan">DOruBash Invierno</b><span>The winter conference. Ship before the year resets.</span></div>
+      <div class="stage"><span class="tag">Annual</span><b class="neon-magenta">The vixxies</b><span>The digital awards livestream. Trophies for doers, confetti for everyone.</span></div>
+      <div class="stage"><span class="tag">24 hours</span><b class="neon-amber">vixx24</b><span>The 24-hour fundraising telethon. One day, one community, one cause.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · VI XX IV · done with you, not for you</p>
+  <p><a href="./index.html">Attract Mode</a> · <a href="./guide.html">Build Guide</a> · <a href="../index.html">← Showcase</a></p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* keyboard level-select */
+  var levels = Array.prototype.slice.call(document.querySelectorAll('.level'));
+  var idx = -1;
+  function select(i){
+    if(i < 0) i = levels.length - 1;
+    if(i >= levels.length) i = 0;
+    idx = i;
+    levels.forEach(function(l, k){ l.classList.toggle('selected', k === idx); });
+    levels[idx].focus({preventScroll:false});
+  }
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight'){ e.preventDefault(); select(idx + 1); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); select(idx - 1); }
+    else if(e.key === 'Enter' && idx >= 0 && document.activeElement === levels[idx]){
+      var go = levels[idx].querySelector('.go');
+      if(go) go.click();
+    }
+  });
+  levels.forEach(function(l, k){
+    l.addEventListener('pointerenter', function(){
+      levels.forEach(function(x){ x.classList.remove('selected'); });
+      idx = k;
+    });
+    l.addEventListener('focus', function(){ idx = k; });
+  });
+
+  /* reveals */
+  var els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold:0.15});
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

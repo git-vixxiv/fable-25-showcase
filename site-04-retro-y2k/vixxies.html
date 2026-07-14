@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the vixxies ✦ chrome trophies 4 real work</title>
+<meta name="description" content="The vixxies — vixxiv's annual digital awards livestream. Six categories, zero gurus. Nominate a doer and make confetti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @property --holo{ syntax:'<angle>'; inherits:true; initial-value:0deg; }
+  :root{
+    --pink:#ff5ec8; --blue:#7ad1ff; --lime:#c8ff5e; --lilac:#c9a6ff; --ink:#2a2440;
+    --bubble:cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);font-weight:500;
+    overflow-x:hidden;line-height:1.6;--holo:0deg;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,255,255,.9), transparent 60%),
+      conic-gradient(from var(--holo) at 50% 30%,
+        #ffd6f2, #e0d6ff, #d6ecff, #d9ffd6, #fff3d6, #ffd6e4, #ffd6f2);
+    background-attachment:fixed;
+    animation:holo 30s linear infinite;
+  }
+  @keyframes holo{to{--holo:360deg}}
+  @media (prefers-reduced-motion: reduce){ body{animation:none} }
+  ::selection{background:var(--pink);color:#fff}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:12px}
+
+  #confetti{position:fixed;inset:0;z-index:300;pointer-events:none}
+
+  header{
+    position:sticky;top:.8rem;z-index:100;margin:.8rem auto 0;max-width:1100px;width:calc(100% - 1.6rem);
+    display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+    padding:.5rem .7rem .5rem 1.2rem;border-radius:999px;
+    background:linear-gradient(180deg,#fff 0%,#e8f0f8 45%,#c3d3e2 50%,#f2f8ff 100%);
+    border:2px solid #fff;
+    box-shadow:0 10px 28px rgba(90,80,160,.25), inset 0 -3px 6px rgba(120,140,170,.35), inset 0 2px 2px #fff;
+  }
+  .wordmark{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.3rem;
+    background:linear-gradient(180deg,#6b7f95,#2a3d52 55%,#8fa8c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav{display:flex;gap:.4rem}
+  nav a{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:.8rem;padding:.5rem 1rem;border-radius:999px;
+    background:linear-gradient(180deg,#fff,#e9d5ff 60%,#fff);border:2px solid #fff;
+    box-shadow:0 3px 8px rgba(90,80,160,.2), inset 0 -2px 4px rgba(150,120,200,.3);
+    transition:transform .35s var(--bubble);
+  }
+  nav a:hover{transform:translateY(-3px) rotate(2deg)}
+  nav a.hub{background:linear-gradient(180deg,#fff,#ffd1ec 60%,#fff)}
+  @media (max-width:560px){ nav a{padding:.45rem .7rem;font-size:.7rem} }
+
+  .hero{max-width:1000px;margin:0 auto;text-align:center;padding:clamp(2.5rem,7vh,5rem) 1.2rem 1rem}
+  .hero svg.title{width:min(620px,94%);height:auto;display:block;margin:0 auto}
+  .hero .tag{
+    display:inline-block;margin-top:1.2rem;font-family:'Fredoka',sans-serif;font-weight:600;
+    font-size:clamp(.85rem,1.8vw,1.05rem);color:#5a4a80;background:rgba(255,255,255,.65);
+    border:2px solid #fff;border-radius:999px;padding:.5rem 1.4rem;box-shadow:0 4px 12px rgba(90,80,160,.15);
+  }
+  .hero p.sub{max-width:54ch;margin:1.4rem auto 0;color:#4a4066;font-size:clamp(.92rem,1.4vw,1.05rem)}
+  .hero p.sub b{color:#d1109a}
+
+  .tally{
+    margin:1.8rem auto 0;display:inline-flex;align-items:center;gap:.8rem;
+    font-family:'Fredoka',sans-serif;font-weight:700;color:#3a2f5c;
+    background:rgba(255,255,255,.8);border:3px solid #fff;border-radius:999px;padding:.7rem 1.6rem;
+    box-shadow:0 8px 20px rgba(90,80,160,.2);
+  }
+  .tally .num{
+    font-size:1.4rem;color:#fff;background:linear-gradient(180deg,#ff8ed8,#ff2fb0);
+    border-radius:999px;padding:.1rem .9rem;border:2px solid #fff;min-width:3.2rem;text-align:center;
+  }
+
+  .cats{
+    max-width:1100px;margin:2.5rem auto 0;padding:0 1.2rem 3rem;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.8rem;
+  }
+  .cat{
+    position:relative;border-radius:28px;padding:2rem 1.6rem 1.6rem;text-align:center;
+    background:rgba(255,255,255,.75);border:3px solid #fff;backdrop-filter:blur(6px);
+    box-shadow:0 14px 34px rgba(90,80,160,.22), inset 0 -5px 12px rgba(150,140,200,.16);
+    transition:transform .45s var(--bubble),box-shadow .45s var(--bubble);
+  }
+  .cat:hover{transform:translateY(-8px) scale(1.015)}
+  .cat::before{
+    content:"";position:absolute;left:12px;right:45%;top:10px;height:30px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;
+  }
+  .cat .trophy{width:78px;height:78px;margin:0 auto 1rem;filter:drop-shadow(0 8px 12px rgba(90,80,160,.3))}
+  .cat:hover .trophy svg{animation:wobble .7s var(--bubble)}
+  @keyframes wobble{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}100%{transform:rotate(0)}}
+  @media (prefers-reduced-motion: reduce){ .cat:hover .trophy svg{animation:none} }
+  .cat h2{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.35rem;color:#3a2f5c}
+  .cat .aka{font-family:'Fredoka',sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.14em;
+    text-transform:uppercase;color:#d1109a;display:block;margin:.2rem 0 .8rem}
+  .cat p{font-size:.88rem;color:#5a5178;min-height:4.2em}
+  .nominate{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:.95rem;color:#fff;
+    margin-top:1.2rem;padding:.8rem 2rem;border-radius:999px;border:3px solid #fff;cursor:pointer;
+    background:linear-gradient(180deg,#ff8ed8,#ff2fb0);
+    box-shadow:0 8px 18px rgba(255,47,176,.4);position:relative;overflow:hidden;
+    transition:transform .4s var(--bubble);
+  }
+  .nominate::after{
+    content:"";position:absolute;left:10%;right:10%;top:8%;height:36%;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none;
+  }
+  .nominate:hover{transform:translateY(-3px) scale(1.06)}
+  .nominate:active{transform:scale(.94)}
+  .nominate.done{background:linear-gradient(180deg,#d2f5a8,#7ac923);box-shadow:0 8px 18px rgba(122,201,35,.4)}
+  .cat[data-c="blue"] .nominate{background:linear-gradient(180deg,#a5e0ff,#3fa9f5);box-shadow:0 8px 18px rgba(63,169,245,.4)}
+  .cat[data-c="blue"] .nominate.done,.cat[data-c="lime"] .nominate.done,
+  .cat[data-c="lilac"] .nominate.done{background:linear-gradient(180deg,#d2f5a8,#7ac923);box-shadow:0 8px 18px rgba(122,201,35,.4)}
+  .cat[data-c="lime"] .nominate{background:linear-gradient(180deg,#d9f79e,#8fc63f);box-shadow:0 8px 18px rgba(143,198,63,.4)}
+  .cat[data-c="lilac"] .nominate{background:linear-gradient(180deg,#dcc5ff,#9a6cf0);box-shadow:0 8px 18px rgba(154,108,240,.4)}
+
+  .how{
+    max-width:900px;margin:0 auto;padding:0 1.2rem 3rem;text-align:center;
+  }
+  .how .frame{
+    border-radius:30px;padding:2rem clamp(1.2rem,4vw,3rem);
+    background:linear-gradient(180deg,#ffffffcc,#e8f0f8cc 45%,#cfdceacc 50%,#f4f9ffcc 100%);
+    border:3px solid #fff;box-shadow:0 16px 40px rgba(90,80,160,.25), inset 0 -4px 8px rgba(120,140,170,.3);
+  }
+  .how h2{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(1.4rem,3.5vw,2rem);
+    background:linear-gradient(180deg,#6b7f95,#2a3d52 55%,#8fa8c0);-webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:1rem}
+  .how p{font-size:.92rem;color:#4a4066;max-width:56ch;margin:0 auto .6rem}
+  .how p b{color:#d1109a}
+
+  footer{
+    text-align:center;padding:1.4rem 1.2rem 2.4rem;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:.8rem;color:#5a4a80;
+  }
+  footer a{color:#d1109a;border-bottom:2px dotted var(--pink);margin:0 .5rem}
+
+  /* live region for AT users */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<p class="sr" role="status" id="status"></p>
+
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">✦ vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">portal</a>
+    <a href="./guide.html">guide</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <svg class="title" viewBox="0 0 620 150" role="img" aria-label="the vixxies">
+      <defs>
+        <linearGradient id="chromeV" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#cfdcea"/>
+          <stop offset=".49" stop-color="#5c7590"/><stop offset=".52" stop-color="#eef6ff"/>
+          <stop offset=".62" stop-color="#9fb4c8"/><stop offset="1" stop-color="#ffffff"/>
+        </linearGradient>
+        <linearGradient id="edgeV" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8ea6bd"/><stop offset="1" stop-color="#33465c"/>
+        </linearGradient>
+        <filter id="bevelV" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+          <feSpecularLighting in="blur" surfaceScale="3" specularConstant=".9" specularExponent="14" lighting-color="#fff" result="spec">
+            <fePointLight x="310" y="-100" z="200"/>
+          </feSpecularLighting>
+          <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="specIn"/></feMerge>
+        </filter>
+      </defs>
+      <text x="50%" y="98" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="92"
+        fill="rgba(70,50,120,.35)" transform="translate(0,6)">the vixxies</text>
+      <text x="50%" y="98" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="92"
+        fill="url(#chromeV)" stroke="url(#edgeV)" stroke-width="2" filter="url(#bevelV)">the vixxies</text>
+      <text x="50%" y="136" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="20"
+        fill="url(#chromeV)" stroke="#33465c" stroke-width=".7" letter-spacing="6">ANNUAL·DIGITAL·AWARDS·LIVESTREAM</text>
+    </svg>
+    <span class="tag">✧ chrome trophies 4 real work · zero gurus on stage ✧</span>
+    <p class="sub">Once a year the whole community dresses up (from the waist up) and hands out awards 4 <b>receipts, not reach</b>. Every nomination comes with proof of work attached. Smash a button below — yes, it makes confetti. It's an awards show.</p>
+    <div class="tally"><span>nominations this session:</span><span class="num" id="tally">0</span></div>
+  </section>
+
+  <section class="cats" aria-label="Award categories">
+    <article class="cat" data-c="pink">
+      <div class="trophy"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true">
+        <defs><linearGradient id="t1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#cfdcea"/>
+          <stop offset=".52" stop-color="#748ca4"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <path d="M50 4 L60 36 L94 36 L66 56 L76 90 L50 69 L24 90 L34 56 L6 36 L40 36 Z" fill="url(#t1)" stroke="#fff" stroke-width="3"/>
+      </svg></div>
+      <h2>Doer of the Year</h2>
+      <span class="aka">the big chrome one</span>
+      <p>For the member who shipped the most real work — and showed every messy step in the forum while doing it.</p>
+      <button class="nominate" type="button">✦ nominate a doer</button>
+    </article>
+
+    <article class="cat" data-c="blue">
+      <div class="trophy"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true">
+        <defs><linearGradient id="t2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#a5e0ff"/>
+          <stop offset=".52" stop-color="#2f89c5"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <path d="M50 4 L60 36 L94 36 L66 56 L76 90 L50 69 L24 90 L34 56 L6 36 L40 36 Z" fill="url(#t2)" stroke="#fff" stroke-width="3"/>
+      </svg></div>
+      <h2>Glow-Up of the Year</h2>
+      <span class="aka">best transformation</span>
+      <p>The business that came in with a fax machine energy and left with an AI-assisted operation — done with them, never for them.</p>
+      <button class="nominate" type="button">✦ nominate a glow-up</button>
+    </article>
+
+    <article class="cat" data-c="lime">
+      <div class="trophy"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true">
+        <defs><linearGradient id="t3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#d2f5a8"/>
+          <stop offset=".52" stop-color="#6faa2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <path d="M50 4 L60 36 L94 36 L66 56 L76 90 L50 69 L24 90 L34 56 L6 36 L40 36 Z" fill="url(#t3)" stroke="#fff" stroke-width="3"/>
+      </svg></div>
+      <h2>Top DOru</h2>
+      <span class="aka">best of DOru.tv</span>
+      <p>The DOru.tv episode that taught the most by hiding the least. Rollbacks, facepalms and all 47 unedited minutes.</p>
+      <button class="nominate" type="button">✦ nominate an episode</button>
+    </article>
+
+    <article class="cat" data-c="lilac">
+      <div class="trophy"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true">
+        <defs><linearGradient id="t4" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#dcc5ff"/>
+          <stop offset=".52" stop-color="#7a4fd0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <path d="M50 4 L60 36 L94 36 L66 56 L76 90 L50 69 L24 90 L34 56 L6 36 L40 36 Z" fill="url(#t4)" stroke="#fff" stroke-width="3"/>
+      </svg></div>
+      <h2>Sponsor of the Year</h2>
+      <span class="aka">most sleeves rolled</span>
+      <p>The SaaS or AI company that taught the hardest — office hours held, questions answered, zero logo-slaps.</p>
+      <button class="nominate" type="button">✦ nominate a sponsor</button>
+    </article>
+
+    <article class="cat" data-c="pink">
+      <div class="trophy"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true">
+        <defs><linearGradient id="t5" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#ffc3e8"/>
+          <stop offset=".52" stop-color="#d1439b"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <path d="M50 4 L60 36 L94 36 L66 56 L76 90 L50 69 L24 90 L34 56 L6 36 L40 36 Z" fill="url(#t5)" stroke="#fff" stroke-width="3"/>
+      </svg></div>
+      <h2>Failure of the Year</h2>
+      <span class="aka">most honest faceplant</span>
+      <p>Our most sacred trophy. Awarded to the postmortem that saved everyone else from the same crater. Wear it proudly.</p>
+      <button class="nominate" type="button">✦ nominate a faceplant</button>
+    </article>
+
+    <article class="cat" data-c="blue">
+      <div class="trophy"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true">
+        <defs><linearGradient id="t6" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#c3d3e2"/>
+          <stop offset=".52" stop-color="#5c7590"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+        <path d="M50 4 L60 36 L94 36 L66 56 L76 90 L50 69 L24 90 L34 56 L6 36 L40 36 Z" fill="url(#t6)" stroke="#fff" stroke-width="3"/>
+      </svg></div>
+      <h2>Tuesday 2 MVP</h2>
+      <span class="aka">meetup legend</span>
+      <p>Showed up 12 for 12, brought the broken thing every time, and fixed three of everyone else's on the way out.</p>
+      <button class="nominate" type="button">✦ nominate an mvp</button>
+    </article>
+  </section>
+
+  <section class="how">
+    <div class="frame">
+      <h2>how the vixxies work ✦</h2>
+      <p><b>1.</b> Nominations open at DOruBash Invierno — every entry needs receipts: a thread, a number, a before/after.</p>
+      <p><b>2.</b> The community votes live during the awards stream. Sponsors match every vote with a donation to the vixx24 pot.</p>
+      <p><b>3.</b> Winners get a chrome trophy, a DOru.tv special, and the eternal right 2 say "award-winning" in a lowercase font.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  the vixxies · a vixxiv production ·
+  <a href="./index.html">portal</a><a href="./guide.html">build guide</a><a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- confetti engine ---------- */
+  var canvas = document.getElementById('confetti');
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  function size(){
+    canvas.width = window.innerWidth*dpr; canvas.height = window.innerHeight*dpr;
+    canvas.style.width = window.innerWidth+'px'; canvas.style.height = window.innerHeight+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size();
+  window.addEventListener('resize', size);
+
+  var COLORS = ['#ff5ec8','#7ad1ff','#c8ff5e','#c9a6ff','#ffffff','#ffd166'];
+  var bits = [];
+  function burst(x,y,big){
+    var n = big?90:36;
+    for(var i=0;i<n;i++){
+      var a = Math.random()*Math.PI*2, sp = Math.random()*(big?9:6)+2;
+      bits.push({
+        x:x, y:y,
+        vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-4,
+        w:Math.random()*8+4, h:Math.random()*5+3,
+        rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3,
+        life:1, decay:0.008+Math.random()*0.008,
+        shape:Math.random()<0.25?'star':'rect',
+        c:COLORS[(Math.random()*COLORS.length)|0]
+      });
+    }
+    if(bits.length>600) bits.splice(0, bits.length-600);
+  }
+  function drawStar(x,y,r){
+    ctx.beginPath();
+    for(var i=0;i<8;i++){
+      var ang = i*Math.PI/4, rad = (i%2===0)? r : r*0.45;
+      ctx.lineTo(x+Math.cos(ang)*rad, y+Math.sin(ang)*rad);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  var running = false;
+  function tick(){
+    if(bits.length===0){ running=false; ctx.clearRect(0,0,window.innerWidth,window.innerHeight); return; }
+    requestAnimationFrame(tick);
+    if(document.hidden) return;
+    ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    for(var i=bits.length-1;i>=0;i--){
+      var b = bits[i];
+      b.x+=b.vx; b.y+=b.vy; b.vy+=0.18; b.vx*=0.99; b.rot+=b.vr; b.life-=b.decay;
+      if(b.life<=0 || b.y>window.innerHeight+40){ bits.splice(i,1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, b.life*1.6);
+      ctx.translate(b.x,b.y); ctx.rotate(b.rot);
+      ctx.fillStyle = b.c;
+      if(b.shape==='star') drawStar(0,0,b.w*0.8);
+      else ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h*(0.4+0.6*Math.abs(Math.sin(b.rot*2))));
+      ctx.restore();
+    }
+  }
+  function go(x,y,big){
+    if(reduced) return; /* reduced motion: no projectile storm */
+    burst(x,y,big);
+    if(!running){ running=true; requestAnimationFrame(tick); }
+  }
+
+  /* ---------- nominate buttons ---------- */
+  var tally = document.getElementById('tally');
+  var status = document.getElementById('status');
+  var count = 0;
+  var LINES = ['nominated!! ✦','so nominated ✦','ballot stuffed ✦','ur a good friend ✦','chrome incoming ✦'];
+  document.querySelectorAll('.nominate').forEach(function(btn){
+    var original = btn.textContent;
+    var timer = null;
+    btn.addEventListener('click', function(){
+      var r = btn.getBoundingClientRect();
+      go(r.left + r.width/2, r.top + r.height/2, count%5===4);
+      count++;
+      tally.textContent = String(count);
+      var cat = btn.closest('.cat').querySelector('h2').textContent;
+      status.textContent = 'Nomination recorded for ' + cat + '. Total this session: ' + count + '.';
+      btn.classList.add('done');
+      btn.textContent = LINES[(Math.random()*LINES.length)|0];
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(function(){
+        btn.classList.remove('done');
+        btn.textContent = original;
+      }, 1600);
+    });
+  });
+})();
+</script>
+</body>
+</html>

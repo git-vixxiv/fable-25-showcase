@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv × fable — 25 Interactive Universes</title>
+<meta name="description" content="Twenty-five immersive concept designs for vixxiv.com — each one a distinct interactive universe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070c;
+  --ink:#f2f0ea;
+  --dim:rgba(242,240,234,.55);
+  --faint:rgba(242,240,234,.28);
+  --line:rgba(242,240,234,.1);
+  --accent:#ffb347;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  overflow-x:hidden;min-height:100vh;
+}
+::selection{background:var(--accent);color:#000}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:0 clamp(1.25rem,4vw,4rem)}
+
+/* ---------- hero ---------- */
+header.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;position:relative}
+.kicker{font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--dim);display:flex;gap:1.25rem;align-items:center;margin-bottom:2.5rem}
+.kicker::before{content:"";width:2.5rem;height:1px;background:var(--accent)}
+h1{
+  font-family:'Fraunces',serif;
+  font-size:clamp(3rem,10vw,8.5rem);
+  font-weight:200;line-height:.95;letter-spacing:-.03em;
+  font-variation-settings:'opsz' 144;
+}
+h1 .vx{font-style:italic;font-weight:600;background:linear-gradient(120deg,#ffb347,#ff5e7e 45%,#8f6bff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h1 .w{display:inline-block;transition:font-variation-settings .5s var(--ease)}
+.hero p.lede{max-width:34rem;margin-top:2.25rem;font-size:clamp(.95rem,1.4vw,1.1rem);font-weight:300;line-height:1.7;color:var(--dim)}
+.hero-meta{position:absolute;bottom:3rem;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--faint)}
+.hero-meta .scroll-cue{display:flex;align-items:center;gap:.75rem}
+.hero-meta .scroll-cue::after{content:"";width:1px;height:2.25rem;background:linear-gradient(180deg,var(--accent),transparent);animation:drip 2.2s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- index grid ---------- */
+.section-head{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:2rem 0 3rem}
+.section-head h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(1.5rem,3vw,2.25rem);letter-spacing:-.02em}
+.section-head span{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--faint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:6rem}
+.card{
+  position:relative;background:var(--bg);padding:1.75rem 1.5rem 1.5rem;min-height:15.5rem;
+  display:flex;flex-direction:column;justify-content:space-between;
+  color:var(--ink);overflow:hidden;
+  transition:background .5s var(--ease);
+}
+.card .swatch{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+.card:hover .swatch,.card:focus-within .swatch{opacity:.16}
+.card .main-link{position:absolute;inset:0;z-index:2}
+.card .main-link:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.card .num{font-family:'Fraunces',serif;font-style:italic;font-weight:100;font-size:2.4rem;color:var(--faint);line-height:1;transition:color .4s var(--ease)}
+.card:hover .num{color:var(--accent)}
+.card h3{font-size:1.15rem;font-weight:500;letter-spacing:-.01em;margin:.9rem 0 .45rem}
+.card p{font-size:.8rem;font-weight:300;line-height:1.55;color:var(--dim)}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:1.4rem}
+.card .tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.card .tag{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);padding:.28rem .55rem;border-radius:2rem}
+.card .enter{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);white-space:nowrap;transition:color .3s,transform .4s var(--ease)}
+.card:hover .enter{color:var(--ink);transform:translateX(.35rem)}
+.card .guide-link{position:relative;z-index:3;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);text-decoration:none;margin-top:.8rem;align-self:flex-start;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.card .guide-link:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:3rem 0 4rem;display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+footer b{color:var(--dim);font-weight:500}
+
+@media (max-width:640px){
+  header.hero{min-height:80vh}
+  .hero-meta{position:static;margin-top:3rem;flex-direction:column;align-items:flex-start;gap:1rem}
+  .card{min-height:13rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+<main>
+  <header class="hero">
+    <p class="kicker">fable-25 showcase · concept lab · 2026</p>
+    <h1 id="kinetic"><span class="vx">vixxiv</span><br>twenty-five<br>universes</h1>
+    <p class="lede">One brand, twenty-five radically different interactive worlds. Each concept reimagines vixxiv — the done-with-you AI strategy community — as its own immersive experience: particle galaxies, liquid shaders, terminal CRTs, ink, glass, blueprints, and broadcast static. Choose a door.</p>
+    <div class="hero-meta">
+      <span>25 sites · 25 guides · zero frameworks</span>
+      <span class="scroll-cue">scroll to explore</span>
+    </div>
+  </header>
+
+  <section aria-label="Site index">
+    <div class="section-head">
+      <h2>The Index</h2>
+      <span>hover to preview the palette</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>
+    <span><b>vixxiv</b> — done with you, not for you</span>
+    <span>built by fable · procedural assets only</span>
+  </footer>
+</main>
+
+<script>
+/* ---------- site index data ---------- */
+const SITES=[
+{n:1,slug:"site-01-particle-nexus",t:"Particle Nexus",d:"A galaxy of doers — the community as a living constellation you can touch.",tags:["three.js","particles"],c:["#4d00ff","#00f0ff","#ff00aa"]},
+{n:2,slug:"site-02-liquid-silk",t:"Liquid Silk",d:"Strategy as couture. Molten gold marble drifting under couture serif type.",tags:["webgl shader","luxury"],c:["#1a1a1a","#d4af37","#6b5b3e"]},
+{n:3,slug:"site-03-neo-brutalist",t:"No Gurus Allowed",d:"Acid-yellow brutalism. The forum as a punk zine with a crosshair cursor.",tags:["brutalism","variable type"],c:["#e8ff2a","#000000","#ffffff"]},
+{n:4,slug:"site-04-retro-y2k",t:"The vixxies, Y2K",d:"Chrome bubble type, holographic gradients and a sparkling cursor trail.",tags:["y2k","chrome"],c:["#ff6ec7","#9bd8ff","#c8ff6e"]},
+{n:5,slug:"site-05-terminal-doru",t:"Terminal DOru",d:"DOru.tv on a phosphor CRT. Type real commands to navigate the channel.",tags:["crt","interactive cli"],c:["#33ff66","#ffbf3f","#020a04"]},
+{n:6,slug:"site-06-aurora-fields",t:"Aurora Fields",d:"DOruBash Invierno under shader-drawn northern lights and arctic silence.",tags:["fbm shader","atmosphere"],c:["#16e0b0","#7c5cff","#04121c"]},
+{n:7,slug:"site-07-kinetic-type",t:"Kinetic Manifesto",d:"No images. Only type — breathing, stretching, answering your cursor.",tags:["variable font","kinetic"],c:["#f5f2ea","#111111","#e34a1f"]},
+{n:8,slug:"site-08-isometric-city",t:"Isometric City",d:"Digital transformation as a dusk city that builds itself while you scroll.",tags:["canvas iso","scroll-built"],c:["#101c3a","#ffb347","#ff5e7e"]},
+{n:9,slug:"site-09-audio-reactive",t:"The Instrument",d:"A synthesized ambient drone you can see — the podcast as a playable halo.",tags:["web audio","visualizer"],c:["#2b1055","#ff6a7d","#8f6bff"]},
+{n:10,slug:"site-10-paper-collage",t:"Paper Stories",d:"Torn paper, typewriter ink and pinned index cards from the community.",tags:["svg filters","editorial"],c:["#f3e9d6","#b0402a","#243356"]},
+{n:11,slug:"site-11-neon-arcade",t:"Neon Arcade",d:"Insert coin. The community as a synthwave cabinet with real high scores.",tags:["synthwave","canvas grid"],c:["#ff2e97","#00e5ff","#1a0b3b"]},
+{n:12,slug:"site-12-glass-panels",t:"Floating Glass",d:"Membership tiers as frosted panes drifting through an iridescent field.",tags:["glassmorphism","parallax"],c:["#31445e","#9fb8ff","#e3a9ff"]},
+{n:13,slug:"site-13-organic-growth",t:"Organic Growth",d:"Branches grow across the page as you scroll; content blooms at the tips.",tags:["l-systems","generative"],c:["#0e2a1c","#5fd068","#f2ecd8"]},
+{n:14,slug:"site-14-swiss-grid",t:"Swiss Magnet",d:"Rigorous red-black-white grid that bulges magnetically around your cursor.",tags:["int'l style","grid distortion"],c:["#e63312","#111111","#f5f5f0"]},
+{n:15,slug:"site-15-celestial",t:"Celestial Calendar",d:"Seventeen events as constellations on a gold-on-black orrery wheel.",tags:["svg orrery","starfield"],c:["#d4af37","#060608","#7a6a9e"]},
+{n:16,slug:"site-16-vaporwave-plaza",t:"Vaporwave Plaza",d:"DOruBash Verano on an infinite checkerboard beneath a banded sun.",tags:["three.js","dreamscape"],c:["#ff8ac2","#38c7bd","#b39dff"]},
+{n:17,slug:"site-17-blueprint",t:"The Blueprint",d:"AI strategy as an architectural drawing set that inks itself in.",tags:["svg line-draw","cyanotype"],c:["#0b3d91","#9cc4ff","#f5f9ff"]},
+{n:18,slug:"site-18-flow-field",t:"Field of Attraction",d:"Thousands of ink particles ride a flow field bent by your presence.",tags:["perlin flow","monochrome"],c:["#1c1a17","#efe9dd","#8a8378"]},
+{n:19,slug:"site-19-broadcast",t:"Station vixx24",d:"A 24-hour telethon station. Flip channels through static and glitch.",tags:["broadcast ui","glitch"],c:["#101014","#ffd23f","#3fd2ff"]},
+{n:20,slug:"site-20-zen-garden",t:"Zen Garden",d:"Rake shader-drawn sand with your cursor; the grooves slowly heal.",tags:["sand shader","slowness"],c:["#e8e2d4","#2b2925","#c73e1d"]},
+{n:21,slug:"site-21-mosaic",t:"Living Mosaic",d:"A Voronoi mosaic in jewel tones that shatters and reassembles on click.",tags:["voronoi","physics"],c:["#0f8a5f","#2456c4","#8a2470"]},
+{n:22,slug:"site-22-ink-brush",t:"Ink & Craft",d:"Sumi-e ink disperses behind your cursor across rice paper.",tags:["ink dispersal","sumi-e"],c:["#1a1815","#efe7d3","#c0392b"]},
+{n:23,slug:"site-23-hologram-expo",t:"Hologram Expo",d:"A wireframe venue of flickering holographic booths, one per event.",tags:["wireframe 3d","hologram"],c:["#00e5ff","#010a0f","#ffb84d"]},
+{n:24,slug:"site-24-solar-system",t:"The vixxiv Year",d:"Seventeen events orbit a glowing sun — drag the system, chase the comet.",tags:["three.js","orbital"],c:["#ffca6b","#0a0a1c","#6bd5ff"]},
+{n:25,slug:"site-25-metamorphosis",t:"Metamorphosis",d:"One blob, five chapters: chaos becomes radiance as you scroll.",tags:["raymarch","scroll-driven"],c:["#5a5a66","#7a3b8f","#ffe9c4"]}
+];
+
+/* ---------- build cards ---------- */
+const grid=document.getElementById('grid');
+SITES.forEach(s=>{
+  const card=document.createElement('article');
+  card.className='card';
+  card.innerHTML=`
+    <div class="swatch" style="background:linear-gradient(135deg,${s.c[0]},${s.c[1]} 55%,${s.c[2]})"></div>
+    <a class="main-link" href="${s.slug}/index.html" aria-label="Enter site ${s.n}: ${s.t}"></a>
+    <div><div class="num">${String(s.n).padStart(2,'0')}</div>
+    <h3>${s.t}</h3><p>${s.d}</p></div>
+    <div>
+      <div class="foot">
+        <div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <span class="enter">enter →</span>
+      </div>
+      <a class="guide-link" href="${s.slug}/guide.html">build guide</a>
+    </div>`;
+  grid.appendChild(card);
+});
+
+/* ---------- kinetic hero type ---------- */
+const h1=document.getElementById('kinetic');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduced){
+  // wrap plain text nodes' words for weight response
+  const walk=[...h1.childNodes];
+  walk.forEach(node=>{
+    if(node.nodeType===3&&node.textContent.trim()){
+      const frag=document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(part=>{
+        if(part.trim()){const sp=document.createElement('span');sp.className='w';sp.textContent=part;frag.appendChild(sp);}
+        else frag.appendChild(document.createTextNode(part));
+      });
+      node.replaceWith(frag);
+    }
+  });
+  const words=h1.querySelectorAll('.w');
+  addEventListener('pointermove',e=>{
+    words.forEach(w=>{
+      const r=w.getBoundingClientRect();
+      const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+      const wt=Math.max(100,Math.min(900,900-d*1.6));
+      w.style.fontVariationSettings=`'opsz' 144,'wght' ${wt|0}`;
+    });
+  },{passive:true});
+}
+
+/* ---------- background: drifting ember field ---------- */
+const cv=document.getElementById('bg'),ctx=cv.getContext('2d');
+let W,H,pts=[],mx=-999,my=-999,tmx=-999,tmy=-999;
+function resize(){
+  W=cv.width=innerWidth*Math.min(devicePixelRatio,2);
+  H=cv.height=innerHeight*Math.min(devicePixelRatio,2);
+  cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  const count=Math.min(140,(innerWidth*innerHeight)/14000|0);
+  pts=Array.from({length:count},()=>({
+    x:Math.random()*W,y:Math.random()*H,
+    vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,
+    r:Math.random()*1.6+.4,tw:Math.random()*Math.PI*2,
+    hue:[38,340,258][Math.random()*3|0]
+  }));
+}
+addEventListener('resize',resize);resize();
+addEventListener('pointermove',e=>{
+  const s=Math.min(devicePixelRatio,2);
+  tmx=e.clientX*s;tmy=e.clientY*s;
+},{passive:true});
+
+let raf;
+function tick(t){
+  raf=requestAnimationFrame(tick);
+  if(document.hidden)return;
+  mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;
+  ctx.clearRect(0,0,W,H);
+  const s=Math.min(devicePixelRatio,2);
+  for(const p of pts){
+    p.x+=p.vx*s;p.y+=p.vy*s;p.tw+=.02;
+    // gentle pull toward cursor
+    const dx=mx-p.x,dy=my-p.y,d2=dx*dx+dy*dy;
+    if(d2<90000*s*s&&d2>1){p.x+=dx/d2*22*s;p.y+=dy/d2*22*s;}
+    if(p.x<0)p.x+=W;if(p.x>W)p.x-=W;if(p.y<0)p.y+=H;if(p.y>H)p.y-=H;
+    const a=.22+Math.sin(p.tw)*.14;
+    ctx.beginPath();
+    ctx.fillStyle=`hsla(${p.hue},80%,70%,${a})`;
+    ctx.arc(p.x,p.y,p.r*s,0,7);
+    ctx.fill();
+  }
+}
+if(!reduced)tick(0);
+else{ // static scatter for reduced motion
+  const s=Math.min(devicePixelRatio,2);
+  for(const p of pts){ctx.beginPath();ctx.fillStyle=`hsla(${p.hue},80%,70%,.2)`;ctx.arc(p.x,p.y,p.r*s,0,7);ctx.fill();}
+}
+</script>
+</body>
+</html>

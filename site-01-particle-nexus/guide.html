@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — the constellation · build guide</title>
+<meta name="description" content="How the constellation was built: Three.js additive particles, throttled nearest-neighbour linking, and a scroll-linked camera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a1f; --cyan:#5ee6ff; --magenta:#ff5ecb; --star:#f4f6ff;
+    --dim:#8b90b8; --line:rgba(139,144,184,.25);
+    --ease:cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(ellipse 80% 50% at 80% 0%, rgba(74,85,200,.15), transparent 60%),
+      var(--ink);
+    color:var(--star);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.7;
+  }
+  ::selection{background:var(--magenta);color:var(--ink)}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:1.4rem clamp(1.2rem,4vw,3rem)}
+  .wordmark{font-weight:700;font-size:1.35rem;letter-spacing:.14em;color:var(--star)}
+  .wordmark .vi{color:var(--cyan)} .wordmark .iv{color:var(--magenta)}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2rem);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase}
+  nav a{color:var(--dim)} nav a:hover{color:var(--star);text-decoration:none} nav a.hub{color:var(--cyan)}
+  main{max-width:860px;margin:0 auto;padding:3rem clamp(1.2rem,4vw,3rem) 5rem}
+  .kicker{font-size:.78rem;letter-spacing:.42em;text-transform:uppercase;color:var(--magenta);margin-bottom:1rem}
+  h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:300;line-height:1.06;letter-spacing:-.02em;margin-bottom:1.4rem}
+  h1 strong{font-weight:700}
+  h2{
+    font-size:clamp(1.3rem,3vw,1.8rem);font-weight:500;margin:3.5rem 0 1rem;
+    padding-top:2.2rem;border-top:1px solid var(--line);
+  }
+  h2 .idx{color:var(--magenta);font-weight:300;margin-right:.6rem}
+  p{color:var(--dim);font-family:'Spectral',serif;font-weight:300;font-size:1.05rem;margin-bottom:1rem;max-width:64ch}
+  p strong, li strong{color:var(--star);font-weight:500}
+  ul{margin:0 0 1rem 1.2rem;color:var(--dim);font-family:'Spectral',serif;font-weight:300}
+  li{margin-bottom:.5rem}
+  code{
+    font-family:ui-monospace,Consolas,monospace;font-size:.86em;
+    background:rgba(94,230,255,.08);border:1px solid rgba(94,230,255,.15);
+    padding:.1em .4em;border-radius:3px;color:var(--cyan);font-style:normal;
+  }
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0}
+  .sw{width:130px;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:.72rem}
+  .sw .chip{height:64px}
+  .sw .lab{padding:.5rem .7rem;letter-spacing:.12em;color:var(--dim)}
+  .sw .lab b{display:block;color:var(--star);font-weight:500;letter-spacing:.06em}
+  .note{
+    border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:4px;
+    padding:1.1rem 1.4rem;margin:1.5rem 0;background:rgba(94,230,255,.04);
+  }
+  .note p{margin:0}
+  footer{
+    padding:2.5rem clamp(1.2rem,4vw,3rem);border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:space-between;
+    font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  }
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home"><span class="vi">vi</span>xx<span class="iv">iv</span></a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Constellation</a>
+    <a href="./events.html">Events</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">build guide · site 01</p>
+  <h1>How <strong>the constellation</strong> was made</h1>
+  <p>The concept: vixxiv's whole pitch is that it's a network — members, events, podcast episodes, forum threads — and networks are best felt, not listed. So the homepage <em>is</em> the network: a slow-turning particle galaxy where community members are cyan stars, events are magenta, content is white, and connections literally form around your cursor. The metaphor does the marketing.</p>
+
+  <h2><span class="idx">01</span>The galaxy</h2>
+  <p>Rendering is <strong>Three.js r128</strong> (the only external script). Two particle systems share one scene:</p>
+  <ul>
+    <li><strong>Dust</strong> — 2,600 points distributed along three logarithmic spiral arms (<code>angle = arm + radius × 0.16 + jitter</code>), thinner in <em>y</em> as radius grows, in a <code>THREE.Points</code> with <code>AdditiveBlending</code> and <code>depthWrite:false</code> so overlapping stars sum into glow.</li>
+    <li><strong>Nodes</strong> — 84 labelled stars in a custom <code>ShaderMaterial</code> whose vertex shader reads a per-particle <code>aScale</code> attribute, so each star can swell independently: <code>gl_PointSize = aScale × 240 / −mv.z</code>.</li>
+  </ul>
+  <p>The soft sprite is <strong>canvas-generated</strong> — a 64px radial gradient baked into a <code>THREE.CanvasTexture</code>. No image files anywhere in the project.</p>
+
+  <h2><span class="idx">02</span>Cursor gravity &amp; the link pass</h2>
+  <p>Every <strong>140&nbsp;ms</strong> (a throttled <code>setInterval</code>, deliberately decoupled from the render loop) each node is projected to screen space with <code>Vector3.project(camera)</code>. Nodes within 200px of the pointer become <em>hot</em>, with a heat target proportional to proximity. For every hot node we brute-force its <strong>two nearest hot neighbours in 3D</strong> and write the pair into a preallocated <code>LineSegments</code> buffer (max 120 links, deduped by index order), colouring line ends by node type. Between passes, per-frame code just lerps <code>heat → aScale</code> at 0.09 — so stars bloom smoothly while the topology updates in cheap, discrete beats.</p>
+  <div class="note"><p><strong>Why throttle?</strong> The kNN pass is O(hot²) and touching buffer attributes forces a GPU upload. At 7 passes/second the network feels alive; at 60 it just burns battery.</p></div>
+
+  <h2><span class="idx">03</span>Camera, scroll, tooltip</h2>
+  <p>The camera lerps toward the pointer (parallax, factor 0.05) and eases from <code>z=42</code> to <code>z=28</code> as you scroll — the page copy scrolls <em>through</em> the galaxy rather than past it. The nearest hot star within 70px raises an HTML tooltip naming a member, event or piece of content: the data layer is plain JS objects, so the same build could hydrate from a real community API.</p>
+
+  <h2><span class="idx">04</span>The sky map (events.html)</h2>
+  <p>The 17 yearly events are drawn as six inline <strong>SVG constellations</strong> — Tuesday 2 is a twelve-star dial, the DOruBashes are a sprout, a sun and a snowflake, the vixxies a trophy, vixx24 a loop. Each trace line is a single path with <code>stroke-dasharray: 1200</code>; hover/focus/tap transitions <code>stroke-dashoffset</code> to 0 with a 1.6s expressive ease, so the constellation draws itself. Groups are focusable (<code>tabindex</code>, <code>role="button"</code>, Enter/Space handlers) and taps toggle a persistent <code>.lit</code> class for touch users; a full text listing below the map is the no-pointer fallback.</p>
+
+  <h2><span class="idx">05</span>Palette &amp; type</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#0a0a1f"></div><div class="lab"><b>#0a0a1f</b>deep indigo · void</div></div>
+    <div class="sw"><div class="chip" style="background:#5ee6ff"></div><div class="lab"><b>#5ee6ff</b>cyan · members</div></div>
+    <div class="sw"><div class="chip" style="background:#ff5ecb"></div><div class="lab"><b>#ff5ecb</b>magenta · events</div></div>
+    <div class="sw"><div class="chip" style="background:#f4f6ff"></div><div class="lab"><b>#f4f6ff</b>starlight · content</div></div>
+    <div class="sw"><div class="chip" style="background:#8b90b8"></div><div class="lab"><b>#8b90b8</b>dim · secondary text</div></div>
+  </div>
+  <p><strong>Space Grotesk</strong> carries the UI — geometric, slightly technical, wide letterspacing for kickers. <strong>Spectral</strong> (light, with italics) carries the long copy, a serif warmth against the void. Headline gradients sweep cyan→white→magenta, echoing the star legend.</p>
+
+  <h2><span class="idx">06</span>Performance &amp; care</h2>
+  <ul>
+    <li><code>devicePixelRatio</code> capped at 2; <code>antialias:false</code> (additive glow hides aliasing anyway).</li>
+    <li>Single <code>requestAnimationFrame</code> loop; renders skip while <code>document.hidden</code>; the clock pauses on visibility change so no time-jump on return.</li>
+    <li>All geometry preallocated — zero allocations per frame; link buffer reuses <code>setDrawRange</code>.</li>
+    <li><code>prefers-reduced-motion</code>: auto-rotation, parallax and scroll-zoom stop; cursor-driven brightening (user-initiated) remains. Scroll reveals render instantly. On events.html the trace becomes a fade, not a draw.</li>
+    <li><strong>WebGL fallback</strong>: if context creation fails, a CSS radial-gradient starfield takes over and the page stays fully readable.</li>
+    <li>Accessibility: landmarks, focus-visible outlines, aria-labels on the sky map, and an <code>aria-live</code> info panel so screen readers hear constellation details.</li>
+  </ul>
+</main>
+
+<footer>
+  <span>vixxiv · the constellation · build guide</span>
+  <nav aria-label="Footer">
+    <a href="./index.html">Constellation</a>
+    <a href="./events.html">Events</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — no gurus allowed · build guide</title>
+<meta name="description" content="How the neo-brutalist manifesto site was built: variable-font violence, crosshair cursor, instant-snap motion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --acid:#e8ff2a; --blk:#000; --wht:#f5f5f0; --pink:#ff2ad1; --bd:4px solid var(--acid); }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--blk);color:var(--acid);
+    font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 400;
+    line-height:1.5;overflow-x:hidden;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(232,255,42,.06) 0, rgba(232,255,42,.06) 1px, transparent 1px, transparent 80px),
+      repeating-linear-gradient(90deg, rgba(232,255,42,.06) 0, rgba(232,255,42,.06) 1px, transparent 1px, transparent 80px);
+  }
+  ::selection{background:var(--pink);color:var(--blk)}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+  header{display:flex;justify-content:space-between;border-bottom:var(--bd);position:sticky;top:0;background:var(--blk);z-index:50}
+  .wordmark{font-variation-settings:'wdth' 125,'wght' 900;font-size:clamp(1.4rem,3vw,2rem);padding:.7rem 1.2rem;border-right:var(--bd)}
+  .wordmark span{color:var(--pink)}
+  nav{display:flex}
+  nav a{display:flex;align-items:center;padding:0 clamp(.7rem,2vw,1.6rem);font-family:'Space Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;border-left:var(--bd)}
+  nav a:hover{background:var(--acid);color:var(--blk)}
+  main{max-width:900px;margin:0 auto;padding:clamp(1.6rem,5vw,4rem) clamp(1rem,4vw,3rem) 5rem}
+  h1{font-size:clamp(2.4rem,8vw,5.5rem);line-height:.9;text-transform:uppercase;letter-spacing:-.03em;font-variation-settings:'wdth' 122,'wght' 900;margin-bottom:1.6rem}
+  h1 em{font-style:italic;color:var(--pink)}
+  .lede{font-family:'Space Mono',monospace;font-size:.9rem;color:var(--wht);max-width:62ch;margin-bottom:3rem}
+  .lede b{color:var(--acid)}
+  section{border:var(--bd);margin-bottom:2rem;padding:1.6rem clamp(1.2rem,3vw,2.2rem)}
+  h2{font-size:clamp(1.4rem,3.4vw,2.2rem);text-transform:uppercase;font-variation-settings:'wdth' 112,'wght' 880;margin-bottom:1rem;line-height:.95}
+  h2 mark{background:var(--pink);color:var(--blk);padding:0 .12em}
+  p,li{font-family:'Space Mono',monospace;font-size:.84rem;color:var(--wht);max-width:68ch}
+  p{margin-bottom:.9rem}
+  p b,li b{color:var(--acid)}
+  ul{margin:0 0 .9rem 1.2rem}
+  li{margin-bottom:.5rem}
+  code{background:rgba(232,255,42,.12);border:1px solid rgba(232,255,42,.3);padding:.05em .4em;color:var(--acid);font-family:'Space Mono',monospace;font-size:.95em}
+  pre{border:2px solid var(--acid);background:#0a0a00;padding:1.2rem;overflow-x:auto;margin:1.2rem 0}
+  pre code{background:none;border:none;padding:0;font-size:.78rem;line-height:1.7}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.2rem}
+  .sw{width:140px;border:var(--bd);font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.08em}
+  .sw .chip{height:60px;border-bottom:var(--bd)}
+  .sw .lab{padding:.5rem .6rem;color:var(--wht)}
+  .sw .lab b{display:block;color:var(--acid)}
+  footer{border-top:var(--bd);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding:1.2rem clamp(1rem,4vw,3rem);font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--wht)}
+  footer a{border-bottom:2px solid var(--acid)}
+  footer a:hover{background:var(--acid);color:var(--blk)}
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">vi<span>xx</span>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Manifesto</a>
+    <a href="./community.html">Forum</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <h1>How the manifesto was <em>bolted together</em></h1>
+  <p class="lede">Concept: vixxiv's anti-guru stance deserves anti-polish design. Neo-brutalism is honesty as an aesthetic — <b>visible structure, hard borders, no easing</b> — the web equivalent of showing your receipts. Every soft transition removed is a marketing lie refused.</p>
+
+  <section>
+    <h2>01 · Variable-font <mark>violence</mark></h2>
+    <p><b>Archivo</b> loaded as a true variable font with two axes: <code>wdth 62–125</code> and <code>wght 100–900</code> (Google Fonts CSS2 axis-range syntax). Headline words are wrapped in <code>.flex</code> spans that snap from <code>'wdth' 125,'wght' 100</code> to <code>'wdth' 62,'wght' 900</code> on hover via <code>font-variation-settings</code> — the type physically flinches. Transition time is 0.001s: brutalism doesn't ease, it <b>snaps</b>. <b>Space Mono</b> does all body text, because typewriters are the original zine tool.</p>
+  </section>
+
+  <section>
+    <h2>02 · The crosshair cursor</h2>
+    <p>On fine-pointer devices <code>cursor:none</code> hides the OS cursor and a fixed overlay draws a full-viewport crosshair: 1px vertical + horizontal rules and a 26px targeting box, positioned by CSS custom properties updated on <code>pointermove</code> — <b>no lerp, zero smoothing</b>, because a crosshair that drifts is just a fancy cursor. <code>mix-blend-mode:difference</code> keeps it visible over acid-on-black inversions. A <code>pointerover</code> delegate collapses the box to a filled 14px square over any link. Touch devices keep their native behaviour (<code>@media (hover:hover) and (pointer:fine)</code> gates everything).</p>
+  </section>
+
+  <section>
+    <h2>03 · Marquee, tilt, snap</h2>
+    <ul>
+      <li><b>Infinite marquee</b>: topic list injected twice into one track, animated <code>translateX(0 → −50%)</code> over 22s linear. Duplication makes the loop seamless; <code>prefers-reduced-motion</code> kills the animation and leaves a static strip.</li>
+      <li><b>Harsh tilt</b>: every <code>.tiltable</code> gets a random rotation (±1–5°) and ±3px displacement applied <b>instantly</b> on <code>pointerenter</code>, reset instantly on leave. No two hovers are identical — the page feels hand-stapled.</li>
+      <li><b>Hard shadows</b>: hover states swap background to acid and throw a <code>10px 10px 0</code> pink box-shadow — offset print, not drop shadow.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>04 · The zine board (community.html)</h2>
+    <p>Forum threads are zine cutouts: alternating static rotations via <code>:nth-child</code>, a translucent "tape" strip on the top edge, dashed tear-line metadata rules, and pink category stamps rotated −2°. The filter toolbar is real: buttons with <code>aria-pressed</code> state toggle <code>display</code> per thread category and update a live thread count. Instant show/hide — a zine has no crossfade.</p>
+  </section>
+
+  <section>
+    <h2>05 · Grid &amp; palette</h2>
+    <p>The visible 80px grid is two <code>repeating-linear-gradient</code> layers at 6% alpha — structure exposed, as the style demands. Borders are a uniform <code>4px solid</code> token used for every division; layout is CSS Grid with borders doing the gutters' job.</p>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#e8ff2a"></div><div class="lab"><b>#e8ff2a</b>acid yellow · voice</div></div>
+      <div class="sw"><div class="chip" style="background:#000"></div><div class="lab"><b>#000000</b>black · paper</div></div>
+      <div class="sw"><div class="chip" style="background:#ff2ad1"></div><div class="lab"><b>#ff2ad1</b>shock pink · stamps</div></div>
+      <div class="sw"><div class="chip" style="background:#f5f5f0"></div><div class="lab"><b>#f5f5f0</b>off-white · body text</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>06 · Performance &amp; care</h2>
+    <ul>
+      <li>Zero canvas, zero WebGL — the whole site is CSS + ~40 lines of JS. Compositor-only work: the marquee and cursor animate <code>transform</code>/custom properties, nothing triggers layout.</li>
+      <li>Crosshair updates are passive pointermove writes to two custom properties; the browser batches the paint.</li>
+      <li><code>prefers-reduced-motion</code>: marquee frozen, hover tilts disabled (checked in JS), hover color-inversions kept (state change, not motion).</li>
+      <li>Accessibility: focus-visible pink outlines survive the hidden cursor — keyboard users get a louder cursor than mouse users. Semantic landmarks, <code>role="group"</code> + <code>aria-pressed</code> on filters, contrast far past AA (acid on black ≈ 17:1).</li>
+      <li>Responsive: border-grid collapses from 4-across to 2 to 1 across 860px/480px breakpoints; the headline uses <code>clamp(3rem,13vw,11rem)</code> so "ALLOWED" never overflows 375px.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>vixxiv · build guide · set in acid</span>
+  <span><a href="./index.html">Manifesto</a> · <a href="./community.html">Forum</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ephemeris — vixxiv Orbital Year</title>
+<meta name="description" content="The vixxiv calendar year as an ephemeris table: all 17 events, their orbits, and their dates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unica+One&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --space:#05060f; --sun:#ffd27a; --lav:#e8e6f5;
+    --dim:rgba(232,230,245,.6); --line:rgba(232,230,245,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--space);color:var(--lav);
+    font-family:'Space Grotesk',sans-serif;font-weight:300;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(255,210,122,.08), transparent 32%),
+      radial-gradient(circle at 85% 92%, rgba(176,110,232,.07), transparent 36%);
+    min-height:100vh;
+  }
+  a:focus-visible{outline:2px solid var(--sun);outline-offset:3px;}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.1rem 1.6rem;border-bottom:1px solid var(--line);
+  }
+  .mark{
+    font-family:'Unica One',sans-serif;font-size:1.5rem;letter-spacing:.34em;
+    color:var(--sun);text-decoration:none;text-shadow:0 0 22px rgba(255,210,122,.55);
+  }
+  nav{display:flex;gap:1.5rem;}
+  nav a{
+    font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--dim);text-decoration:none;transition:color .3s;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--lav);}
+  main{max-width:960px;margin:0 auto;padding:2.8rem 1.4rem 5rem;}
+  .k{font-size:.68rem;letter-spacing:.34em;text-transform:uppercase;color:var(--sun);}
+  h1{
+    font-family:'Unica One',sans-serif;font-weight:400;
+    font-size:clamp(1.9rem,5.4vw,3rem);letter-spacing:.14em;text-transform:uppercase;
+    margin:.3rem 0 .8rem;
+  }
+  .lede{max-width:600px;color:var(--dim);line-height:1.7;font-size:1.02rem;margin-bottom:2.4rem;}
+  .lede b{color:var(--lav);font-weight:500;}
+  .diagram{display:block;width:min(430px,90%);height:auto;margin:0 auto 3rem;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px;}
+  caption{
+    text-align:left;padding:1rem 1.1rem;font-family:'Unica One',sans-serif;
+    font-size:1.05rem;letter-spacing:.22em;text-transform:uppercase;color:var(--sun);
+    border-bottom:1px solid var(--line);
+  }
+  th{
+    font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);
+    text-align:left;padding:.7rem 1.1rem;border-bottom:1px solid var(--line);
+    font-weight:500;white-space:nowrap;
+  }
+  td{
+    padding:.66rem 1.1rem;border-bottom:1px solid rgba(232,230,245,.07);
+    color:var(--dim);white-space:nowrap;
+  }
+  td.body-name{color:var(--lav);font-weight:500;}
+  td .dot{
+    display:inline-block;width:9px;height:9px;border-radius:50%;
+    margin-right:.55rem;vertical-align:baseline;
+  }
+  tr:hover td{background:rgba(232,230,245,.035);}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:1.4rem;margin-top:1.6rem;
+    font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+  }
+  .legend span i{
+    display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.45rem;font-style:normal;
+  }
+  .footnote{
+    margin-top:2.6rem;color:var(--dim);font-size:.9rem;line-height:1.7;max-width:600px;
+  }
+  .footnote a{color:var(--sun);text-decoration:none;}
+  .footnote a:hover{text-decoration:underline;}
+  footer{
+    text-align:center;padding:2rem 1.4rem 2.6rem;border-top:1px solid var(--line);
+    font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);
+  }
+  @media (max-width:700px){
+    header{padding:.9rem 1rem;}
+    nav{gap:.9rem;}
+    nav a{font-size:.66rem;letter-spacing:.1em;}
+    .mark{font-size:1.15rem;letter-spacing:.22em;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The System</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="k">Observatory Records · Cycle MMXXVI</p>
+  <h1>Ephemeris</h1>
+  <p class="lede">Positions and periods for every body in the vixxiv system. <b>17 events per orbit of the year</b>: twelve moons, three planets, one ringed jewel, one comet. All times local to your business.</p>
+
+  <svg class="diagram" viewBox="0 0 400 400" role="img" aria-label="Diagram of the vixxiv system: sun at centre, twelve inner moon orbits, three planet orbits, the ringed vixxies orbit, and the eccentric comet ellipse of vixx24.">
+    <defs>
+      <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff6de"/>
+        <stop offset="45%" stop-color="#ffd27a"/>
+        <stop offset="100%" stop-color="#ffd27a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g stroke="rgba(232,230,245,0.14)" fill="none">
+      <circle cx="200" cy="200" r="34"/>
+      <circle cx="200" cy="200" r="46"/>
+      <circle cx="200" cy="200" r="58"/>
+      <circle cx="200" cy="200" r="92"/>
+      <circle cx="200" cy="200" r="116"/>
+      <circle cx="200" cy="200" r="140"/>
+      <circle cx="200" cy="200" r="168"/>
+      <ellipse cx="252" cy="200" rx="140" ry="86" stroke="rgba(255,246,222,0.18)" stroke-dasharray="3 5"/>
+    </g>
+    <circle cx="200" cy="200" r="17" fill="url(#sunG)"/>
+    <circle cx="200" cy="200" r="6" fill="#fff6de"/>
+    <g fill="#a8d8e8">
+      <circle cx="234" cy="200" r="2.4"/><circle cx="200" cy="154" r="2.4"/><circle cx="159" cy="212" r="2.4"/>
+    </g>
+    <circle cx="265" cy="264" r="5" fill="#6fd98a"/>
+    <circle cx="93" cy="252" r="5.6" fill="#ffb347"/>
+    <circle cx="278" cy="93" r="4.8" fill="#8fc9ff"/>
+    <g transform="translate(74,110)">
+      <ellipse cx="0" cy="0" rx="13" ry="4.5" fill="none" stroke="#ffd27a" stroke-opacity=".7"/>
+      <circle cx="0" cy="0" r="6" fill="#b06ee8"/>
+    </g>
+    <g>
+      <circle cx="384" cy="230" r="3" fill="#fff6de"/>
+      <path d="M384,230 L352,244 M384,230 L356,236 M384,230 L358,252" stroke="rgba(255,246,222,0.5)" stroke-width="1.4" fill="none"/>
+    </g>
+  </svg>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Bodies in ascending orbital radius</caption>
+      <thead>
+        <tr>
+          <th scope="col">Body</th>
+          <th scope="col">Class</th>
+          <th scope="col">Perihelion date</th>
+          <th scope="col">Orbit radius</th>
+          <th scope="col">Period</th>
+          <th scope="col">Observation window</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:#a8d8e8"></i>moon</span>
+    <span><i style="background:#6fd98a"></i>planet · spring</span>
+    <span><i style="background:#ffb347"></i>planet · summer</span>
+    <span><i style="background:#8fc9ff"></i>planet · winter</span>
+    <span><i style="background:#b06ee8"></i>ringed jewel</span>
+    <span><i style="background:#fff6de"></i>comet</span>
+  </div>
+
+  <p class="footnote">Orbital periods follow Kepler’s third law as implemented in the live system (<a href="./index.html">drag it, zoom it, slow time down</a>) — angular velocity ∝ r<sup>−3/2</sup>, so the year’s small rituals move quickly and the big ceremonies take their time. That is not an accident of physics. It is how a healthy community works: fast little orbits of showing up, slow grand orbits of celebration.</p>
+</main>
+
+<footer>vixxiv · seventeen lights in orbit · done with you, not for you</footer>
+
+<script>
+(function(){
+  "use strict";
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var rows = [];
+  // second Tuesday of each month, 2026
+  var secondTuesdays = ['Jan 13','Feb 10','Mar 10','Apr 14','May 12','Jun 9','Jul 14','Aug 11','Sep 8','Oct 13','Nov 10','Dec 8'];
+  for (var m=0; m<12; m++){
+    rows.push({
+      dot:'#a8d8e8', name:'Tuesday 2 · ' + MONTHS[m], cls:'Moon',
+      date: secondTuesdays[m] + ' · 14:00',
+      r:(22 + m*2.6).toFixed(1) + ' au*', period:'1 month', win:'90 min'
+    });
+  }
+  rows.push({ dot:'#6fd98a', name:'DOruBash Primavera', cls:'Planet', date:'Apr 22–24', r:'72.0 au*', period:'1 year', win:'3 days' });
+  rows.push({ dot:'#ffb347', name:'DOruBash Verano',    cls:'Planet', date:'Jul 15–17', r:'90.0 au*', period:'1 year', win:'3 days' });
+  rows.push({ dot:'#8fc9ff', name:'DOruBash Invierno',  cls:'Planet', date:'Dec 2–4',  r:'108.0 au*', period:'1 year', win:'3 days' });
+  rows.push({ dot:'#b06ee8', name:'The vixxies', cls:'Ringed jewel', date:'Nov 19 · 20:00', r:'132.0 au*', period:'1 year', win:'One glittering night' });
+  rows.push({ dot:'#fff6de', name:'vixx24', cls:'Comet', date:'Sep 26 · 12:00 → Sep 27 · 12:00', r:'a=165, e=0.62', period:'1 year', win:'24 hours, no sleep' });
+
+  var tbody = document.getElementById('rows');
+  rows.forEach(function(r){
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="body-name"><span class="dot" style="background:' + r.dot + '"></span>' + r.name + '</td>' +
+      '<td>' + r.cls + '</td>' +
+      '<td>' + r.date + '</td>' +
+      '<td>' + r.r + '</td>' +
+      '<td>' + r.period + '</td>' +
+      '<td>' + r.win + '</td>';
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

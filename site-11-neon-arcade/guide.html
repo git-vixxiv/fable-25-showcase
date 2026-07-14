@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv arcade — build guide · techniques &amp; design notes</title>
+<meta name="description" content="How the vixxiv neon arcade concept site was built: canvas perspective grid, banded gradient sun, neon glow layering, CRT overlay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Chakra+Petch:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --magenta:#ff2d95; --cyan:#19e6ff; --violet:#12042b; --violet-2:#2b0a4d;
+    --amber:#ffb347; --ink:#eae6ff; --dim:#9d8fc7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(ellipse at 15% 0%, #2b0a4d 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 100%, #26064a 0%, transparent 55%),
+      var(--violet);
+    color:var(--ink);font-family:'Chakra Petch',sans-serif;min-height:100vh;overflow-x:hidden;
+  }
+  ::selection{background:var(--magenta);color:#fff}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  .tube{font-family:'Monoton',cursive;font-weight:400}
+  .neon-magenta{color:#fff;text-shadow:0 0 2px #fff,0 0 7px var(--magenta),0 0 16px var(--magenta),0 0 34px var(--magenta)}
+  .neon-cyan{color:#eafcff;text-shadow:0 0 2px #fff,0 0 7px var(--cyan),0 0 16px var(--cyan)}
+  .crt{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.13) 2px 4px),
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.5) 100%);
+    mix-blend-mode:multiply;
+  }
+  header.nav{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    padding:1rem 1.4rem;position:relative;z-index:2;
+  }
+  .nav .wordmark{font-family:'Monoton',cursive;font-size:1.5rem;text-decoration:none}
+  .nav nav{display:flex;gap:1.4rem;flex-wrap:wrap}
+  .nav a.link{
+    color:var(--ink);text-decoration:none;text-transform:uppercase;letter-spacing:.25em;font-size:.72rem;
+    padding:.35rem 0;border-bottom:1px solid transparent;transition:all .3s cubic-bezier(0.16,1,0.3,1);
+  }
+  .nav a.link:hover{color:var(--cyan);text-shadow:0 0 8px var(--cyan);border-bottom-color:var(--cyan)}
+
+  main{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:3rem clamp(1.2rem,5vw,3rem) 5rem}
+  h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.2;margin-bottom:.8rem}
+  .lede{color:var(--dim);font-weight:300;line-height:1.9;font-size:1.02rem;max-width:64ch}
+  .lede strong{color:var(--ink)}
+  .kicker{letter-spacing:.5em;text-transform:uppercase;font-size:.7rem;color:var(--cyan);margin-bottom:1rem}
+
+  section.block{
+    margin-top:3.5rem;border:1px solid rgba(25,230,255,.25);border-radius:12px;
+    background:linear-gradient(165deg, rgba(43,10,77,.6), rgba(10,1,24,.85));
+    padding:clamp(1.4rem,4vw,2.4rem);
+  }
+  section.block h2{font-size:1.35rem;letter-spacing:.06em;margin-bottom:1rem}
+  section.block h2 .n{color:var(--amber);font-size:.8rem;letter-spacing:.4em;display:block;margin-bottom:.5rem}
+  section.block p{color:var(--dim);font-weight:300;line-height:1.85;font-size:.95rem;margin-bottom:1rem}
+  section.block p strong{color:var(--ink);font-weight:600}
+  code{
+    font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:.82em;
+    background:rgba(25,230,255,.1);border:1px solid rgba(25,230,255,.2);
+    padding:.1em .45em;border-radius:5px;color:#bdf3ff;
+  }
+  pre{
+    background:#080114;border:1px solid rgba(255,45,149,.3);border-radius:10px;
+    padding:1.1rem 1.2rem;overflow-x:auto;margin:1.2rem 0;
+  }
+  pre code{background:none;border:0;padding:0;color:#d9c9ff;font-size:.78rem;line-height:1.7}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:1.4rem}
+  .sw{border-radius:10px;overflow:hidden;border:1px solid rgba(157,143,199,.3)}
+  .sw .chip{height:74px}
+  .sw .meta{padding:.7rem .8rem;background:rgba(10,1,24,.9)}
+  .sw .meta b{display:block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+  .sw .meta span{font-size:.72rem;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
+
+  ul.notes{list-style:none;margin-top:.4rem}
+  ul.notes li{
+    color:var(--dim);font-weight:300;font-size:.92rem;line-height:1.8;
+    padding:.5rem 0 .5rem 1.6rem;position:relative;border-bottom:1px dashed rgba(157,143,199,.2);
+  }
+  ul.notes li::before{content:"▸";position:absolute;left:0;color:var(--magenta)}
+  ul.notes li strong{color:var(--ink)}
+
+  footer{
+    text-align:center;padding:3rem 1.5rem 4rem;color:var(--dim);
+    font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;line-height:2.4;position:relative;z-index:2;
+  }
+  footer a{color:var(--cyan);text-decoration:none}
+  @media (max-width:600px){ .nav a.link{letter-spacing:.15em;font-size:.62rem} }
+</style>
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="wordmark neon-magenta" href="./index.html">vixxiv</a>
+  <nav aria-label="Main">
+    <a class="link" href="./index.html">Attract Mode</a>
+    <a class="link" href="./arcade.html">Level Select</a>
+    <a class="link" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main id="main">
+  <p class="kicker">Build guide · site 11</p>
+  <h1 class="tube neon-cyan">Anatomy of an arcade</h1>
+  <p class="lede">The concept: vixxiv's community is literally a place you <strong>enter with a coin</strong> — free, but a deliberate act. Membership levels become playable levels, community wins become a high-score table, and the whole brand rides a synthwave horizon that never stops scrolling. Below, every technique with the actual APIs used.</p>
+
+  <section class="block">
+    <h2><span class="n">01 · Concept</span>Why an arcade?</h2>
+    <p>vixxiv's promise is <strong>done-with-you, not done-for-you</strong> — which is exactly what an arcade is. Nobody plays the machine for you. The coin gate makes joining feel like a choice; the leaderboard uses classic <strong>three-letter initials</strong> to celebrate members without ego; "Continue?" reframes the CTA as the most emotionally loaded question in gaming. The Roman-numeral palindrome in the wordmark (VI XX IV) even reads like a high score.</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">02 · The scene</span>Canvas perspective grid + banded sun</h2>
+    <p>The background is a single 2D <code>&lt;canvas&gt;</code> repainted with <code>requestAnimationFrame</code>. No WebGL needed — the synthwave look is pure math:</p>
+    <ul class="notes">
+      <li><strong>Horizon grid.</strong> Horizontal lines are perspective rows: for row <code>r</code>, depth <code>z = r + 1 − frac(t)</code> and screen <code>y = horizon + (H − horizon) · (1/z)</code>. Decrementing the fractional scroll each frame makes rows glide toward the viewer forever. Vertical lanes are straight lines from the vanishing point fanned to <code>1.6×</code> viewport width at the bottom edge.</li>
+      <li><strong>Banded sunset sun.</strong> A circle clipped with <code>ctx.clip()</code>, filled by a vertical <code>createLinearGradient</code> (#ffd23f → #ff8c42 → #ff2d95 → #d4127e), then overpainted with background-colored horizontal bars whose height grows toward the bottom — the classic "louvered sun". The bars drift slowly with time.</li>
+      <li><strong>Glow.</strong> Grid strokes use <code>ctx.shadowColor</code>/<code>shadowBlur</code>; the sun sits inside a large <code>createRadialGradient</code> halo. Ninety twinkling stars use per-star sine phases.</li>
+      <li><strong>Parallax.</strong> The vanishing point tracks the pointer with a lerp of <code>0.06</code> — springy, never snappy.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">03 · The type</span>Neon tube glow layering</h2>
+    <p>Real neon has a white-hot core and colored falloff. One shadow is a smudge; five stacked shadows are a tube:</p>
+    <pre><code>.neon-magenta{
+  color:#fff;                      /* the gas core */
+  text-shadow:
+    0 0 2px  #fff,                 /* hot inner halo */
+    0 0 7px  #ff2d95,              /* tube color bleed */
+    0 0 16px #ff2d95,              /* near glow */
+    0 0 34px #ff2d95,              /* room glow */
+    0 0 64px rgba(255,45,149,.55); /* atmospheric wash */
+}</code></pre>
+    <p>Headlines use <strong>Monoton</strong> — a genuine tube-lettering face with double-stroke channels — over <strong>Chakra Petch</strong>, a squared techno sans, for UI and body. A <code>steps(1)</code> keyframe kills the glow for two frames every 7s: the flicker of a failing ballast (disabled under <code>prefers-reduced-motion</code>).</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">04 · Interactions</span>Coin gate, level select, count-ups</h2>
+    <ul class="notes">
+      <li><strong>Insert-coin entry.</strong> The gate is a full-screen <code>&lt;button&gt;</code> (keyboard accessible by nature). Any key or tap drops a CSS coin (<code>rotateY</code> + <code>scaleX</code> squash simulates the edge-on flip) and fades the gate with <code>cubic-bezier(0.16,1,0.3,1)</code>.</li>
+      <li><strong>High-score count-up.</strong> An <code>IntersectionObserver</code> fires once; each score eases from 0 with <code>1 − (1−k)³</code> over 1.2s using <code>toLocaleString()</code> for arcade-style thousands separators.</li>
+      <li><strong>Level select</strong> (arcade.html) is fully keyboard-driven: ←/→ cycle cards, Enter activates — mirroring a real cabinet's joystick UX. Cards are focusable articles with <code>focus-visible</code> rings.</li>
+      <li><strong>Sound.</strong> Web Audio API square/triangle oscillators synthesize coin bleeps and hover chirps — no audio files, opt-in via a Sound toggle, created only after a user gesture.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">05 · Atmosphere</span>The CRT layer</h2>
+    <p>A fixed, pointer-transparent overlay combines a 4px <code>repeating-linear-gradient</code> scanline pattern, a radial vignette, and a 3px RGB-fringe gradient, all under <code>mix-blend-mode:multiply</code>. It costs one composited layer and sells the whole cabinet.</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">06 · Palette</span>Night at the boardwalk</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#ff2d95"></div><div class="meta"><b>Hot magenta</b><span>#ff2d95</span></div></div>
+      <div class="sw"><div class="chip" style="background:#19e6ff"></div><div class="meta"><b>Signal cyan</b><span>#19e6ff</span></div></div>
+      <div class="sw"><div class="chip" style="background:#12042b"></div><div class="meta"><b>Violet night</b><span>#12042b</span></div></div>
+      <div class="sw"><div class="chip" style="background:#2b0a4d"></div><div class="meta"><b>Deep violet</b><span>#2b0a4d</span></div></div>
+      <div class="sw"><div class="chip" style="background:#ffb347"></div><div class="meta"><b>Token amber</b><span>#ffb347</span></div></div>
+      <div class="sw"><div class="chip" style="background:#eae6ff"></div><div class="meta"><b>Phosphor ink</b><span>#eae6ff</span></div></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">07 · Performance &amp; access</span>Keeping 60fps honest</h2>
+    <ul class="notes">
+      <li><code>devicePixelRatio</code> capped at 2; canvas resized via <code>setTransform</code>, not CSS scaling.</li>
+      <li>The RAF loop cancels on <code>visibilitychange</code> and never runs under <code>prefers-reduced-motion</code> — a single static frame is drawn instead, marquee and flicker collapse to static layout.</li>
+      <li>Glow is text-shadow and canvas shadowBlur only — no SVG filters in the hot path.</li>
+      <li>Accessibility: the coin gate is a labelled button, tables are real <code>&lt;table&gt;</code> markup with <code>scope</code>, landmarks throughout, focus-visible rings in cyan, body text at ~7:1 contrast on violet night.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · VI XX IV · done with you, not for you</p>
+  <p><a href="./index.html">Attract Mode</a> · <a href="./arcade.html">Level Select</a> · <a href="../index.html">← Showcase</a></p>
+</footer>
+</body>
+</html>

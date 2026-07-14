@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixx24 Pledge Tiers — vixxiv TV</title>
+<meta name="description" content="Pledge tiers for vixx24, the vixxiv 24-hour fundraising telethon, with a live-updating total.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tube:#0a0c10; --bezel:#15181f; --phosphor:#e8f0e8; --dim:#8a94a3; --onair:#ff3b30;
+    --bar-y:#ffd400; --bar-c:#00e5ff; --bar-g:#00e676; --bar-m:#ff4dd2; --bar-r:#ff5252; --bar-b:#3d5afe;
+    --fringe-r:rgba(255,60,60,.55); --fringe-c:rgba(0,229,255,.55);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Space Mono',monospace;color:var(--phosphor);
+    background:var(--bezel);
+    padding:clamp(6px,1.2vw,14px);
+    min-height:100vh;
+  }
+  ::selection{background:var(--bar-c);color:#000}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--bar-y);outline-offset:2px}
+  button{font-family:'Space Mono',monospace;color:inherit;background:none;border:none;cursor:pointer}
+
+  .tube{
+    position:relative;min-height:calc(100vh - 28px);border-radius:10px;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 30%, #101623 0%, var(--tube) 70%);
+    box-shadow:inset 0 0 90px rgba(0,0,0,.9);
+    display:flex;flex-direction:column;
+  }
+  .tube::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:40;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+  }
+  .chroma{text-shadow:-1.5px 0 var(--fringe-r),1.5px 0 var(--fringe-c)}
+
+  .topbar{
+    display:flex;align-items:center;gap:clamp(.5rem,2vw,1.4rem);
+    padding:.7rem clamp(.7rem,2.5vw,1.6rem);
+    font-size:clamp(.58rem,1.4vw,.72rem);letter-spacing:.14em;
+    border-bottom:1px solid rgba(232,240,232,.14);
+  }
+  .onair{display:inline-flex;align-items:center;gap:.45em;color:#fff;background:var(--onair);
+    padding:.32em .7em;border-radius:2px;font-weight:700}
+  .onair::before{content:"";width:.55em;height:.55em;border-radius:50%;background:#fff;animation:blink 1.1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  @media (prefers-reduced-motion:reduce){.onair::before{animation:none}}
+  .chid{font-weight:700;color:var(--bar-y)}
+  .clockbox{margin-left:auto;white-space:nowrap}
+
+  main{flex:1;padding:clamp(1.4rem,4vw,3rem) clamp(1rem,5vw,4rem) 3rem;max-width:1100px;margin:0 auto;width:100%}
+  .slate{font-size:clamp(.6rem,1.5vw,.75rem);letter-spacing:.34em;color:var(--dim);text-transform:uppercase;margin-bottom:1rem}
+  h1{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:clamp(2rem,7vw,4.6rem);line-height:.98;margin-bottom:1rem}
+  .copy{max-width:56ch;font-size:clamp(.76rem,1.7vw,.92rem);line-height:1.95;color:#c6cfd9;margin-bottom:1rem}
+  .copy b{color:var(--phosphor)}
+
+  .totalizer{
+    margin:1.6rem 0 2.4rem;border:2px solid var(--bar-y);
+    display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 2rem;
+    padding:1rem clamp(1rem,3vw,2rem);background:rgba(255,212,0,.05);
+  }
+  .totalizer .lab{font-size:.62rem;letter-spacing:.3em;color:var(--bar-y);text-transform:uppercase}
+  .totalizer .no{
+    font-family:'Archivo Black',sans-serif;font-size:clamp(1.8rem,6.5vw,4rem);color:var(--bar-y);
+    font-variant-numeric:tabular-nums;
+  }
+  .meter{flex-basis:100%;height:10px;background:rgba(232,240,232,.12);position:relative;overflow:hidden}
+  .meter i{position:absolute;inset:0;right:auto;width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1);
+    background:linear-gradient(90deg,var(--bar-b),var(--bar-c),var(--bar-g),var(--bar-y),var(--bar-m))}
+  .meter-lab{flex-basis:100%;font-size:.58rem;letter-spacing:.22em;color:var(--dim)}
+
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem}
+  .tier{
+    border:1px solid rgba(232,240,232,.22);padding:1.5rem 1.3rem 1.6rem;position:relative;
+    background:rgba(10,12,16,.6);
+    transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .35s,box-shadow .35s;
+    display:flex;flex-direction:column;gap:.7rem;
+  }
+  .tier:hover{transform:translateY(-5px)}
+  .tier .stripe{height:6px;display:flex;margin:-1.5rem -1.3rem 0.6rem}
+  .tier .stripe i{flex:1}
+  .tier h2{font-family:'Archivo Black',sans-serif;font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em}
+  .tier .amt{font-family:'Archivo Black',sans-serif;font-size:1.9rem;font-variant-numeric:tabular-nums}
+  .tier p{font-size:.74rem;line-height:1.85;color:#c6cfd9;flex:1}
+  .tier button{
+    font-weight:700;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;
+    border:2px solid var(--phosphor);padding:.8em 1em;
+    transition:all .3s cubic-bezier(.16,1,.3,1);
+  }
+  .tier[data-color="c"] .amt{color:var(--bar-c)} .tier[data-color="c"]:hover{border-color:var(--bar-c);box-shadow:0 14px 40px -14px rgba(0,229,255,.4)}
+  .tier[data-color="g"] .amt{color:var(--bar-g)} .tier[data-color="g"]:hover{border-color:var(--bar-g);box-shadow:0 14px 40px -14px rgba(0,230,118,.4)}
+  .tier[data-color="y"] .amt{color:var(--bar-y)} .tier[data-color="y"]:hover{border-color:var(--bar-y);box-shadow:0 14px 40px -14px rgba(255,212,0,.4)}
+  .tier[data-color="m"] .amt{color:var(--bar-m)} .tier[data-color="m"]:hover{border-color:var(--bar-m);box-shadow:0 14px 40px -14px rgba(255,77,210,.4)}
+  .tier button:hover{background:var(--phosphor);color:#000}
+  .tier .thanks{font-size:.66rem;letter-spacing:.14em;color:var(--bar-g);min-height:1.2em}
+
+  .fine{margin-top:2rem;font-size:.64rem;line-height:1.9;color:var(--dim);max-width:64ch}
+
+  .navrow{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1.2rem;
+    padding:.8rem clamp(1rem,3vw,1.6rem);font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+    border-top:2px solid var(--bar-y);background:#05060a;
+  }
+  .navrow a{text-decoration:none;transition:color .3s}
+  .navrow a:hover{color:var(--bar-y)}
+</style>
+</head>
+<body>
+<div class="tube">
+  <div class="topbar">
+    <span class="onair" role="status">ON AIR</span>
+    <span class="chid chroma">CH·01 VIXX24 — PLEDGE DESK</span>
+    <div class="clockbox"><time id="clock" datetime="">00:00:00</time></div>
+  </div>
+
+  <main>
+    <p class="slate">24-HOUR FUNDRAISING TELETHON · SCHOLARSHIP FUND</p>
+    <h1 class="chroma">Pledge Desk</h1>
+    <p class="copy"><b>Every dollar puts a real business through the done-with-you program.</b> vixx24 runs once a year, for exactly 24 hours, and funds scholarships for businesses that can't yet afford an agency — which is exactly who vixxiv exists for. Operators are standing by. They are also, per policy, people who do the actual work.</p>
+
+    <div class="totalizer" role="status" aria-label="Live donation total">
+      <span class="lab">Raised so far</span>
+      <span class="no">$<span id="total">0</span></span>
+      <div class="meter" aria-hidden="true"><i id="meterfill"></i></div>
+      <span class="meter-lab">GOAL — $250,000 · <span id="pct">0</span>% · EVERY TIER COUNTS</span>
+    </div>
+
+    <div class="tiers">
+      <article class="tier" data-color="c">
+        <div class="stripe" aria-hidden="true"><i style="background:var(--bar-c)"></i><i style="background:var(--bar-b)"></i></div>
+        <h2>Test Pattern</h2>
+        <p class="amt">$24</p>
+        <p>Keeps one forum seat warm for a founder who's still lurking. You get a vixx24 supporter badge and our genuine, un-televised gratitude.</p>
+        <button type="button" data-amt="24">Pledge $24</button>
+        <p class="thanks" role="status"></p>
+      </article>
+
+      <article class="tier" data-color="g">
+        <div class="stripe" aria-hidden="true"><i style="background:var(--bar-g)"></i><i style="background:var(--bar-c)"></i></div>
+        <h2>Signal Boost</h2>
+        <p class="amt">$124</p>
+        <p>Funds one month of Tuesday 2 attendance plus DOru.tv access for a scholarship business. Your name scrolls the ticker during the telethon.</p>
+        <button type="button" data-amt="124">Pledge $124</button>
+        <p class="thanks" role="status"></p>
+      </article>
+
+      <article class="tier" data-color="y">
+        <div class="stripe" aria-hidden="true"><i style="background:var(--bar-y)"></i><i style="background:var(--bar-g)"></i></div>
+        <h2>Prime Time</h2>
+        <p class="amt">$624</p>
+        <p>Sends one business to a full DOruBash conference — Primavera, Verano, or Invierno. You pick the season; they do the work.</p>
+        <button type="button" data-amt="624">Pledge $624</button>
+        <p class="thanks" role="status"></p>
+      </article>
+
+      <article class="tier" data-color="m">
+        <div class="stripe" aria-hidden="true"><i style="background:var(--bar-m)"></i><i style="background:var(--bar-r)"></i></div>
+        <h2>Full Transmission</h2>
+        <p class="amt">$2,424</p>
+        <p>One complete done-with-you transformation scholarship: strategy, build sessions, handover, and a year in the community. Reported back to you with receipts, on air, at next year's vixx24.</p>
+        <button type="button" data-amt="2424">Pledge $2,424</button>
+        <p class="thanks" role="status"></p>
+      </article>
+    </div>
+
+    <p class="fine">Concept mockup — pledges here update the simulated totalizer only; no payment is collected and nothing leaves this page. The 24s everywhere are not a coincidence: vi·xx·iv. Numbers 6-20-4 were unavailable for legal reasons (they weren't; we just like the wink).</p>
+  </main>
+
+  <nav class="navrow" aria-label="Site">
+    <span>vixxiv broadcasting corp</span>
+    <span>
+      <a href="./index.html">← Back to the set</a> ·
+      <a href="./guide.html">Build guide</a> ·
+      <a href="../index.html">← Showcase</a>
+    </span>
+  </nav>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var clock = document.getElementById('clock');
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function tickClock(){
+    var d = new Date();
+    var s = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    clock.textContent = s;
+    clock.setAttribute('datetime', s);
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* same deterministic simulation as the main set, plus local pledges */
+  var EPOCH = Date.UTC(2026, 0, 1);
+  var pledged = 0;
+  function donationTotal(){
+    var mins = (Date.now() - EPOCH) / 60000;
+    return Math.floor(187424 + mins * 0.37 + Math.sin(mins / 7) * 90 + Math.sin(mins / 1.3) * 25) + pledged;
+  }
+  var GOAL = 250000;
+  var shown = donationTotal() - 400;
+  var totalEl = document.getElementById('total');
+  var fill = document.getElementById('meterfill');
+  var pct = document.getElementById('pct');
+  function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function update(){
+    var target = donationTotal();
+    shown += Math.max(1, Math.round((target - shown) * 0.14));
+    if (shown > target) shown = target;
+    totalEl.textContent = fmt(shown);
+    var p = Math.min(100, (shown / GOAL) * 100);
+    fill.style.width = p.toFixed(2) + '%';
+    pct.textContent = p.toFixed(1);
+  }
+  update();
+  setInterval(update, reduced ? 2000 : 400);
+
+  var lines = [
+    'PLEDGE RECEIVED — you are now part of the signal.',
+    'CONFIRMED — an operator (who does the work) says thanks.',
+    'LOGGED — the totalizer just felt that.',
+    'RECEIVED — somewhere, a founder’s odds improved.'
+  ];
+  Array.prototype.forEach.call(document.querySelectorAll('.tier button'), function(btn){
+    btn.addEventListener('click', function(){
+      pledged += Number(btn.dataset.amt);
+      var msg = btn.parentElement.querySelector('.thanks');
+      msg.textContent = '✓ ' + lines[(Math.random() * lines.length) | 0];
+      btn.textContent = 'Pledge again';
+    });
+  });
+})();
+</script>
+</body>
+</html>

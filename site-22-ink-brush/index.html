@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — The Craft of Doing</title>
+<meta name="description" content="vixxiv in sumi-e: mastery over guru-ism, brushed in ink on rice paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2ead8;
+    --paper-deep:#e9dfc8;
+    --sumi:#1c1a17;
+    --sumi-soft:#3a362f;
+    --seal:#b3272d;
+    --seal-deep:#8e1f24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--paper);
+    color:var(--sumi);
+    font-family:'Zen Kaku Gothic New',sans-serif;
+    font-weight:300;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  #paper{position:fixed;inset:0;z-index:-2;}
+  #ink{position:fixed;inset:0;z-index:50;pointer-events:none;}
+  ::selection{background:var(--seal);color:var(--paper);}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--seal);outline-offset:3px;}
+  /* ------- chrome ------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:40;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.2rem 1.8rem;
+    mix-blend-mode:multiply;
+  }
+  .mark{
+    font-family:'Shippori Mincho',serif;font-weight:700;font-size:1.3rem;
+    letter-spacing:.32em;color:var(--sumi);text-decoration:none;
+  }
+  nav{display:flex;gap:1.6rem;}
+  nav a{
+    font-size:.82rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--sumi-soft);text-decoration:none;
+    border-bottom:1px solid transparent;
+    transition:border-color .4s cubic-bezier(.16,1,.3,1);
+  }
+  nav a:hover,nav a:focus-visible{border-bottom-color:var(--seal);color:var(--sumi);}
+  /* ------- hero ------- */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    padding:5rem 1.4rem 3rem;position:relative;
+  }
+  .hero .enso{width:min(420px,78vw);height:auto;display:block;}
+  .hero .inner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;padding:0 1rem;}
+  .hero h1{
+    font-family:'Shippori Mincho',serif;font-weight:700;
+    font-size:clamp(2.6rem,8vw,4.6rem);letter-spacing:.3em;
+    text-indent:.3em; /* balance letterspacing */
+    color:var(--sumi);
+  }
+  .hero .sub{
+    margin-top:.8rem;font-size:clamp(.85rem,2.4vw,1.02rem);
+    letter-spacing:.42em;text-transform:uppercase;color:var(--sumi-soft);
+  }
+  .hero .down{
+    position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);
+    font-size:.78rem;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--sumi-soft);text-decoration:none;
+  }
+  .hero .down::after{content:"↓";display:block;margin-top:.4rem;font-size:1.1rem;animation:bob 2.8s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+  /* seal */
+  .seal{
+    position:absolute;right:clamp(1rem,8vw,7rem);bottom:clamp(5rem,14vh,9rem);
+    width:74px;height:74px;transform:rotate(-4deg);
+  }
+  /* ------- sections ------- */
+  section.study{
+    max-width:1060px;margin:0 auto;padding:16vh 1.6rem;
+    display:grid;grid-template-columns:minmax(220px,340px) 1fr;
+    gap:clamp(2rem,6vw,5rem);align-items:center;
+  }
+  section.study:nth-of-type(even){direction:rtl;}
+  section.study:nth-of-type(even) > *{direction:ltr;}
+  .glyph-wrap{position:relative;}
+  .glyph{width:100%;height:auto;display:block;}
+  .glyph path{
+    fill:none;stroke:var(--sumi);stroke-linecap:round;stroke-linejoin:round;
+    opacity:.92;
+  }
+  .glyph.armed path{
+    stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
+  }
+  .glyph.drawn path{
+    animation:drawStroke 1s cubic-bezier(.4,0,.2,1) forwards;
+    animation-delay:var(--d);
+  }
+  @keyframes drawStroke{to{stroke-dashoffset:0;}}
+  .romaji{
+    position:absolute;bottom:-1.6rem;left:50%;transform:translateX(-50%);
+    font-size:.75rem;letter-spacing:.5em;text-transform:uppercase;color:var(--sumi-soft);
+    white-space:nowrap;
+  }
+  .study h2{
+    font-family:'Shippori Mincho',serif;font-weight:500;
+    font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:.08em;line-height:1.3;
+    margin-bottom:1.1rem;
+  }
+  .study h2 b{color:var(--seal);font-weight:700;}
+  .study p{max-width:32rem;font-size:1.04rem;color:var(--sumi-soft);margin-bottom:.9rem;}
+  .study p strong{color:var(--sumi);font-weight:500;}
+  /* divider brush strokes */
+  .divider{display:block;width:min(560px,82vw);margin:0 auto;height:auto;opacity:.85;}
+  /* ------- closing ------- */
+  .close{
+    min-height:80vh;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:4rem 1.4rem 7rem;position:relative;
+  }
+  .close h2{
+    font-family:'Shippori Mincho',serif;font-weight:500;
+    font-size:clamp(1.8rem,4.6vw,2.7rem);letter-spacing:.1em;margin-bottom:1.2rem;
+  }
+  .close p{max-width:34rem;color:var(--sumi-soft);font-size:1.06rem;}
+  .close .cta{
+    display:inline-block;margin-top:2.2rem;
+    font-size:.9rem;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--paper);background:var(--sumi);text-decoration:none;
+    padding:.95rem 2.4rem;
+    transition:background .4s cubic-bezier(.16,1,.3,1), transform .4s cubic-bezier(.16,1,.3,1);
+  }
+  .close .cta:hover,.close .cta:focus-visible{background:var(--seal);transform:translateY(-2px);}
+  footer{
+    text-align:center;padding:2.4rem 1.4rem 3rem;
+    font-size:.78rem;letter-spacing:.34em;text-transform:uppercase;color:var(--sumi-soft);
+  }
+  @media (max-width:760px){
+    section.study{grid-template-columns:1fr;padding:11vh 1.4rem;gap:2.6rem;text-align:center;}
+    section.study:nth-of-type(even){direction:ltr;}
+    .glyph-wrap{max-width:250px;margin:0 auto;}
+    .study p{margin-left:auto;margin-right:auto;}
+    header{padding:1rem;}
+    nav{gap:.9rem;}
+    nav a{font-size:.72rem;letter-spacing:.14em;}
+    .mark{font-size:1.05rem;letter-spacing:.2em;}
+    .seal{width:56px;height:56px;right:1.2rem;bottom:6rem;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero .down::after{animation:none;}
+    .glyph.armed path{stroke-dasharray:none;stroke-dashoffset:0;}
+    .glyph.drawn path{animation:none;}
+  }
+</style>
+</head>
+<body>
+<canvas id="paper" aria-hidden="true"></canvas>
+<canvas id="ink" aria-hidden="true"></canvas>
+
+<header>
+  <a class="mark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./craft.html">The Craft</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-label="Introduction">
+    <svg class="enso" viewBox="0 0 420 420" aria-hidden="true">
+      <path id="ensoPath" fill="none" stroke="#1c1a17" stroke-width="17" stroke-linecap="round"
+        d="M 262 62 A 152 152 0 1 0 355 165"
+        opacity="0.88"/>
+      <path fill="none" stroke="#1c1a17" stroke-width="6" stroke-linecap="round" opacity="0.3"
+        d="M 268 74 A 140 140 0 1 0 344 172"/>
+    </svg>
+    <div class="inner">
+      <h1>vixxiv</h1>
+      <p class="sub">the craft of doing</p>
+    </div>
+    <svg class="seal" viewBox="0 0 74 74" role="img" aria-label="vixxiv seal stamp">
+      <defs>
+        <filter id="stampRough" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5"/>
+        </filter>
+      </defs>
+      <g filter="url(#stampRough)">
+        <rect x="4" y="4" width="66" height="66" rx="8" fill="#b3272d"/>
+        <text x="37" y="30" text-anchor="middle" fill="#f2ead8" font-family="'Shippori Mincho',serif" font-size="15" font-weight="700" letter-spacing="2">VIX</text>
+        <text x="37" y="50" text-anchor="middle" fill="#f2ead8" font-family="'Shippori Mincho',serif" font-size="15" font-weight="700" letter-spacing="2">XIV</text>
+        <text x="37" y="64" text-anchor="middle" fill="#f2ead8" font-family="'Shippori Mincho',serif" font-size="7" letter-spacing="1">道</text>
+      </g>
+    </svg>
+    <a class="down" href="#do">begin</a>
+  </section>
+
+  <svg class="divider" viewBox="0 0 560 24" aria-hidden="true">
+    <path fill="#1c1a17" opacity="0.8" d="M8,14 C90,8 180,16 280,11 C380,6 470,15 552,10 C553,12 552,13 550,14 C460,19 370,10 278,15 C186,20 96,12 10,18 C7,17 7,15 8,14 Z"/>
+  </svg>
+
+  <section class="study" id="do" aria-labelledby="h-do">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: gyō — to go, to do">
+        <path stroke-width="15" d="M62,38 Q52,58 40,71"/>
+        <path stroke-width="15" d="M70,72 Q57,94 44,107"/>
+        <path stroke-width="14" d="M57,102 L57,168"/>
+        <path stroke-width="13" d="M96,54 L152,50"/>
+        <path stroke-width="14" d="M88,90 L166,86"/>
+        <path stroke-width="14" d="M128,88 L128,156 Q128,172 111,169"/>
+      </svg>
+      <p class="romaji">gyō · to do</p>
+    </div>
+    <div>
+      <h2 id="h-do">Not guru. <b>DOru.</b></h2>
+      <p>The internet is full of people who <strong>teach</strong> things they have never done. DOru.tv is our answer: video made by practitioners, filmed between client calls, ink still wet on the work itself.</p>
+      <p>Like guru — but made by people who actually <strong>DO</strong> the things they teach. The stroke can’t be corrected once it touches paper. Neither can advice. So we only give the kind we’ve lived.</p>
+    </div>
+  </section>
+
+  <svg class="divider" viewBox="0 0 560 24" aria-hidden="true">
+    <path fill="#1c1a17" opacity="0.8" d="M552,12 C470,7 380,17 280,12 C180,7 90,16 8,11 C7,13 8,14 10,15 C100,20 190,10 282,15 C374,19 464,11 550,17 C553,16 553,13 552,12 Z"/>
+  </svg>
+
+  <section class="study" aria-labelledby="h-tomo">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: tomo — together">
+        <path stroke-width="14" d="M78,36 L74,98"/>
+        <path stroke-width="14" d="M126,36 L130,98"/>
+        <path stroke-width="13" d="M48,66 L156,62"/>
+        <path stroke-width="15" d="M34,106 L170,101"/>
+        <path stroke-width="14" d="M74,124 Q66,144 56,157"/>
+        <path stroke-width="14" d="M130,124 Q140,144 150,157"/>
+      </svg>
+      <p class="romaji">tomo · together</p>
+    </div>
+    <div>
+      <h2 id="h-tomo">Done <b>with</b> you.</h2>
+      <p>vixxiv is a done-with-you community for businesses not yet ready to hire an agency. An active blog. A working forum. The vixxiv podcast. People who answer because they were once the ones asking.</p>
+      <p>A master never paints your scroll for you — you would learn nothing, and it would not be yours. We hold the brush <strong>with</strong> you until your hand is steady. Then we let go.</p>
+    </div>
+  </section>
+
+  <svg class="divider" viewBox="0 0 560 24" aria-hidden="true">
+    <path fill="#1c1a17" opacity="0.8" d="M8,14 C90,8 180,16 280,11 C380,6 470,15 552,10 C553,12 552,13 550,14 C460,19 370,10 278,15 C186,20 96,12 10,18 C7,17 7,15 8,14 Z"/>
+  </svg>
+
+  <section class="study" aria-labelledby="h-kai">
+    <div class="glyph-wrap">
+      <svg class="glyph" viewBox="0 0 200 200" role="img" aria-label="Brush glyph: kai — to meet">
+        <path stroke-width="16" d="M100,26 Q78,60 42,84"/>
+        <path stroke-width="16" d="M102,26 Q128,60 164,84"/>
+        <path stroke-width="13" d="M70,98 L134,94"/>
+        <path stroke-width="14" d="M54,120 L152,116"/>
+        <path stroke-width="14" d="M98,122 Q86,144 68,155"/>
+        <path stroke-width="13" d="M88,144 Q110,152 132,158"/>
+      </svg>
+      <p class="romaji">kai · to meet</p>
+    </div>
+    <div>
+      <h2 id="h-kai">Seventeen <b>gatherings</b> a year.</h2>
+      <p><strong>Tuesday 2</strong> — twelve monthly meetups, every second Tuesday at 2pm, brush maintenance for your business. <strong>DOruBash</strong> — three conferences: Primavera, Verano, Invierno, one for each turn of the light.</p>
+      <p><strong>The vixxies</strong> — one night a year we stamp the seal on work well done. And <strong>vixx24</strong> — a 24-hour telethon, the longest single stroke we draw.</p>
+    </div>
+  </section>
+
+  <svg class="divider" viewBox="0 0 560 24" aria-hidden="true">
+    <path fill="#1c1a17" opacity="0.8" d="M552,12 C470,7 380,17 280,12 C180,7 90,16 8,11 C7,13 8,14 10,15 C100,20 190,10 282,15 C374,19 464,11 550,17 C553,16 553,13 552,12 Z"/>
+  </svg>
+
+  <section class="close" aria-labelledby="h-close">
+    <h2 id="h-close">Mastery is a verb.</h2>
+    <p>AI strategy. Digital transformation. Branding. Marketing. Four disciplines, practiced daily like brush drills — not lectured from a stage. Study the four ink studies, then pick up the brush.</p>
+    <a class="cta" href="./craft.html">The Four Disciplines →</a>
+  </section>
+</main>
+
+<footer>vixxiv · doers, not talkers · done with you, not for you</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* ---------- rice paper ---------- */
+  var paper = document.getElementById('paper');
+  var pctx = paper.getContext('2d');
+  function drawPaper(){
+    var w = window.innerWidth, h = window.innerHeight;
+    paper.width = w * DPR; paper.height = h * DPR;
+    paper.style.width = w + 'px'; paper.style.height = h + 'px';
+    pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    pctx.fillStyle = '#f2ead8';
+    pctx.fillRect(0, 0, w, h);
+    // long fibers
+    var i, n = Math.floor(w * h / 900);
+    for (i=0; i<n; i++){
+      var x = Math.random()*w, y = Math.random()*h;
+      var len = 6 + Math.random()*26;
+      var a = Math.random()*Math.PI;
+      pctx.strokeStyle = Math.random() < 0.5 ? 'rgba(120,105,80,0.05)' : 'rgba(255,255,250,0.07)';
+      pctx.lineWidth = 0.7;
+      pctx.beginPath();
+      pctx.moveTo(x, y);
+      pctx.lineTo(x + Math.cos(a)*len, y + Math.sin(a)*len);
+      pctx.stroke();
+    }
+    // flecks
+    n = Math.floor(w * h / 4200);
+    for (i=0; i<n; i++){
+      pctx.fillStyle = 'rgba(96,80,58,' + (0.03 + Math.random()*0.05) + ')';
+      pctx.fillRect(Math.random()*w, Math.random()*h, 1.4, 1.4);
+    }
+    // vignette
+    var g = pctx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.35, w/2, h/2, Math.max(w,h)*0.78);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(74,60,40,0.10)');
+    pctx.fillStyle = g;
+    pctx.fillRect(0, 0, w, h);
+  }
+
+  /* ---------- ink trail ---------- */
+  var ink = document.getElementById('ink');
+  var ictx = ink.getContext('2d');
+  var stamps = [];
+  var last = null;
+  var running = true;
+
+  function sizeInk(){
+    ink.width = window.innerWidth * DPR;
+    ink.height = window.innerHeight * DPR;
+    ink.style.width = window.innerWidth + 'px';
+    ink.style.height = window.innerHeight + 'px';
+    ictx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  if (!reduceMotion){
+    window.addEventListener('pointermove', function(e){
+      var x = e.clientX, y = e.clientY;
+      if (last){
+        var dx = x - last.x, dy = y - last.y;
+        var dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > 0.5){
+          var speed = Math.min(dist, 60);
+          var steps = Math.max(1, Math.floor(dist / 7));
+          for (var s=0; s<steps; s++){
+            var t = (s+1)/steps;
+            stamps.push({
+              x: last.x + dx*t + (Math.random()*4-2),
+              y: last.y + dy*t + (Math.random()*4-2),
+              r: 5 + (60 - speed)*0.22 + Math.random()*3,   // slow = pooled ink
+              life: 1,
+              decay: 0.35 + Math.random()*0.3,
+              grow: 9 + Math.random()*14
+            });
+          }
+          if (stamps.length > 420) stamps.splice(0, stamps.length - 420);
+        }
+      }
+      last = {x:x, y:y};
+    });
+    window.addEventListener('pointerleave', function(){ last = null; });
+  }
+
+  var prev = 0;
+  function frame(now){
+    if (!running) return;
+    requestAnimationFrame(frame);
+    var dt = Math.min(40, now - prev) / 1000;
+    prev = now;
+    ictx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = stamps.length - 1; i >= 0; i--){
+      var st = stamps[i];
+      st.life -= st.decay * dt;
+      if (st.life <= 0){ stamps.splice(i, 1); continue; }
+      st.r += st.grow * dt;                       // ink dispersing in water
+      var a = st.life * st.life * 0.13;
+      var g = ictx.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r);
+      g.addColorStop(0, 'rgba(28,26,23,' + a + ')');
+      g.addColorStop(0.65, 'rgba(28,26,23,' + (a*0.55) + ')');
+      g.addColorStop(1, 'rgba(28,26,23,0)');
+      ictx.fillStyle = g;
+      ictx.beginPath();
+      ictx.arc(st.x, st.y, st.r, 0, Math.PI*2);
+      ictx.fill();
+    }
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ running = false; }
+    else if (!running){ running = true; prev = performance.now(); requestAnimationFrame(frame); }
+  });
+
+  /* ---------- glyph stroke reveal ---------- */
+  var glyphs = document.querySelectorAll('.glyph');
+  glyphs.forEach(function(g){
+    var paths = g.querySelectorAll('path');
+    var delay = 0;
+    paths.forEach(function(p){
+      var len = Math.ceil(p.getTotalLength()) + 2;
+      p.style.setProperty('--len', len);
+      p.style.setProperty('--d', delay.toFixed(2) + 's');
+      delay += 0.38;
+    });
+    g.classList.add('armed');
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        en.target.classList.add('drawn');
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold: 0.45});
+  glyphs.forEach(function(g){ io.observe(g); });
+
+  /* ---------- enso draw-on-load ---------- */
+  var enso = document.getElementById('ensoPath');
+  if (enso && !reduceMotion){
+    var L = Math.ceil(enso.getTotalLength()) + 2;
+    enso.style.strokeDasharray = L;
+    enso.style.strokeDashoffset = L;
+    enso.style.transition = 'stroke-dashoffset 2.4s cubic-bezier(.4,0,.2,1) .3s';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ enso.style.strokeDashoffset = '0'; });
+    });
+  }
+
+  /* ---------- init ---------- */
+  var rt = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(function(){ drawPaper(); sizeInk(); }, 160);
+  });
+  drawPaper();
+  sizeInk();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

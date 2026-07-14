@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the vixxiv podcast — play the instrument</title>
+<meta name="description" content="The vixxiv podcast as an instrument: a synthesized ambient drone you start with one press, visualized as a living radial waveform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0d0620;
+    --plum:#1d0f3d;
+    --mist:#e8e2f7;
+    --mist-dim:rgba(232,226,247,.6);
+    --coral:#ff5a66;
+    --violet:#8c6bff;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{background:var(--void);color:var(--mist);font-family:'Space Grotesk',system-ui,sans-serif;
+    font-weight:300;line-height:1.6;overflow-x:hidden}
+  #viz{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+  .chrome{position:relative;z-index:2}
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:clamp(1.1rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:700;letter-spacing:.3em;font-size:1.05rem;color:var(--mist);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--coral)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--mist-dim);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+    padding:.3rem 0;border-bottom:1px solid transparent;transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--mist);border-color:var(--coral)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:4px;border-radius:4px}
+
+  .stage{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 1.2rem;position:relative}
+  .kicker{font-size:.76rem;letter-spacing:.5em;text-transform:uppercase;color:var(--coral);margin-bottom:1rem}
+  h1{font-weight:700;font-size:clamp(1.9rem,5.4vw,3.8rem);line-height:1.1;letter-spacing:-.01em;
+    text-shadow:0 2px 40px rgba(13,6,32,.9)}
+  .stage p.lede{margin-top:1rem;max-width:28rem;color:var(--mist-dim);
+    text-shadow:0 1px 20px rgba(13,6,32,.95)}
+
+  #play{margin-top:2.4rem;width:clamp(5.4rem,12vw,7rem);height:clamp(5.4rem,12vw,7rem);border-radius:50%;
+    background:transparent;border:1.5px solid var(--coral);color:var(--coral);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease)}
+  #play:hover{transform:scale(1.06);box-shadow:0 0 60px rgba(255,90,102,.35);background:rgba(255,90,102,.08)}
+  #play svg{width:36%;height:36%;fill:currentColor}
+  #play .pause-icon{display:none}
+  #play.playing .play-icon{display:none}
+  #play.playing .pause-icon{display:block}
+  .under-play{margin-top:1.1rem;font-size:.72rem;letter-spacing:.36em;text-transform:uppercase;color:var(--mist-dim)}
+
+  #mute{position:fixed;z-index:6;right:clamp(1rem,3vw,2rem);bottom:clamp(1rem,3vw,2rem);
+    width:3.2rem;height:3.2rem;border-radius:50%;border:1px solid rgba(232,226,247,.35);
+    background:rgba(13,6,32,.8);color:var(--mist);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .4s var(--ease),color .4s var(--ease)}
+  #mute:hover{border-color:var(--coral);color:var(--coral)}
+  #mute svg{width:46%;height:46%;fill:currentColor}
+  #mute .off{display:none}
+  #mute.muted .on{display:none}
+  #mute.muted .off{display:block}
+  #mute.muted{color:var(--coral);border-color:var(--coral)}
+
+  section.sheet{position:relative;background:linear-gradient(to bottom,rgba(13,6,32,0),rgba(13,6,32,.94) 12%,rgba(13,6,32,.94));
+    padding:clamp(4rem,9vw,7rem) clamp(1.2rem,6vw,5rem)}
+  .sheet-inner{max-width:46rem;margin:0 auto}
+  h2{font-weight:700;font-size:clamp(1.6rem,3.8vw,2.6rem);margin-bottom:1rem;letter-spacing:-.01em}
+  h2 span{color:var(--coral)}
+  .sheet p{color:var(--mist-dim);margin-bottom:1rem;max-width:38rem}
+  .stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.2rem;margin-top:2.4rem}
+  .cardlet{border:1px solid rgba(232,226,247,.15);padding:1.6rem;background:rgba(29,15,61,.5)}
+  .cardlet h3{font-weight:500;font-size:1.05rem;margin-bottom:.5rem;color:var(--mist)}
+  .cardlet h3 b{color:var(--violet);font-weight:700;margin-right:.4rem}
+  .cardlet p{font-size:.88rem;margin:0}
+  .btn{display:inline-block;margin-top:2.2rem;text-decoration:none;font-size:.8rem;letter-spacing:.26em;
+    text-transform:uppercase;padding:1rem 2.2rem;color:var(--void);background:var(--coral);font-weight:600;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(255,90,102,.4)}
+
+  footer{position:relative;z-index:2;background:rgba(13,6,32,.96);border-top:1px solid rgba(232,226,247,.12);
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;
+    padding:2.4rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-size:.78rem;letter-spacing:.14em;color:var(--mist-dim);text-decoration:none}
+  footer a:hover{color:var(--coral)}
+  @media (max-width:640px){
+    header{flex-direction:column;gap:.9rem;align-items:flex-start}
+    nav{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<canvas id="viz" aria-hidden="true"></canvas>
+
+<button id="mute" aria-label="Mute or unmute the drone" aria-pressed="false" title="Mute">
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
+</button>
+
+<div class="chrome">
+  <header>
+    <a class="wordmark" href="../index.html" aria-label="vixxiv — back to showcase hub">vi<em>xx</em>iv</a>
+    <nav aria-label="Primary">
+      <a href="./podcast.html">Episodes</a>
+      <a href="./guide.html">How It Was Built</a>
+      <a href="../index.html">← Showcase</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stage" aria-labelledby="stage-h">
+      <p class="kicker">the vixxiv podcast</p>
+      <h1 id="stage-h">This is not a player.<br>It's an instrument.</h1>
+      <p class="lede">No audio files live on this page. Press play and your browser synthesizes the vixxiv drone from raw oscillators — then the sound itself draws what you're seeing. Doers make; even our idle screen makes something.</p>
+      <button id="play" aria-pressed="false" aria-label="Start the synthesized drone">
+        <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <p class="under-play" id="play-state">press play · sound is synthesized live</p>
+    </section>
+
+    <section class="sheet" aria-labelledby="about-h">
+      <div class="sheet-inner">
+        <h2 id="about-h">Conversations that <span>resonate</span></h2>
+        <p>The vixxiv podcast is where the done-with-you community thinks out loud. Founders mid-transformation, sponsors who teach instead of pitch, members fresh off a launch — every episode is a practitioner with the mud still on their boots. Like guru, but made by people who actually do the things they teach.</p>
+        <div class="stack">
+          <article class="cardlet">
+            <h3><b>01</b>No highlight reels</h3>
+            <p>Guests bring the numbers that worked and the ones that didn't. The edit keeps both.</p>
+          </article>
+          <article class="cardlet">
+            <h3><b>02</b>Homework included</h3>
+            <p>Every episode ends with one thing to build before the next one. The forum checks receipts.</p>
+          </article>
+          <article class="cardlet">
+            <h3><b>03</b>Part of the ecosystem</h3>
+            <p>Threads continue in the community forum, on DOru.tv, and live at Tuesday 2 — every second Tuesday at 2.</p>
+          </article>
+        </div>
+        <a class="btn" href="./podcast.html">Browse the episodes</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>vixxiv · the podcast · synthesized on arrival, done with you always</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('viz');
+  var ctx = canvas.getContext('2d');
+  var playBtn = document.getElementById('play');
+  var muteBtn = document.getElementById('mute');
+  var stateLabel = document.getElementById('play-state');
+
+  var W = 0, H = 0, CX = 0, CY = 0, R0 = 0;
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CX = W / 2; CY = H * 0.46;
+    R0 = Math.min(W, H) * 0.21;
+  }
+  window.addEventListener('resize', function(){ resize(); if (staticMode) paintStatic(); });
+  resize();
+
+  /* ------- audio graph (built on first gesture) ------- */
+  var actx = null, analyser = null, master = null, muted = false, playing = false;
+  var timeData = null, freqData = null, chordTimer = null;
+
+  var CHORDS = [
+    [73.42, 110.00, 146.83, 220.00],   // D2 A2 D3 A3
+    [58.27, 87.31, 146.83, 233.08],    // Bb1 F2 D3 Bb3
+    [65.41, 98.00, 130.81, 196.00],    // C2 G2 C3 G3
+    [87.31, 130.81, 174.61, 261.63]    // F2 C3 F3 C4
+  ];
+  var oscs = [], chordIdx = 0;
+
+  function buildAudio(){
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain();
+    master.gain.value = 0;
+
+    var filter = actx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 700;
+    filter.Q.value = 4;
+
+    // slow LFO breathing the filter cutoff
+    var lfo = actx.createOscillator();
+    lfo.frequency.value = 0.05;
+    var lfoGain = actx.createGain();
+    lfoGain.gain.value = 420;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+
+    // second, slower LFO gently wobbling master level
+    var lfo2 = actx.createOscillator();
+    lfo2.frequency.value = 0.023;
+    var lfo2Gain = actx.createGain();
+    lfo2Gain.gain.value = 0.035;
+    lfo2.connect(lfo2Gain);
+    lfo2Gain.connect(master.gain);
+    lfo2.start();
+
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.82;
+    timeData = new Uint8Array(analyser.fftSize);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+
+    var types = ['sawtooth', 'sawtooth', 'sine', 'triangle'];
+    var detunes = [-7, 6, 0, 3];
+    var gains = [0.16, 0.16, 0.34, 0.12];
+    var chord = CHORDS[0];
+    for (var i = 0; i < 4; i++) {
+      var o = actx.createOscillator();
+      o.type = types[i];
+      o.frequency.value = chord[i];
+      o.detune.value = detunes[i];
+      var g = actx.createGain();
+      g.gain.value = gains[i];
+      o.connect(g); g.connect(filter);
+      o.start();
+      oscs.push(o);
+    }
+    filter.connect(analyser);
+    analyser.connect(master);
+    master.connect(actx.destination);
+
+    // evolve: glide to the next chord every 11 seconds
+    chordTimer = setInterval(function(){
+      if (!playing || muted) return;
+      chordIdx = (chordIdx + 1) % CHORDS.length;
+      var next = CHORDS[chordIdx];
+      var now = actx.currentTime;
+      for (var i = 0; i < oscs.length; i++) {
+        oscs[i].frequency.cancelScheduledValues(now);
+        oscs[i].frequency.setValueAtTime(oscs[i].frequency.value, now);
+        oscs[i].frequency.linearRampToValueAtTime(next[i], now + 6);
+      }
+    }, 11000);
+  }
+
+  function setMaster(target, secs){
+    var now = actx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(target, now + secs);
+  }
+
+  playBtn.addEventListener('click', function(){
+    if (!actx) buildAudio();
+    if (actx.state === 'suspended') actx.resume();
+    playing = !playing;
+    playBtn.classList.toggle('playing', playing);
+    playBtn.setAttribute('aria-pressed', String(playing));
+    playBtn.setAttribute('aria-label', playing ? 'Pause the drone' : 'Start the synthesized drone');
+    if (playing) {
+      setMaster(muted ? 0 : 0.5, 2.5);
+      stateLabel.textContent = muted ? 'playing · muted' : 'live · four oscillators, one slow filter';
+    } else {
+      setMaster(0, 1.2);
+      stateLabel.textContent = 'paused · the ring keeps breathing';
+    }
+  });
+
+  muteBtn.addEventListener('click', function(){
+    muted = !muted;
+    muteBtn.classList.toggle('muted', muted);
+    muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('title', muted ? 'Unmute' : 'Mute');
+    if (actx && playing) setMaster(muted ? 0 : 0.5, 0.6);
+    if (playing) stateLabel.textContent = muted ? 'playing · muted' : 'live · four oscillators, one slow filter';
+  });
+
+  /* ------- visualization ------- */
+  var SEG = 220, BARS = 96;
+  var idleT = Math.random() * 100;
+
+  function drawScene(wave, bars, energy){
+    ctx.clearRect(0, 0, W, H);
+
+    // ambient wash
+    var bg = ctx.createRadialGradient(CX, CY, R0 * 0.2, CX, CY, Math.max(W, H) * 0.75);
+    bg.addColorStop(0, 'rgba(60,32,110,' + (0.35 + energy * 0.25) + ')');
+    bg.addColorStop(0.5, 'rgba(29,15,61,.25)');
+    bg.addColorStop(1, 'rgba(13,6,32,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // frequency halo
+    var inner = R0 * 1.28;
+    for (var i = 0; i < BARS; i++) {
+      var a = (i / BARS) * Math.PI * 2 - Math.PI / 2;
+      var v = bars[i];
+      var len = 4 + v * R0 * 0.85;
+      var x0 = CX + Math.cos(a) * inner, y0 = CY + Math.sin(a) * inner;
+      var x1 = CX + Math.cos(a) * (inner + len), y1 = CY + Math.sin(a) * (inner + len);
+      ctx.strokeStyle = 'rgba(140,107,255,' + (0.14 + v * 0.55) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+
+    // radial waveform ring
+    ctx.beginPath();
+    for (i = 0; i <= SEG; i++) {
+      var k = i % SEG;
+      var ang = (k / SEG) * Math.PI * 2 - Math.PI / 2;
+      var r = R0 * (1 + wave[k] * 0.45);
+      var x = CX + Math.cos(ang) * r, y = CY + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = '#ff5a66';
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = '#ff5a66';
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // inner echo ring
+    ctx.beginPath();
+    for (i = 0; i <= SEG; i++) {
+      k = i % SEG;
+      ang = (k / SEG) * Math.PI * 2 - Math.PI / 2;
+      r = R0 * (0.82 + wave[(k + 40) % SEG] * 0.3);
+      x = CX + Math.cos(ang) * r; y = CY + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(232,226,247,.28)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // core
+    var core = ctx.createRadialGradient(CX, CY, 0, CX, CY, R0 * (0.5 + energy * 0.25));
+    core.addColorStop(0, 'rgba(255,90,102,' + (0.28 + energy * 0.5) + ')');
+    core.addColorStop(1, 'rgba(255,90,102,0)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(CX, CY, R0 * (0.5 + energy * 0.25), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  var waveBuf = new Array(SEG), barBuf = new Array(BARS);
+  function idleData(t){
+    for (var i = 0; i < SEG; i++) {
+      var a = (i / SEG) * Math.PI * 2;
+      waveBuf[i] = 0.10 * Math.sin(a * 3 + t * 0.9)
+                 + 0.06 * Math.sin(a * 5 - t * 0.6)
+                 + 0.04 * Math.sin(a * 8 + t * 1.7);
+    }
+    for (i = 0; i < BARS; i++) {
+      var b = (i / BARS) * Math.PI * 2;
+      barBuf[i] = 0.22 + 0.16 * Math.sin(b * 4 + t * 0.7) + 0.1 * Math.sin(b * 9 - t * 1.1);
+      if (barBuf[i] < 0) barBuf[i] = 0;
+    }
+    return 0.25 + 0.1 * Math.sin(t * 0.5);
+  }
+  function liveData(){
+    analyser.getByteTimeDomainData(timeData);
+    analyser.getByteFrequencyData(freqData);
+    var step = Math.floor(timeData.length / SEG);
+    for (var i = 0; i < SEG; i++) {
+      waveBuf[i] = (timeData[i * step] - 128) / 128 * 1.4;
+    }
+    var sum = 0;
+    for (i = 0; i < BARS; i++) {
+      // log-ish mapping into the lower half of the spectrum where the drone lives
+      var bin = Math.floor(Math.pow(i / BARS, 1.6) * freqData.length * 0.5);
+      var v = freqData[bin] / 255;
+      barBuf[i] = v;
+      sum += v;
+    }
+    return Math.min(1, (sum / BARS) * 1.8);
+  }
+
+  var staticMode = false;
+  function paintStatic(){
+    drawScene.apply(null, (function(){ var e = idleData(2.4); return [waveBuf, barBuf, e]; })());
+  }
+
+  var raf = null, last = performance.now();
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    idleT += dt;
+    var energy;
+    if (playing && analyser && !muted) {
+      energy = liveData();
+    } else {
+      energy = idleData(idleT);
+    }
+    drawScene(waveBuf, barBuf, energy);
+  }
+
+  if (reduced) {
+    staticMode = true;
+    paintStatic();
+    // low-frequency refresh only while audio is audibly playing
+    setInterval(function(){
+      if (playing && analyser && !muted && !document.hidden) {
+        drawScene(waveBuf, barBuf, liveData());
+      }
+    }, 400);
+  } else {
+    raf = requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+      else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

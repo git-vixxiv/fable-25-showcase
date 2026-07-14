@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Journey — five districts of transformation</title>
+<meta name="description" content="The five stages of digital transformation, rendered as city districts that build themselves as you arrive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0a1128;--navy-deep:#060b1d;--paper:#dfe6f7;--paper-dim:rgba(223,230,247,.6);
+    --amber:#ffb35c;--cyan:#4be1ff;--magenta:#ff5fa8;--lime:#8df7a8;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:linear-gradient(to bottom,#060b1d,#0a1128 60%,#141b38);color:var(--paper);
+    font-family:'Sora',system-ui,sans-serif;font-weight:300;line-height:1.6;overflow-x:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:clamp(1.1rem,3vw,2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:800;letter-spacing:.3em;font-size:1.05rem;color:var(--paper);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--amber)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--paper-dim);text-decoration:none;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;
+    padding:.3rem 0;border-bottom:1px solid transparent;transition:color .45s var(--ease),border-color .45s var(--ease)}
+  nav a:hover{color:var(--paper);border-color:var(--amber)}
+  a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+
+  .intro{padding:clamp(3rem,7vw,5.5rem) clamp(1.2rem,6vw,5rem) 1rem;max-width:52rem}
+  .kicker{font-size:.76rem;letter-spacing:.5em;text-transform:uppercase;color:var(--amber);margin-bottom:1.2rem}
+  h1{font-weight:800;font-size:clamp(2.1rem,6vw,4.2rem);line-height:1.08;letter-spacing:-.01em}
+  .intro p{margin-top:1.2rem;max-width:34rem;color:var(--paper-dim)}
+
+  .stages{max-width:64rem;margin:0 auto;padding:2rem clamp(1.2rem,4vw,3rem) 5rem}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);
+    align-items:center;padding:clamp(2.5rem,6vw,4.5rem) 0;border-bottom:1px solid rgba(223,230,247,.1)}
+  .stage:last-of-type{border-bottom:none}
+  .stage:nth-child(even) .viz{order:2}
+  .viz{position:relative}
+  .viz canvas{width:100%;height:auto;display:block}
+  .copy .num{font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--paper-dim)}
+  .copy h2{font-weight:600;font-size:clamp(1.4rem,3.2vw,2rem);margin:.6rem 0 .8rem}
+  .copy p{color:var(--paper-dim);font-size:.96rem}
+  .copy .accent{display:inline-block;margin-top:1rem;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;
+    border:1px solid;border-radius:99px;padding:.35rem .9rem}
+
+  .outro{text-align:center;padding:1rem 1.2rem 6rem}
+  .btn{display:inline-block;margin-top:.6rem;text-decoration:none;font-size:.8rem;letter-spacing:.26em;
+    text-transform:uppercase;padding:1rem 2.2rem;color:var(--navy-deep);background:var(--amber);font-weight:600;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(255,179,92,.35)}
+
+  footer{border-top:1px solid rgba(223,230,247,.12);display:flex;justify-content:space-between;gap:1.5rem;
+    flex-wrap:wrap;padding:2.4rem clamp(1.2rem,5vw,4rem)}
+  footer p,footer a{font-size:.78rem;letter-spacing:.14em;color:var(--paper-dim);text-decoration:none}
+  footer a:hover{color:var(--amber)}
+
+  @media (max-width:760px){
+    .stage{grid-template-columns:1fr}
+    .stage:nth-child(even) .viz{order:0}
+    header{flex-direction:column;gap:.9rem;align-items:flex-start}
+    nav{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="Isometric city home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">The City</a>
+    <a href="./guide.html">How It Was Built</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="kicker">The journey · five districts</p>
+    <h1>Transformation is urban planning</h1>
+    <p>Every business we work with crosses the same five districts, in the same order. Each one below breaks ground as you reach it — the way it does in real life: only when you show up.</p>
+  </section>
+
+  <div class="stages">
+    <section class="stage">
+      <div class="viz"><canvas width="480" height="330" data-stage="1" aria-label="Isometric illustration: surveyed empty lots"></canvas></div>
+      <div class="copy">
+        <p class="num">Stage 01</p>
+        <h2>Survey the Land</h2>
+        <p>Before anything rises, we walk your ground together: what you sell, what it costs you to sell it, where the hours leak. An honest audit of tools, data, and habits. Most agencies skip this because empty lots don't bill well. We start here because everything else is built on it.</p>
+        <span class="accent" style="color:var(--cyan);border-color:var(--cyan)">Discovery · done with you</span>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="viz"><canvas width="480" height="330" data-stage="2" aria-label="Isometric illustration: low foundation blocks"></canvas></div>
+      <div class="copy">
+        <p class="num">Stage 02</p>
+        <h2>Pour the Foundations</h2>
+        <p>AI strategy is foundation work: unglamorous, load-bearing, invisible in the postcard. We pick the two or three places where automation genuinely pays, wire your data so machines can reach it, and write the plan your team will still follow in a year.</p>
+        <span class="accent" style="color:var(--cyan);border-color:var(--cyan)">AI strategy</span>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="viz"><canvas width="480" height="330" data-stage="3" aria-label="Isometric illustration: mid-rise structures under construction"></canvas></div>
+      <div class="copy">
+        <p class="num">Stage 03</p>
+        <h2>Raise the Frame</h2>
+        <p>Digital transformation proper: workflows rebuilt, systems talking to each other, your team trained in build-along sessions instead of handed a manual. The skyline starts to show. So do the savings.</p>
+        <span class="accent" style="color:var(--amber);border-color:var(--amber)">Digital transformation</span>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="viz"><canvas width="480" height="330" data-stage="4" aria-label="Isometric illustration: towers with neon signage"></canvas></div>
+      <div class="copy">
+        <p class="num">Stage 04</p>
+        <h2>Hang the Neon</h2>
+        <p>Branding and marketing light the district up: a voice that sounds like you, an identity built in workshops with your hands on the tools, campaigns tested by community members who ran the same play last quarter.</p>
+        <span class="accent" style="color:var(--magenta);border-color:var(--magenta)">Branding · marketing</span>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="viz"><canvas width="480" height="330" data-stage="5" aria-label="Isometric illustration: full city block with every window lit"></canvas></div>
+      <div class="copy">
+        <p class="num">Stage 05</p>
+        <h2>Keep the Lights On</h2>
+        <p>The district that makes it permanent: the vixxiv community. Forum answers at odd hours, Tuesday 2 every month, DOruBash three times a year, the vixxies, vixx24, and DOru.tv on demand. Cities survive because someone stays. We stay.</p>
+        <span class="accent" style="color:var(--lime);border-color:var(--lime)">Community</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="outro">
+    <a class="btn" href="./index.html">← Back to the city</a>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · the journey · block by block</p>
+  <a href="../index.html">← Showcase</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Mini isometric vignettes. Stage controls what gets drawn:
+     1: surveyed lots (grid + stakes) 2: low slabs 3: mid frames
+     4: towers + neon 5: towers + all windows lit */
+  function makeScene(stage){
+    var rnd = mulberry32(1000 + stage * 77);
+    var G = 6, cells = [];
+    for (var gy = 0; gy < G; gy++) {
+      for (var gx = 0; gx < G; gx++) {
+        var h = 0;
+        if (stage >= 2) h = 6 + rnd() * 8;
+        if (stage >= 3) h = 14 + rnd() * 26;
+        if (stage >= 4) h = 18 + rnd() * 46;
+        var core = (Math.abs(gx - 2.5) < 1.6 && Math.abs(gy - 2.5) < 1.6);
+        if (stage >= 4 && core) h += 24;
+        cells.push({
+          gx: gx, gy: gy, h: h,
+          empty: rnd() < (stage === 1 ? 1 : 0.18),
+          neon: stage >= 4 && rnd() < 0.3,
+          lit: stage >= 5 || (stage === 4 && rnd() < 0.5),
+          seed: Math.floor(rnd() * 1e9),
+          delay: (gx + gy) / (2 * G) + rnd() * 0.15
+        });
+      }
+    }
+    return cells;
+  }
+
+  var TW = 34, TH = 17;
+  function draw(canvas, cells, stage, p){
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var ox = W / 2, oy = 84;
+    function iso(gx, gy){ return { x: ox + (gx - gy) * TW, y: oy + (gx + gy) * TH }; }
+
+    // ground tiles
+    for (var i = 0; i < cells.length; i++) {
+      var c0 = cells[i];
+      var c = iso(c0.gx + 0.5, c0.gy + 0.5);
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y - TH); ctx.lineTo(c.x + TW, c.y);
+      ctx.lineTo(c.x, c.y + TH); ctx.lineTo(c.x - TW, c.y);
+      ctx.closePath();
+      ctx.fillStyle = (c0.gx + c0.gy) % 2 ? '#141b38' : '#121834';
+      ctx.fill();
+      if (stage === 1) {
+        ctx.strokeStyle = 'rgba(75,225,255,.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    // survey stakes for stage 1
+    if (stage === 1) {
+      for (i = 0; i < cells.length; i++) {
+        if (cells[i].seed % 5 !== 0) continue;
+        var s = iso(cells[i].gx + 0.5, cells[i].gy + 0.5);
+        var pp = Math.min(1, Math.max(0, (p - cells[i].delay) / 0.3));
+        if (pp <= 0) continue;
+        ctx.strokeStyle = 'rgba(75,225,255,.8)';
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y - 14 * pp); ctx.stroke();
+        ctx.fillStyle = '#4be1ff';
+        ctx.fillRect(s.x - 3, s.y - 14 * pp - 3, 6, 3);
+      }
+      return;
+    }
+    // cubes, painter order
+    var sorted = cells.slice().sort(function(a, b){ return (a.gx + a.gy) - (b.gx + b.gy); });
+    for (i = 0; i < sorted.length; i++) {
+      var b = sorted[i];
+      if (b.empty) continue;
+      var pp2 = Math.min(1, Math.max(0, (p - b.delay) / 0.3));
+      if (pp2 <= 0) continue;
+      var e = 1 - Math.pow(1 - pp2, 3);
+      var h = b.h * e;
+      var cc = iso(b.gx + 0.5, b.gy + 0.5);
+      var w = TW * 0.8, th = TH * 0.8, topY = cc.y - h;
+      ctx.fillStyle = '#161d33';
+      ctx.beginPath(); ctx.moveTo(cc.x - w, cc.y); ctx.lineTo(cc.x, cc.y + th);
+      ctx.lineTo(cc.x, cc.y + th - h); ctx.lineTo(cc.x - w, topY); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#232c48';
+      ctx.beginPath(); ctx.moveTo(cc.x + w, cc.y); ctx.lineTo(cc.x, cc.y + th);
+      ctx.lineTo(cc.x, cc.y + th - h); ctx.lineTo(cc.x + w, topY); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = stage === 3 ? '#3a4a7a' : '#31406b';
+      ctx.beginPath(); ctx.moveTo(cc.x, topY - th); ctx.lineTo(cc.x + w, topY);
+      ctx.lineTo(cc.x, topY + th); ctx.lineTo(cc.x - w, topY); ctx.closePath(); ctx.fill();
+      // frame outline for stage 3 (under construction)
+      if (stage === 3) {
+        ctx.strokeStyle = 'rgba(255,179,92,.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cc.x - w, cc.y); ctx.lineTo(cc.x - w, topY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cc.x + w, cc.y); ctx.lineTo(cc.x + w, topY); ctx.stroke();
+      }
+      // windows
+      if (b.lit && e > 0.7) {
+        var rnd = mulberry32(b.seed);
+        var rows = Math.floor(h / 9);
+        for (var r = 0; r < rows; r++) {
+          for (var col = 0; col < 2; col++) {
+            if (rnd() < 0.35) continue;
+            ctx.fillStyle = 'rgba(255,179,92,' + (0.45 + rnd() * 0.5) + ')';
+            ctx.fillRect(cc.x + (col + 0.4) * (w / 2.4), cc.y + th - (r + 0.8) * 9, 3.4, 4.4);
+          }
+        }
+      }
+      // neon roofline
+      if (b.neon && e > 0.9) {
+        var acc = ['#4be1ff', '#ff5fa8', '#ffb35c', '#8df7a8'][b.seed % 4];
+        ctx.strokeStyle = acc; ctx.lineWidth = 1.6;
+        ctx.shadowColor = acc; ctx.shadowBlur = 9;
+        ctx.beginPath(); ctx.moveTo(cc.x - w, topY); ctx.lineTo(cc.x, topY + th); ctx.lineTo(cc.x + w, topY); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+  }
+
+  var vizzes = [];
+  document.querySelectorAll('canvas[data-stage]').forEach(function(cv){
+    var stage = parseInt(cv.getAttribute('data-stage'), 10);
+    vizzes.push({ cv: cv, stage: stage, cells: makeScene(stage), p: 0, target: 0, done: false });
+  });
+
+  if (reduced || !('IntersectionObserver' in window)) {
+    vizzes.forEach(function(v){ draw(v.cv, v.cells, v.stage, 1.5); });
+    return;
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      var v = vizzes.find(function(x){ return x.cv === en.target; });
+      if (v && en.isIntersecting) { v.target = 1.5; io.unobserve(en.target); kick(); }
+    });
+  }, { threshold: 0.35 });
+  vizzes.forEach(function(v){ io.observe(v.cv); draw(v.cv, v.cells, v.stage, 0); });
+
+  var raf = null;
+  function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
+  function tick(){
+    raf = null;
+    var busy = false;
+    vizzes.forEach(function(v){
+      if (v.target > 0 && !v.done) {
+        v.p += (v.target - v.p) * 0.045;
+        if (v.target - v.p < 0.01) { v.p = v.target; v.done = true; }
+        draw(v.cv, v.cells, v.stage, v.p);
+        if (!v.done) busy = true;
+      }
+    });
+    if (busy && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) kick(); });
+})();
+</script>
+</body>
+</html>

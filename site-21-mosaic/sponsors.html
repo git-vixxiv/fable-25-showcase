@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sponsors — vixxiv Mosaic</title>
+<meta name="description" content="Sponsor tiers at vixxiv, set as mosaic medallions: Tessera, Medallion, Keystone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grout:#0d0b10;
+    --emerald:#0f6e57;
+    --sapphire:#1d4e8f;
+    --amethyst:#663d9e;
+    --ruby:#8d1e3e;
+    --gold:#d4af37;
+    --gold-bright:#f0d67a;
+    --ivory:#efe8d8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--grout);color:var(--ivory);
+    font-family:'Cormorant Garamond',serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(102,61,158,.14), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 115%, rgba(15,110,87,.12), transparent 60%);
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.1rem 1.6rem;
+  }
+  .wordmark{
+    font-family:'Cinzel',serif;font-weight:700;font-size:1.35rem;
+    letter-spacing:.22em;color:var(--gold);text-decoration:none;
+  }
+  nav{display:flex;gap:1.4rem;}
+  nav a{
+    font-variant:small-caps;font-size:1.02rem;letter-spacing:.14em;
+    color:var(--ivory);text-decoration:none;opacity:.8;
+    border-bottom:1px solid transparent;transition:all .35s cubic-bezier(.16,1,.3,1);
+  }
+  nav a:hover,nav a:focus-visible{opacity:1;color:var(--gold-bright);border-bottom-color:var(--gold);}
+  a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  main{max-width:1080px;margin:0 auto;padding:3rem 1.4rem 5rem;}
+  .lede{text-align:center;max-width:640px;margin:0 auto 4rem;}
+  .lede .kicker{
+    font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.55em;color:var(--gold);
+    text-transform:uppercase;margin-bottom:1rem;
+  }
+  .lede h1{
+    font-family:'Cinzel',serif;font-weight:600;font-size:clamp(1.9rem,5vw,3rem);
+    letter-spacing:.06em;line-height:1.12;margin-bottom:1rem;
+  }
+  .lede p{font-size:1.2rem;line-height:1.6;color:rgba(239,232,216,.85);}
+  .lede p em{color:var(--gold-bright);}
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;}
+  .tier{
+    border:1px solid rgba(212,175,55,.28);
+    background:rgba(255,255,255,.02);
+    padding:2.4rem 1.8rem 2rem;text-align:center;position:relative;
+    transition:transform .5s cubic-bezier(.16,1,.3,1), border-color .5s, box-shadow .5s;
+  }
+  .tier:hover{transform:translateY(-6px);border-color:rgba(212,175,55,.65);box-shadow:0 24px 50px rgba(0,0,0,.5);}
+  .tier::before{
+    content:"";position:absolute;top:-5px;left:calc(50% - 4.5px);
+    width:9px;height:9px;background:var(--gold);transform:rotate(45deg);
+  }
+  .medallion{width:150px;height:150px;margin:0 auto 1.4rem;display:block;}
+  .tier h2{
+    font-family:'Cinzel',serif;font-weight:600;font-size:1.4rem;letter-spacing:.14em;
+    margin-bottom:.2rem;
+  }
+  .tier .price{
+    font-variant:small-caps;letter-spacing:.22em;color:var(--gold-bright);
+    font-size:1.05rem;margin-bottom:1.2rem;
+  }
+  .tier ul{list-style:none;text-align:left;font-size:1.06rem;line-height:1.5;}
+  .tier li{
+    padding:.5rem 0 .5rem 1.5rem;position:relative;
+    border-bottom:1px solid rgba(239,232,216,.09);color:rgba(239,232,216,.85);
+  }
+  .tier li:last-child{border-bottom:none;}
+  .tier li::before{
+    content:"◆";position:absolute;left:0;top:.5rem;
+    font-size:.6rem;color:var(--gold);
+  }
+  .creed{
+    margin:5rem auto 0;max-width:620px;text-align:center;
+    border-top:1px solid rgba(212,175,55,.3);padding-top:2.6rem;
+  }
+  .creed h2{font-family:'Cinzel',serif;font-size:1.25rem;letter-spacing:.2em;margin-bottom:.8rem;}
+  .creed p{font-size:1.15rem;line-height:1.65;color:rgba(239,232,216,.85);}
+  .creed a{
+    display:inline-block;margin-top:1.4rem;font-variant:small-caps;letter-spacing:.2em;
+    font-size:1.05rem;color:var(--gold-bright);text-decoration:none;
+    border:1px solid rgba(212,175,55,.5);padding:.5rem 1.6rem;
+    transition:all .35s cubic-bezier(.16,1,.3,1);
+  }
+  .creed a:hover,.creed a:focus-visible{background:rgba(212,175,55,.14);border-color:var(--gold);}
+  footer{
+    text-align:center;padding:0 1.4rem 2.6rem;
+    font-variant:small-caps;letter-spacing:.3em;font-size:.9rem;color:rgba(239,232,216,.4);
+  }
+  @media (max-width:640px){
+    header{padding:.9rem 1rem;}
+    nav{gap:.85rem;}
+    nav a{font-size:.9rem;letter-spacing:.08em;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tier{transition:none;}
+    .tier:hover{transform:none;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Mosaic</a>
+    <a href="./guide.html">Guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <div class="lede">
+    <p class="kicker">Patronage</p>
+    <h1>Sponsors, set in stone.</h1>
+    <p>vixxiv sponsors are SaaS and AI companies who <em>teach and participate</em> — on stage at DOruBash, on DOru.tv, in the forum threads. Pick the tessera that fits your hand.</p>
+  </div>
+
+  <div class="tiers">
+    <section class="tier" aria-labelledby="t1">
+      <svg class="medallion" viewBox="0 0 150 150" role="img" aria-label="Tessera tier medallion: a single emerald tile" data-ring="1" data-hue="160"></svg>
+      <h2 id="t1">Tessera</h2>
+      <p class="price">community sponsor</p>
+      <ul>
+        <li>Name engraved in the community mosaic</li>
+        <li>Forum presence &amp; monthly blog feature</li>
+        <li>Seat at every Tuesday 2 meetup</li>
+        <li>Listing across all 17 annual events</li>
+      </ul>
+    </section>
+
+    <section class="tier" aria-labelledby="t2">
+      <svg class="medallion" viewBox="0 0 150 150" role="img" aria-label="Medallion tier: a two-ring sapphire and amethyst rosette" data-ring="2" data-hue="230"></svg>
+      <h2 id="t2">Medallion</h2>
+      <p class="price">event sponsor</p>
+      <ul>
+        <li>Everything in Tessera</li>
+        <li>Teaching slot at one DOruBash conference</li>
+        <li>Segment on the vixxiv podcast</li>
+        <li>Named category at The vixxies awards</li>
+      </ul>
+    </section>
+
+    <section class="tier" aria-labelledby="t3">
+      <svg class="medallion" viewBox="0 0 150 150" role="img" aria-label="Keystone tier: a three-ring gilded ruby rosette" data-ring="3" data-hue="345"></svg>
+      <h2 id="t3">Keystone</h2>
+      <p class="price">founding sponsor</p>
+      <ul>
+        <li>Everything in Medallion</li>
+        <li>DOru.tv co-produced series — you, doing the work</li>
+        <li>Presenting sponsor of vixx24, the 24-hour telethon</li>
+        <li>Gilded keystone tessera on the vixxiv atrium wall</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="creed">
+    <h2>THE CREED</h2>
+    <p>We don’t sell logo placement. We set your people beside ours and put them to work — teaching, building, answering. If your company only wants to be <em>seen</em>, the mosaic isn’t for you. If it wants to be <em>useful</em>, welcome.</p>
+    <a href="./index.html">Return to the mosaic</a>
+  </div>
+</main>
+
+<footer>vixxiv · done with you, not for you · VI XX IV</footer>
+
+<script>
+(function(){
+  "use strict";
+  // Build mosaic-medallion SVGs: concentric rings of wedge tesserae.
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function polar(cx, cy, r, a){ return [cx + r*Math.cos(a), cy + r*Math.sin(a)]; }
+  function wedge(cx, cy, r0, r1, a0, a1){
+    var p0 = polar(cx,cy,r0,a0), p1 = polar(cx,cy,r1,a0),
+        p2 = polar(cx,cy,r1,a1), p3 = polar(cx,cy,r0,a1);
+    return "M"+p0[0].toFixed(1)+","+p0[1].toFixed(1)+
+           " L"+p1[0].toFixed(1)+","+p1[1].toFixed(1)+
+           " A"+r1+","+r1+" 0 0 1 "+p2[0].toFixed(1)+","+p2[1].toFixed(1)+
+           " L"+p3[0].toFixed(1)+","+p3[1].toFixed(1)+
+           " A"+r0+","+r0+" 0 0 0 "+p0[0].toFixed(1)+","+p0[1].toFixed(1)+" Z";
+  }
+  var meds = document.querySelectorAll('.medallion');
+  for (var m=0; m<meds.length; m++){
+    var svg = meds[m];
+    var rings = parseInt(svg.getAttribute('data-ring'), 10);
+    var hue = parseInt(svg.getAttribute('data-hue'), 10);
+    var cx = 75, cy = 75;
+    // center stone
+    var center = document.createElementNS(SVGNS, 'circle');
+    center.setAttribute('cx', cx); center.setAttribute('cy', cy);
+    center.setAttribute('r', 16);
+    center.setAttribute('fill', 'hsl(' + hue + ',55%,26%)');
+    center.setAttribute('stroke', '#0d0b10'); center.setAttribute('stroke-width', '3');
+    svg.appendChild(center);
+    var glint = document.createElementNS(SVGNS, 'circle');
+    glint.setAttribute('cx', cx-4); glint.setAttribute('cy', cy-5);
+    glint.setAttribute('r', 5); glint.setAttribute('fill', 'rgba(255,255,255,0.18)');
+    svg.appendChild(glint);
+    for (var ring=0; ring<rings; ring++){
+      var r0 = 20 + ring*17, r1 = r0 + 14;
+      var n = 8 + ring*5;
+      for (var i=0; i<n; i++){
+        var a0 = (i/n) * Math.PI*2 + ring*0.25;
+        var a1 = ((i+0.92)/n) * Math.PI*2 + ring*0.25;
+        var path = document.createElementNS(SVGNS, 'path');
+        path.setAttribute('d', wedge(cx, cy, r0, r1, a0, a1));
+        var gold = (rings === 3 && ring === 2 && i % 3 === 0);
+        var l = 22 + Math.random()*10;
+        path.setAttribute('fill', gold ? 'hsl(46,60%,48%)' : 'hsl(' + (hue + (Math.random()*22-11)) + ',52%,' + l + '%)');
+        path.setAttribute('stroke', '#0d0b10');
+        path.setAttribute('stroke-width', '2.4');
+        svg.appendChild(path);
+      }
+    }
+    // outer gilt rim
+    var rim = document.createElementNS(SVGNS, 'circle');
+    rim.setAttribute('cx', cx); rim.setAttribute('cy', cy);
+    rim.setAttribute('r', 20 + rings*17 + 1);
+    rim.setAttribute('fill', 'none');
+    rim.setAttribute('stroke', 'rgba(212,175,55,0.55)');
+    rim.setAttribute('stroke-width', '1.5');
+    svg.appendChild(rim);
+  }
+})();
+</script>
+</body>
+</html>

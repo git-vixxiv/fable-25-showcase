@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — liquid silk · build guide</title>
+<meta name="description" content="How liquid silk was built: a raw WebGL domain-warping shader, molten gold veining, and couture-slow easing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..700;1,9..144,100..400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --char:#121214; --char2:#1b1b1e; --gold:#c9a24b; --gold-hot:#f0d48a;
+    --silk:#e9e4da; --mist:#8f8a80; --hairline:rgba(233,228,218,.14);
+    --slow:1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(ellipse 70% 45% at 15% 0%, rgba(201,162,75,.07), transparent 60%),
+      var(--char);
+    color:var(--silk);font-family:'Inter',system-ui,sans-serif;font-weight:300;line-height:1.8;
+  }
+  ::selection{background:var(--gold);color:var(--char)}
+  a{color:var(--gold-hot);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible{outline:1px solid var(--gold);outline-offset:6px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:2rem clamp(1.4rem,5vw,4rem)}
+  .wordmark{font-family:'Fraunces',serif;font-weight:300;font-size:1.5rem;letter-spacing:.34em;color:var(--silk)}
+  .wordmark i{font-style:normal;color:var(--gold)}
+  nav{display:flex;gap:clamp(1.2rem,3vw,2.8rem);font-size:.68rem;letter-spacing:.34em;text-transform:uppercase}
+  nav a{color:var(--mist);transition:color .8s ease}
+  nav a:hover{color:var(--gold-hot);text-decoration:none}
+  nav a.hub{color:var(--gold)}
+  main{max-width:820px;margin:0 auto;padding:3rem clamp(1.4rem,5vw,4rem) 6rem}
+  .eyebrow{font-size:.66rem;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);
+    display:flex;align-items:center;gap:1.4rem;margin-bottom:2.2rem}
+  .eyebrow::before{content:"";width:52px;height:1px;background:var(--gold);opacity:.6}
+  h1{font-family:'Fraunces',serif;font-weight:200;font-size:clamp(2.4rem,6.5vw,4.6rem);line-height:1.06;margin-bottom:1.6rem}
+  h1 em{font-style:italic;color:var(--gold-hot)}
+  h2{
+    font-family:'Fraunces',serif;font-weight:250;font-size:clamp(1.4rem,3.2vw,2rem);
+    margin:4rem 0 1.2rem;padding-top:2.6rem;border-top:1px solid var(--hairline);
+  }
+  h2 .no{font-style:italic;color:var(--gold);margin-right:.8rem;font-size:.85em}
+  p{color:var(--mist);margin-bottom:1.1rem;font-size:.98rem;max-width:66ch}
+  p strong, li strong{color:var(--silk);font-weight:400}
+  ul{margin:0 0 1.1rem 1.2rem;color:var(--mist);font-size:.95rem}
+  li{margin-bottom:.55rem}
+  code{
+    font-family:ui-monospace,Consolas,monospace;font-size:.85em;
+    background:rgba(201,162,75,.08);border:1px solid rgba(201,162,75,.18);
+    padding:.1em .45em;border-radius:2px;color:var(--gold-hot);
+  }
+  pre{
+    background:var(--char2);border:1px solid var(--hairline);border-left:2px solid var(--gold);
+    padding:1.4rem 1.6rem;overflow-x:auto;margin:1.6rem 0;border-radius:2px;
+  }
+  pre code{background:none;border:none;padding:0;color:var(--silk);font-size:.82rem;line-height:1.7}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.8rem 0}
+  .sw{width:132px;border:1px solid var(--hairline);font-size:.68rem;letter-spacing:.1em}
+  .sw .chip{height:66px}
+  .sw .lab{padding:.55rem .75rem;color:var(--mist)}
+  .sw .lab b{display:block;color:var(--silk);font-weight:400}
+  footer{
+    border-top:1px solid var(--hairline);padding:3rem clamp(1.4rem,5vw,4rem);
+    display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:space-between;
+    font-size:.64rem;letter-spacing:.34em;text-transform:uppercase;color:var(--mist);
+  }
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">vi<i>xx</i>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Maison</a>
+    <a href="./services.html">Services</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="eyebrow">build guide · site 02</p>
+  <h1>The making of <em>liquid silk</em></h1>
+  <p>The concept: if vixxiv's services are couture — "strategy, tailored" — the site should feel like standing in a dim atelier while molten gold moves through dark cloth. One shader, two typefaces, hairline rules, and easings slow enough to feel expensive. Restraint is the decoration.</p>
+
+  <h2><span class="no">i.</span>The marble shader</h2>
+  <p>The background is a <strong>raw WebGL fragment shader</strong> — no Three.js, no libraries. A single full-screen triangle (three vertices, fewer edge pixels wasted than a quad) runs an <strong>iterative trigonometric domain warp</strong>:</p>
+  <pre><code>for (int i = 0; i &lt; 5; i++) {
+  p += a * vec2(cos(t*0.4 + p.y*1.35),
+                sin(t*0.35 + p.x*1.25));
+  a *= 0.55;
+}
+return sin(p.x*0.9) * cos(p.y*0.9);</code></pre>
+  <p>Each iteration folds the coordinate space through the previous fold — five octaves of self-distortion produce the slow marbled currents. The scalar field shades the charcoal body; a second, offset evaluation adds cross-grain.</p>
+
+  <h2><span class="no">ii.</span>Gold veining</h2>
+  <p>The veins are <strong>iso-bands of the same field</strong>: <code>abs(sin(v·2π + v2·2.2))</code> is near 1 along thin contour lines, and two nested <code>smoothstep</code> thresholds carve a hot core (0.985→1.0) inside a soft halo (0.86→1.0). Because the bands are contours of the warped field, they meander exactly like mineral veining in marble — geology for free.</p>
+  <p>The pointer is a heat source: <code>u_mouse</code> both displaces the sampling position (stirring the cloth) and drives <code>exp(−distance·1.8)</code> vein brightness, so gold literally glows under your hand. On the services page the same idea is echoed cheaply — a lerped radial-gradient glow following the cursor via CSS custom properties.</p>
+
+  <h2><span class="no">iii.</span>Typography &amp; layout</h2>
+  <p><strong>Fraunces</strong> (variable: optical size 9–144, weight 100–700) is the voice of the house — set at weight 200 for the enormous headlines, italic for the gold words. <strong>Inter 300</strong> handles labels and body at wide tracking. Layout logic: one idea per viewport, hairline rules (<code>rgba</code> at 14% alpha) as the only dividers, eyebrows prefixed with a 52px gold dash, and whitespace measured in <code>clamp(7rem, 16vh, 11rem)</code>.</p>
+  <p>All motion shares one curve — <code>cubic-bezier(0.16, 1, 0.3, 1)</code> at 1.4–1.6s — for reveals, list hovers that ease 1.6rem to the right, and a button whose letterspacing dilates on hover. Nothing snaps; everything settles.</p>
+
+  <h2><span class="no">iv.</span>Palette</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#121214"></div><div class="lab"><b>#121214</b>charcoal · cloth</div></div>
+    <div class="sw"><div class="chip" style="background:#1b1b1e"></div><div class="lab"><b>#1b1b1e</b>charcoal · lifted</div></div>
+    <div class="sw"><div class="chip" style="background:#c9a24b"></div><div class="lab"><b>#c9a24b</b>gold · vein</div></div>
+    <div class="sw"><div class="chip" style="background:#f0d48a"></div><div class="lab"><b>#f0d48a</b>gold · molten</div></div>
+    <div class="sw"><div class="chip" style="background:#e9e4da"></div><div class="lab"><b>#e9e4da</b>silk · text</div></div>
+    <div class="sw"><div class="chip" style="background:#8f8a80"></div><div class="lab"><b>#8f8a80</b>mist · secondary</div></div>
+  </div>
+
+  <h2><span class="no">v.</span>Performance notes</h2>
+  <ul>
+    <li>The shader renders at <strong>0.66× resolution</strong> (with <code>devicePixelRatio</code> capped at 2) and lets CSS stretch it — the marble is soft by nature, so the fill-rate saving is invisible.</li>
+    <li>One <code>requestAnimationFrame</code> loop; draw calls skipped while <code>document.hidden</code>; mouse uniforms lerped at 0.045 so a fast pointer never causes a hard cut.</li>
+    <li><code>prefers-reduced-motion</code>: <code>u_time</code> freezes at a hand-picked moment (t = 18s, chosen for its veining) — a still marble plate. The pointer stir still works because it's user-initiated. Reveals and the scroll cue render static.</li>
+    <li><strong>Fallback</strong>: if <code>getContext('webgl')</code> fails or the program doesn't link, the canvas is removed and a layered CSS gradient marble takes its place — the page never blanks.</li>
+    <li>Accessibility: semantic landmarks, focus-visible gold outlines, and body copy held at ~7:1 contrast on charcoal.</li>
+  </ul>
+</main>
+
+<footer>
+  <span>vixxiv · maison de stratégie · build guide</span>
+  <nav aria-label="Footer">
+    <a href="./index.html">Maison</a>
+    <a href="./services.html">Services</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</footer>
+</body>
+</html>

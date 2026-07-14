@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — events · seventeen constellations</title>
+<meta name="description" content="The 17 vixxiv events per year, drawn as constellations. Hover to trace each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Spectral:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a1f;
+    --cyan:#5ee6ff;
+    --magenta:#ff5ecb;
+    --star:#f4f6ff;
+    --dim:#8b90b8;
+    --line:rgba(139,144,184,.25);
+    --ease:cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(ellipse 90% 60% at 70% 20%, rgba(74,85,200,.14), transparent 65%),
+      radial-gradient(ellipse 70% 60% at 20% 85%, rgba(255,94,203,.08), transparent 65%),
+      var(--ink);
+    color:var(--star);
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    line-height:1.6;min-height:100vh;overflow-x:hidden;
+  }
+  ::selection{background:var(--cyan);color:var(--ink)}
+  a{color:var(--cyan);text-decoration:none}
+  a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:2px}
+
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.4rem clamp(1.2rem,4vw,3rem);
+  }
+  .wordmark{font-weight:700;font-size:1.35rem;letter-spacing:.14em;color:var(--star)}
+  .wordmark .vi{color:var(--cyan)} .wordmark .iv{color:var(--magenta)}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2rem);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase}
+  nav a{color:var(--dim);transition:color .5s var(--ease)}
+  nav a:hover{color:var(--star)}
+  nav a.hub{color:var(--cyan)}
+
+  .intro{padding:2.5rem clamp(1.2rem,4vw,3rem) 1rem;max-width:900px}
+  .kicker{font-size:.78rem;letter-spacing:.42em;text-transform:uppercase;color:var(--cyan);margin-bottom:1rem}
+  h1{font-size:clamp(2rem,5.5vw,3.8rem);font-weight:300;line-height:1.08;letter-spacing:-.02em}
+  h1 strong{font-weight:700;color:var(--magenta)}
+  .lede{font-family:'Spectral',serif;font-weight:300;color:var(--dim);max-width:52ch;margin-top:1.2rem;font-size:clamp(1rem,1.5vw,1.15rem)}
+  .lede em{color:var(--star)}
+
+  .skywrap{
+    display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:2rem;
+    padding:1.5rem clamp(1.2rem,4vw,3rem) 3rem;align-items:start;
+  }
+  @media (max-width:900px){ .skywrap{grid-template-columns:1fr} }
+
+  .sky{
+    border:1px solid var(--line);background:rgba(4,4,16,.5);
+    border-radius:6px;overflow:hidden;
+  }
+  .sky svg{display:block;width:100%;height:auto}
+
+  /* constellation states */
+  .constellation{cursor:pointer;outline:none}
+  .constellation .trace{
+    fill:none;stroke-width:1.2;
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    transition:stroke-dashoffset 1.6s var(--ease),opacity .8s var(--ease);
+    opacity:.15;
+  }
+  .constellation.c-cyan .trace{stroke:var(--cyan)}
+  .constellation.c-mag .trace{stroke:var(--magenta)}
+  .constellation .st{
+    fill:var(--star);transition:r .6s var(--ease),filter .6s var(--ease),fill .6s var(--ease);
+  }
+  .constellation .nm{
+    fill:var(--dim);font-size:13px;letter-spacing:.3em;text-transform:uppercase;
+    font-family:'Space Grotesk',sans-serif;transition:fill .6s var(--ease),opacity .6s var(--ease);
+    opacity:.55;
+  }
+  .constellation:hover .trace,
+  .constellation:focus .trace,
+  .constellation.lit .trace{stroke-dashoffset:0;opacity:.95}
+  .constellation:hover .st,
+  .constellation:focus .st,
+  .constellation.lit .st{filter:drop-shadow(0 0 6px currentColor)}
+  .constellation.c-cyan:hover .st, .constellation.c-cyan:focus .st, .constellation.c-cyan.lit .st{fill:var(--cyan);color:var(--cyan)}
+  .constellation.c-mag:hover .st, .constellation.c-mag:focus .st, .constellation.c-mag.lit .st{fill:var(--magenta);color:var(--magenta)}
+  .constellation:hover .nm, .constellation:focus .nm, .constellation.lit .nm{fill:var(--star);opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    .constellation .trace{transition:opacity .3s ease;stroke-dasharray:none;stroke-dashoffset:0;opacity:.12}
+    .constellation:hover .trace,.constellation:focus .trace,.constellation.lit .trace{opacity:.95}
+  }
+  .bgstar{fill:var(--dim);opacity:.35}
+
+  /* info panel */
+  .panel{
+    border:1px solid var(--line);border-radius:6px;padding:1.6rem;
+    background:rgba(10,10,31,.7);position:sticky;top:1.5rem;min-height:280px;
+  }
+  .panel .ptitle{font-size:1.25rem;font-weight:500;letter-spacing:.04em;margin-bottom:.2rem}
+  .panel .ptag{font-size:.7rem;letter-spacing:.32em;text-transform:uppercase;color:var(--magenta);margin-bottom:1rem}
+  .panel .pbody{font-family:'Spectral',serif;font-weight:300;color:var(--dim);font-size:.98rem}
+  .panel .pmeta{margin-top:1.2rem;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+
+  /* full listing (also the touch/AT fallback) */
+  .listing{padding:0 clamp(1.2rem,4vw,3rem) 4rem;max-width:1100px}
+  .listing h2{font-weight:300;font-size:clamp(1.5rem,3.5vw,2.2rem);margin-bottom:1.6rem}
+  .listing h2 strong{font-weight:700;color:var(--cyan)}
+  .evrow{
+    display:grid;grid-template-columns:110px 1fr auto;gap:1.2rem;align-items:baseline;
+    padding:.95rem .2rem;border-top:1px solid var(--line);
+    transition:background .5s var(--ease),padding-left .5s var(--ease);
+  }
+  .evrow:last-child{border-bottom:1px solid var(--line)}
+  .evrow:hover{background:rgba(94,230,255,.05);padding-left:.8rem}
+  .evrow .when{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--magenta)}
+  .evrow .what{color:var(--star)}
+  .evrow .what small{display:block;color:var(--dim);font-family:'Spectral',serif;font-weight:300}
+  .evrow .n{font-size:.72rem;color:var(--dim);letter-spacing:.2em}
+  @media (max-width:640px){
+    .evrow{grid-template-columns:1fr;gap:.2rem}
+  }
+
+  footer{
+    padding:2.5rem clamp(1.2rem,4vw,3rem);border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:space-between;
+    font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  }
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home"><span class="vi">vi</span>xx<span class="iv">iv</span></a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Constellation</a>
+    <a href="./guide.html">Guide</a>
+    <a class="hub" href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<section class="intro">
+  <p class="kicker">seventeen digital events a year</p>
+  <h1>The calendar, drawn as <strong>constellations</strong>.</h1>
+  <p class="lede">Twelve Tuesday 2 meetups, three DOruBash conferences, the vixxies, and vixx24 — seventeen fixed points we navigate by. <em>Hover or tap a constellation to trace it.</em></p>
+</section>
+
+<div class="skywrap">
+  <div class="sky">
+    <svg viewBox="0 0 1200 780" role="img" aria-label="Sky map of the six vixxiv event constellations: Tuesday 2, DOruBash Primavera, Verano, Invierno, The vixxies and vixx24">
+      <!-- background stars -->
+      <g aria-hidden="true">
+        <circle class="bgstar" cx="80" cy="60" r="1.2"/><circle class="bgstar" cx="180" cy="140" r="1"/>
+        <circle class="bgstar" cx="540" cy="90" r="1.4"/><circle class="bgstar" cx="1120" cy="80" r="1"/>
+        <circle class="bgstar" cx="1050" cy="180" r="1.3"/><circle class="bgstar" cx="480" cy="420" r="1"/>
+        <circle class="bgstar" cx="120" cy="430" r="1.2"/><circle class="bgstar" cx="600" cy="700" r="1"/>
+        <circle class="bgstar" cx="860" cy="740" r="1.3"/><circle class="bgstar" cx="60" cy="720" r="1"/>
+        <circle class="bgstar" cx="900" cy="60" r="1"/><circle class="bgstar" cx="1160" cy="420" r="1.2"/>
+        <circle class="bgstar" cx="560" cy="560" r="1"/><circle class="bgstar" cx="240" cy="300" r="1"/>
+        <circle class="bgstar" cx="820" cy="420" r="1"/><circle class="bgstar" cx="380" cy="760" r="1"/>
+      </g>
+
+      <!-- Tuesday 2 : the Dial (12 stars) -->
+      <g class="constellation c-cyan" id="k-t2" tabindex="0" role="button" aria-label="Tuesday 2 — monthly meetup, twelve stars, one per month">
+        <path class="trace" d="M300 130 L385 153 L447 215 L470 300 L447 385 L385 447 L300 470 L215 447 L153 385 L130 300 L153 215 L215 153 Z"/>
+        <circle class="st" cx="300" cy="130" r="4"/><circle class="st" cx="385" cy="153" r="3"/>
+        <circle class="st" cx="447" cy="215" r="3.5"/><circle class="st" cx="470" cy="300" r="3"/>
+        <circle class="st" cx="447" cy="385" r="3.5"/><circle class="st" cx="385" cy="447" r="3"/>
+        <circle class="st" cx="300" cy="470" r="4"/><circle class="st" cx="215" cy="447" r="3"/>
+        <circle class="st" cx="153" cy="385" r="3.5"/><circle class="st" cx="130" cy="300" r="3"/>
+        <circle class="st" cx="153" cy="215" r="3.5"/><circle class="st" cx="215" cy="153" r="3"/>
+        <text class="nm" x="300" y="310" text-anchor="middle">Tuesday 2</text>
+      </g>
+
+      <!-- DOruBash Primavera : the Sprout -->
+      <g class="constellation c-mag" id="k-prim" tabindex="0" role="button" aria-label="DOruBash Primavera — spring conference">
+        <path class="trace" d="M700 120 L662 165 L700 205 L738 165 L700 120 M700 205 L700 265"/>
+        <circle class="st" cx="700" cy="120" r="4"/><circle class="st" cx="662" cy="165" r="3"/>
+        <circle class="st" cx="738" cy="165" r="3"/><circle class="st" cx="700" cy="205" r="3.5"/>
+        <circle class="st" cx="700" cy="265" r="3"/>
+        <text class="nm" x="700" y="300" text-anchor="middle">Primavera</text>
+      </g>
+
+      <!-- DOruBash Verano : the Sun -->
+      <g class="constellation c-mag" id="k-ver" tabindex="0" role="button" aria-label="DOruBash Verano — summer conference">
+        <path class="trace" d="M985 250 L1035 220 M985 250 L1043 265 M985 250 L1030 295 M985 250 L940 295 M985 250 L927 265 M985 250 L935 220"/>
+        <circle class="st" cx="985" cy="250" r="4.5"/>
+        <circle class="st" cx="1035" cy="220" r="3"/><circle class="st" cx="1043" cy="265" r="3"/>
+        <circle class="st" cx="1030" cy="295" r="3"/><circle class="st" cx="940" cy="295" r="3"/>
+        <circle class="st" cx="927" cy="265" r="3"/><circle class="st" cx="935" cy="220" r="3"/>
+        <text class="nm" x="985" y="345" text-anchor="middle">Verano</text>
+      </g>
+
+      <!-- DOruBash Invierno : the Flake -->
+      <g class="constellation c-mag" id="k-inv" tabindex="0" role="button" aria-label="DOruBash Invierno — winter conference">
+        <path class="trace" d="M660 480 L740 560 M740 480 L660 560 M700 465 L700 575 M645 520 L755 520"/>
+        <circle class="st" cx="700" cy="520" r="3.5"/>
+        <circle class="st" cx="660" cy="480" r="3"/><circle class="st" cx="740" cy="560" r="3"/>
+        <circle class="st" cx="740" cy="480" r="3"/><circle class="st" cx="660" cy="560" r="3"/>
+        <circle class="st" cx="700" cy="465" r="3"/><circle class="st" cx="700" cy="575" r="3"/>
+        <circle class="st" cx="645" cy="520" r="3"/><circle class="st" cx="755" cy="520" r="3"/>
+        <text class="nm" x="700" y="620" text-anchor="middle">Invierno</text>
+      </g>
+
+      <!-- The vixxies : the Trophy -->
+      <g class="constellation c-cyan" id="k-vix" tabindex="0" role="button" aria-label="The vixxies — annual digital awards livestream">
+        <path class="trace" d="M250 560 L410 560 L385 630 L330 655 L275 630 Z M330 655 L330 700 M295 700 L365 700"/>
+        <circle class="st" cx="250" cy="560" r="3.5"/><circle class="st" cx="410" cy="560" r="3.5"/>
+        <circle class="st" cx="385" cy="630" r="3"/><circle class="st" cx="275" cy="630" r="3"/>
+        <circle class="st" cx="330" cy="655" r="4"/><circle class="st" cx="330" cy="700" r="3"/>
+        <circle class="st" cx="295" cy="700" r="3"/><circle class="st" cx="365" cy="700" r="3"/>
+        <text class="nm" x="330" y="540" text-anchor="middle">The vixxies</text>
+      </g>
+
+      <!-- vixx24 : the Loop -->
+      <g class="constellation c-cyan" id="k-24" tabindex="0" role="button" aria-label="vixx24 — 24-hour fundraising telethon">
+        <path class="trace" d="M985 540 L1045 565 L1060 625 L1020 675 L950 675 L910 625 L925 565 Z M985 540 L985 615"/>
+        <circle class="st" cx="985" cy="540" r="4"/><circle class="st" cx="1045" cy="565" r="3"/>
+        <circle class="st" cx="1060" cy="625" r="3"/><circle class="st" cx="1020" cy="675" r="3"/>
+        <circle class="st" cx="950" cy="675" r="3"/><circle class="st" cx="910" cy="625" r="3"/>
+        <circle class="st" cx="925" cy="565" r="3"/><circle class="st" cx="985" cy="615" r="3.5"/>
+        <text class="nm" x="985" y="725" text-anchor="middle">vixx24</text>
+      </g>
+    </svg>
+  </div>
+
+  <aside class="panel" id="infopanel" aria-live="polite">
+    <p class="ptitle" id="p-title">Pick a constellation</p>
+    <p class="ptag" id="p-tag">the sky is interactive</p>
+    <p class="pbody" id="p-body">Hover, tap, or tab to any group of stars. The line traces the shape of the event, and this panel tells you what happens there — and why doers keep showing up.</p>
+    <p class="pmeta" id="p-meta">17 events · 0 gurus</p>
+  </aside>
+</div>
+
+<section class="listing" aria-labelledby="all-h">
+  <h2 id="all-h">All <strong>seventeen</strong>, in order of orbit</h2>
+  <div class="evrow"><span class="when">Monthly ×12</span><span class="what">Tuesday 2<small>Every second Tuesday at 2pm. One hour, one topic, real screens shared. Bring the thing you're stuck on.</small></span><span class="n">01–12</span></div>
+  <div class="evrow"><span class="when">Spring</span><span class="what">DOruBash Primavera<small>The planting conference: strategy, positioning, and the AI roadmap you'll actually follow.</small></span><span class="n">13</span></div>
+  <div class="evrow"><span class="when">Summer</span><span class="what">DOruBash Verano<small>The building conference: implementation sprints, live teardowns, sponsor workshops that ship.</small></span><span class="n">14</span></div>
+  <div class="evrow"><span class="when">Winter</span><span class="what">DOruBash Invierno<small>The harvest conference: results, retros, and the numbers nobody else will show you.</small></span><span class="n">15</span></div>
+  <div class="evrow"><span class="when">Annual</span><span class="what">The vixxies<small>Our digital awards livestream. Trophies for work that shipped, not talks that trended.</small></span><span class="n">16</span></div>
+  <div class="evrow"><span class="when">Annual</span><span class="what">vixx24<small>Twenty-four hours of live fundraising telethon. Doers take shifts. Nobody sleeps. Everybody gives.</small></span><span class="n">17</span></div>
+</section>
+
+<footer>
+  <span>vixxiv · the constellation</span>
+  <nav aria-label="Footer">
+    <a href="./index.html">Constellation</a>
+    <a href="./guide.html">Build guide</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var INFO = {
+    'k-t2':  {t:'Tuesday 2', g:'monthly meetup · 12 stars', m:'every second tuesday · 2pm',
+      b:'The dial of the year: twelve meetups, one per month, every second Tuesday at 2pm. An hour of shared screens, honest numbers and next steps — the heartbeat of the done-with-you community.'},
+    'k-prim':{t:'DOruBash Primavera', g:'spring conference', m:'conference 1 of 3',
+      b:'Spring is for planting. Primavera is where you set the year’s AI strategy and brand direction with people who’ll still be around in autumn to check the harvest.'},
+    'k-ver': {t:'DOruBash Verano', g:'summer conference', m:'conference 2 of 3',
+      b:'Summer is for building. Verano runs implementation sprints and live teardowns with sponsor SaaS & AI teams who teach by doing, not by decking.'},
+    'k-inv': {t:'DOruBash Invierno', g:'winter conference', m:'conference 3 of 3',
+      b:'Winter is for harvest. Invierno is retros and receipts: what shipped, what worked, what we’d never do again. The most honest conference you’ll attend.'},
+    'k-vix': {t:'The vixxies', g:'annual awards livestream', m:'trophies for shipped work',
+      b:'Our digital awards night. Categories reward outcomes — revenue saved, hours returned, brands rebuilt — judged by the community that watched it happen.'},
+    'k-24':  {t:'vixx24', g:'24-hour fundraising telethon', m:'one full day, live',
+      b:'A 24-hour livestream telethon. Members take hosting shifts around the clock, sponsors match donations, and the community funds what it believes in.'}
+  };
+  var pt = document.getElementById('p-title'),
+      pg = document.getElementById('p-tag'),
+      pb = document.getElementById('p-body'),
+      pm = document.getElementById('p-meta');
+  function show(id){
+    var d = INFO[id]; if(!d) return;
+    pt.textContent = d.t; pg.textContent = d.g; pb.textContent = d.b; pm.textContent = d.m;
+  }
+  Object.keys(INFO).forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    ['pointerenter','focus'].forEach(function(ev){
+      el.addEventListener(ev, function(){ show(id); });
+    });
+    /* tap toggle for touch: lit class persists so the trace stays visible */
+    el.addEventListener('click', function(){
+      document.querySelectorAll('.constellation.lit').forEach(function(o){ if(o!==el) o.classList.remove('lit'); });
+      el.classList.toggle('lit');
+      show(id);
+    });
+    el.addEventListener('keydown', function(e){
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); el.click(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — vixxiv Mosaic</title>
+<meta name="description" content="How the vixxiv Mosaic site was built: Voronoi tessellation, half-plane clipping, canvas shatter physics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grout:#0d0b10; --gold:#d4af37; --gold-bright:#f0d67a; --ivory:#efe8d8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--grout);color:var(--ivory);
+    font-family:'Cormorant Garamond',serif;
+    background-image:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29,78,143,.16), transparent 60%);
+  }
+  header{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.6rem;}
+  .wordmark{font-family:'Cinzel',serif;font-weight:700;font-size:1.35rem;letter-spacing:.22em;color:var(--gold);text-decoration:none;}
+  nav{display:flex;gap:1.4rem;}
+  nav a{
+    font-variant:small-caps;font-size:1.02rem;letter-spacing:.14em;color:var(--ivory);
+    text-decoration:none;opacity:.8;border-bottom:1px solid transparent;
+    transition:all .35s cubic-bezier(.16,1,.3,1);
+  }
+  nav a:hover,nav a:focus-visible{opacity:1;color:var(--gold-bright);border-bottom-color:var(--gold);}
+  a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  main{max-width:760px;margin:0 auto;padding:3rem 1.4rem 5rem;}
+  h1{
+    font-family:'Cinzel',serif;font-weight:600;font-size:clamp(1.9rem,5vw,2.8rem);
+    letter-spacing:.06em;line-height:1.15;margin-bottom:.6rem;
+  }
+  .kicker{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.55em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;}
+  .lede{font-size:1.25rem;line-height:1.6;color:rgba(239,232,216,.85);margin-bottom:3rem;}
+  h2{
+    font-family:'Cinzel',serif;font-weight:600;font-size:1.3rem;letter-spacing:.16em;
+    margin:2.8rem 0 1rem;padding-top:1.6rem;
+    border-top:1px solid rgba(212,175,55,.3);
+  }
+  p{font-size:1.13rem;line-height:1.65;color:rgba(239,232,216,.85);margin-bottom:1rem;}
+  em{color:var(--gold-bright);}
+  code{
+    font-family:ui-monospace,Consolas,monospace;font-size:.85rem;
+    background:rgba(255,255,255,.06);padding:.1rem .4rem;color:var(--gold-bright);
+  }
+  ul{margin:0 0 1rem 1.3rem;font-size:1.13rem;line-height:1.65;color:rgba(239,232,216,.85);}
+  li{margin-bottom:.45rem;}
+  .swatches{display:flex;flex-wrap:wrap;gap:1rem;margin:1.2rem 0 1.6rem;}
+  .sw{width:112px;}
+  .sw .chip{height:64px;border:1px solid rgba(239,232,216,.18);position:relative;}
+  .sw .chip::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 45%,rgba(0,0,0,.25));}
+  .sw p{font-variant:small-caps;letter-spacing:.1em;font-size:.92rem;margin:.4rem 0 0;color:rgba(239,232,216,.75);}
+  .sw p b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;font-weight:400;letter-spacing:.04em;color:rgba(239,232,216,.5);}
+  footer{text-align:center;padding:0 1.4rem 2.6rem;font-variant:small-caps;letter-spacing:.3em;font-size:.9rem;color:rgba(239,232,216,.4);}
+
+  @media (max-width:520px){
+    header{flex-wrap:wrap;row-gap:.6rem}
+    nav{flex-wrap:wrap;gap:.55rem .9rem;font-size:.68rem}
+  }
+  </style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">vixxiv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Mosaic</a>
+    <a href="./sponsors.html">Sponsors</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build Methodology</p>
+  <h1>Setting the Mosaic</h1>
+  <p class="lede">Concept: vixxiv’s community rendered as a Byzantine floor mosaic — hundreds of jewel-toned tesserae on near-black grout, each cell a member, the largest cells engraved with the sponsors who hold the picture together. Interaction is liturgical: approach and the stones lift toward the light; strike, and the floor shatters and re-lays itself as the next room.</p>
+
+  <h2>Tessellation</h2>
+  <p>The floor is a true <em>Voronoi diagram</em> computed at load. Seeds are laid on a jittered grid (≈150 desktop, 64 mobile) — cheaper than Poisson-disc sampling but visually equivalent at this density. Each cell polygon is derived by <em>half-plane clipping</em>: start from the viewport rectangle and clip it against the perpendicular bisector of every nearby seed pair (Sutherland–Hodgman, one plane at a time). Seeds farther than ~510&nbsp;px are skipped, cutting the O(n²) constant dramatically. Centroids and signed areas come from the shoelace formula; the largest interior cells receive engraved sponsor names.</p>
+
+  <h2>Rendering &amp; interaction</h2>
+  <ul>
+    <li><strong>Canvas 2D</strong>, one pass per frame: jewel fill in HSL (four hue families — emerald 160°, sapphire 214°, amethyst 268°, ruby 340°), a diagonal linear-gradient bevel for glassy depth, a 3&nbsp;px grout stroke, and a conditional gold stroke whose alpha equals hover intensity.</li>
+    <li><strong>Hover lift</strong>: per-cell smoothstep falloff within a 170&nbsp;px cursor radius, lerped at 0.12 per frame — cells swell 5.5%, brighten +14&nbsp;L, and gild their edges.</li>
+    <li><strong>Shatter</strong>: on pointerdown each tessera receives a radial impulse from the click point (force 190–450&nbsp;px, per-cell randomness), cubic ease-in outward with a pseudo-gravity term and rotation, alpha fading to 0.08. At the apex the palette re-tints and the section copy swaps; reassembly plays the exact transform in reverse through an exponential ease-out.</li>
+    <li><strong>Touch</strong>: pointer events throughout; tap = shatter, and ‹ › buttons plus arrow keys offer a non-pointer path.</li>
+  </ul>
+
+  <h2>Type</h2>
+  <p><em>Cinzel</em> — a face cut from Roman square capitals — carries the engraved headings and the VI·XX·IV numeral wink; <em>Cormorant Garamond</em> in true small-caps handles navigation and body copy. Panel copy sits on a blurred near-black slab so it stays legible over any tessera arrangement.</p>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#0d0b10"></div><p>grout<b>#0d0b10</b></p></div>
+    <div class="sw"><div class="chip" style="background:#0f6e57"></div><p>emerald<b>#0f6e57</b></p></div>
+    <div class="sw"><div class="chip" style="background:#1d4e8f"></div><p>sapphire<b>#1d4e8f</b></p></div>
+    <div class="sw"><div class="chip" style="background:#663d9e"></div><p>amethyst<b>#663d9e</b></p></div>
+    <div class="sw"><div class="chip" style="background:#8d1e3e"></div><p>ruby<b>#8d1e3e</b></p></div>
+    <div class="sw"><div class="chip" style="background:#d4af37"></div><p>gold<b>#d4af37</b></p></div>
+    <div class="sw"><div class="chip" style="background:#efe8d8"></div><p>ivory<b>#efe8d8</b></p></div>
+  </div>
+
+  <h2>Performance &amp; accessibility</h2>
+  <ul>
+    <li>Voronoi computed once per resize (debounced 180&nbsp;ms), never per frame; the frame loop only transforms and fills prebuilt polygons.</li>
+    <li><code>devicePixelRatio</code> capped at 2; loop suspended on <code>document.hidden</code>.</li>
+    <li><code>prefers-reduced-motion</code>: the shatter is replaced by a quiet panel crossfade with an instant re-tint; hover lift resolves instantly instead of springing.</li>
+    <li>Semantic landmarks, <code>aria-live</code> section panel, labelled icon buttons, visible gold focus rings.</li>
+    <li>Sponsor medallions on the tiers page are generated inline SVG — concentric wedge rings, zero image requests.</li>
+  </ul>
+</main>
+
+<footer>vixxiv · done with you, not for you · VI XX IV</footer>
+</body>
+</html>

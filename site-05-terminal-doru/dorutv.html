@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOru.tv — channel listings · vixxiv</title>
+<meta name="description" content="DOru.tv channel listings: real projects fixed on camera by people who actually DO the things they teach. Hover an episode for static.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#020a04;
+    --ph:#33ff66;
+    --ph-dim:#1c9e44;
+    --amber:#ffb000;
+    --glow:0 0 6px rgba(51,255,102,.55), 0 0 24px rgba(51,255,102,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:radial-gradient(ellipse 120% 100% at 50% 0%, #04160a 0%, var(--bg) 60%, #000 100%);
+    min-height:100vh;
+    font-family:'VT323',ui-monospace,monospace;
+    color:var(--ph);
+    text-shadow:var(--glow);
+    font-size:clamp(16px,1.9vw,20px);
+    line-height:1.35;
+    overflow-x:hidden;
+  }
+  /* scanline film over the whole page */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:50;pointer-events:none;
+    background:repeating-linear-gradient(0deg,
+      rgba(0,0,0,.26) 0px, rgba(0,0,0,.26) 1px, transparent 1px, transparent 3px);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:51;pointer-events:none;
+    background:radial-gradient(ellipse 150% 120% at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%);
+  }
+  ::selection{background:var(--ph);color:var(--bg)}
+  a{color:var(--amber)}
+  a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+  header{
+    display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
+    padding:1.1rem clamp(1rem,4vw,2.6rem);
+    border-bottom:1px solid rgba(51,255,102,.25);
+    color:var(--amber);text-shadow:0 0 6px rgba(255,176,0,.5);
+  }
+  header nav{display:flex;gap:1.1rem;flex-wrap:wrap}
+  .banner{padding:1.6rem clamp(1rem,4vw,2.6rem) .4rem;max-width:1200px;margin:0 auto}
+  .banner pre{
+    color:var(--amber);text-shadow:0 0 8px rgba(255,176,0,.5);
+    font-size:clamp(8px,1.9vw,16px);line-height:1.05;overflow-x:auto;
+  }
+  .banner p{color:var(--ph);margin-top:.8rem;max-width:70ch}
+  .banner p b{color:var(--amber);font-weight:normal}
+  .banner .now{
+    display:inline-block;margin-top:.7rem;border:1px solid var(--amber);color:var(--amber);
+    padding:.05rem .8rem;animation:pulse 1.6s steps(2) infinite;
+  }
+  @keyframes pulse{50%{opacity:.45}}
+  @media (prefers-reduced-motion: reduce){ .banner .now{animation:none} }
+
+  .grid{
+    max-width:1200px;margin:1.6rem auto 0;padding:0 clamp(1rem,4vw,2.6rem) 3rem;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.2rem;
+  }
+  .ep{
+    border:1px solid var(--ph-dim);
+    background:rgba(2,20,8,.55);
+    display:flex;flex-direction:column;
+    cursor:pointer;position:relative;
+  }
+  .ep:hover,.ep:focus{border-color:var(--ph);box-shadow:0 0 18px rgba(51,255,102,.25)}
+  .tube{
+    position:relative;aspect-ratio:4/3;overflow:hidden;
+    border-bottom:1px solid var(--ph-dim);
+    background:#000;
+  }
+  .tube .card{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    gap:.2rem;text-align:center;padding:.8rem;
+  }
+  .tube .card .ch{color:var(--amber);font-size:.85em;text-shadow:0 0 6px rgba(255,176,0,.5)}
+  .tube .card .tt{font-size:1.12em;line-height:1.12}
+  .tube canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .18s steps(3)}
+  .ep.snow .tube canvas{opacity:1}
+  .ep.snow .tube .card{visibility:hidden}
+  .meta{padding:.7rem .9rem .9rem;display:flex;flex-direction:column;gap:.15rem}
+  .meta .k{color:var(--amber);font-size:.8em;text-shadow:0 0 6px rgba(255,176,0,.45)}
+  .meta .d{color:var(--ph-dim);text-shadow:none;font-size:.86em}
+  .meta .rt{margin-top:.35rem;color:var(--ph);font-size:.8em}
+
+  .strip{
+    max-width:1200px;margin:0 auto;padding:0 clamp(1rem,4vw,2.6rem) 3rem;
+  }
+  .strip h2{color:var(--amber);text-shadow:0 0 8px rgba(255,176,0,.5);font-weight:normal;font-size:1.2em;margin-bottom:.6rem}
+  .strip pre{
+    border:1px solid var(--ph-dim);padding:1rem 1.2rem;overflow-x:auto;
+    color:var(--ph);line-height:1.5;font-size:.92em;background:rgba(2,20,8,.55);
+  }
+  .strip pre b{color:var(--amber);font-weight:normal}
+
+  footer{
+    border-top:1px solid rgba(51,255,102,.25);
+    padding:1.2rem clamp(1rem,4vw,2.6rem) 2rem;
+    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    color:var(--ph-dim);text-shadow:none;font-size:.9em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <span>DOru.tv ▸ CHANNEL LISTINGS ▸ CH 34</span>
+  <nav aria-label="Primary">
+    <a href="./index.html">[terminal]</a>
+    <a href="./guide.html">[guide]</a>
+    <a href="../index.html">[← Showcase]</a>
+  </nav>
+</header>
+
+<section class="banner">
+  <pre aria-hidden="true">
+ ____   ___                  _
+|  _ \ / _ \ _ __ _   _    | |_ __   __
+| | | | | | | '__| | | |   | __|\ \ / /
+| |_| | |_| | |  | |_| | _ | |_  \ V /
+|____/ \___/|_|   \__,_|(_) \__|  \_/
+  </pre>
+  <h1 style="position:absolute;left:-9999px">DOru.tv channel listings</h1>
+  <p><b>like guru — but made by people who actually DO the things they teach.</b> every episode is a real project, fixed on camera, rollbacks and all. hover (or tap) a set to feel the static; click through from the <a href="./index.html">terminal</a> with the <b>watch</b> command.</p>
+  <span class="now">● NOW TUNING: EP.12 — CRM RESCUE, LIVE</span>
+</section>
+
+<main class="grid" id="grid" aria-label="Episode listings"></main>
+
+<section class="strip" aria-labelledby="sched-h">
+  <h2 id="sched-h">// broadcast schedule — 17 live events / year</h2>
+  <pre>
+<b>TUESDAY 2</b> .......... monthly x12   2nd tuesday 14:00   the meetup
+<b>DORUBASH PRIMAVERA</b> . spring        3-day conference    plant the strategy
+<b>DORUBASH VERANO</b> .... summer        3-day conference    build in public
+<b>DORUBASH INVIERNO</b> .. winter        3-day conference    harvest + retros
+<b>THE VIXXIES</b> ........ annual        awards livestream   receipts win trophies
+<b>VIXX24</b> ............. annual        24h telethon        doers take shifts
+  </pre>
+</section>
+
+<footer>
+  <span>DOru.tv · a vixxiv broadcast · done with you, not for you</span>
+  <span><a href="./index.html">[terminal]</a> <a href="./guide.html">[guide]</a> <a href="../index.html">[← Showcase]</a></span>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var EPISODES = [
+    {ch:'EP.01', tt:'THE UN-GURU PILOT', k:'series premiere', d:'what DOru.tv is, and why every episode keeps its mistakes in the cut.', rt:'22 min'},
+    {ch:'EP.07', tt:'ADS TEARDOWN NIGHT', k:'marketing', d:'three members submit their ad accounts. we fix them live. one of them is ours.', rt:'41 min'},
+    {ch:'EP.12', tt:'CRM RESCUE, LIVE', k:'transformation', d:'a bakery’s customer chaos becomes a working system. two rollbacks included.', rt:'47 min'},
+    {ch:'EP.15', tt:'PROMPTS THAT SHIPPED', k:'ai strategy', d:'forum legends walk through prompts attached to actual invoices.', rt:'33 min'},
+    {ch:'EP.19', tt:'BRAND BEFORE BOTS', k:'branding', d:'why we make clients fix their story before touching a model. receipts shown.', rt:'29 min'},
+    {ch:'EP.23', tt:'THE FAILURE FILES', k:'community special', d:'the year’s most useful faceplants, retold by the people who survived them.', rt:'52 min'},
+    {ch:'EP.26', tt:'SPONSOR CLINIC: VECTORS', k:'sponsor session', d:'a sponsor’s engineers answer everything. sales team not invited.', rt:'38 min'},
+    {ch:'EP.30', tt:'TUESDAY 2: THE MOVIE', k:'event replay', d:'twelve meetups, one supercut — every screen shared, every fix found.', rt:'58 min'},
+    {ch:'EP.34', tt:'VIXX24 HIGHLIGHTS', k:'telethon replay', d:'the 3am hour of the 24h telethon. chaotic. generous. deeply unglamorous.', rt:'44 min'}
+  ];
+
+  var grid = document.getElementById('grid');
+  var noisers = [];
+
+  EPISODES.forEach(function(ep){
+    var el = document.createElement('article');
+    el.className = 'ep';
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label', ep.ch+' '+ep.tt+' — '+ep.d);
+    el.innerHTML =
+      '<div class="tube">'+
+        '<div class="card"><span class="ch">'+ep.ch+' ▸ '+ep.k+'</span><span class="tt">'+ep.tt+'</span></div>'+
+        '<canvas aria-hidden="true"></canvas>'+
+      '</div>'+
+      '<div class="meta">'+
+        '<span class="k">'+ep.ch+' · '+ep.k+'</span>'+
+        '<span class="d">'+ep.d+'</span>'+
+        '<span class="rt">runtime '+ep.rt+' · rec ● live</span>'+
+      '</div>';
+    grid.appendChild(el);
+
+    var canvas = el.querySelector('canvas');
+    var ctx = canvas.getContext('2d');
+    /* tiny noise buffer scaled up = chunky CRT snow */
+    var W = 96, H = 72;
+    canvas.width = W; canvas.height = H;
+    var img = ctx.createImageData(W, H);
+    var on = false, raf = null;
+
+    function frame(){
+      raf = null;
+      if(!on || document.hidden){ if(on) raf = requestAnimationFrame(frame); return; }
+      var d = img.data;
+      for(var i=0;i<d.length;i+=4){
+        var v = (Math.random()*256)|0;
+        d[i] = v*0.25; d[i+1] = v; d[i+2] = v*0.45; d[i+3] = 255;
+      }
+      /* rolling sync bar */
+      var bar = ((performance.now()/12)|0) % H;
+      for(var x=0;x<W;x++){
+        var o = (bar*W+x)*4;
+        d[o]=8; d[o+1]=40; d[o+2]=16;
+      }
+      ctx.putImageData(img,0,0);
+      raf = requestAnimationFrame(frame);
+    }
+    function start(){
+      if(reduced){ /* one still frame of snow, no animation */
+        on = true; el.classList.add('snow');
+        var d = img.data;
+        for(var i=0;i<d.length;i+=4){ var v=(Math.random()*256)|0; d[i]=v*0.25; d[i+1]=v; d[i+2]=v*0.45; d[i+3]=255; }
+        ctx.putImageData(img,0,0);
+        return;
+      }
+      if(on) return;
+      on = true; el.classList.add('snow');
+      if(!raf) raf = requestAnimationFrame(frame);
+    }
+    function stop(){
+      on = false; el.classList.remove('snow');
+      if(raf){ cancelAnimationFrame(raf); raf = null; }
+    }
+    el.addEventListener('pointerenter', start);
+    el.addEventListener('pointerleave', stop);
+    el.addEventListener('focus', start);
+    el.addEventListener('blur', stop);
+    /* touch: tap toggles the static */
+    el.addEventListener('click', function(){
+      if(window.matchMedia('(hover:hover)').matches) return;
+      if(on) stop(); else start();
+    });
+    noisers.push(stop);
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) noisers.forEach(function(s){ s(); });
+  });
+})();
+</script>
+</body>
+</html>

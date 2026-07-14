@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — the arcade · done-with-you, player one</title>
+<meta name="description" content="vixxiv, the done-with-you AI strategy community, reimagined as a synthwave arcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Chakra+Petch:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --magenta:#ff2d95;
+    --cyan:#19e6ff;
+    --violet:#12042b;
+    --violet-2:#2b0a4d;
+    --amber:#ffb347;
+    --ink:#eae6ff;
+    --dim:#9d8fc7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    background:var(--violet);
+    color:var(--ink);
+    font-family:'Chakra Petch',sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  ::selection{background:var(--magenta);color:#fff}
+  a{color:var(--cyan)}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+  /* ---------- canvas scene ---------- */
+  #scene{
+    position:fixed;inset:0;width:100%;height:100%;
+    z-index:0;display:block;
+  }
+  /* ---------- CRT overlay ---------- */
+  .crt{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.16) 2px 4px),
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);
+    mix-blend-mode:multiply;
+  }
+  .crt::after{ /* faint rgb fringe */
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg, rgba(255,0,80,.03) 0 1px, rgba(0,255,255,.03) 1px 2px, rgba(0,0,0,0) 2px 3px);
+  }
+
+  /* ---------- neon type ---------- */
+  .neon-magenta{
+    color:#fff;
+    text-shadow:0 0 2px #fff,0 0 7px var(--magenta),0 0 16px var(--magenta),0 0 34px var(--magenta),0 0 64px rgba(255,45,149,.55);
+  }
+  .neon-cyan{
+    color:#eafcff;
+    text-shadow:0 0 2px #fff,0 0 7px var(--cyan),0 0 16px var(--cyan),0 0 34px rgba(25,230,255,.7),0 0 60px rgba(25,230,255,.4);
+  }
+  .neon-amber{
+    color:#fff6e8;
+    text-shadow:0 0 2px #fff,0 0 7px var(--amber),0 0 18px var(--amber),0 0 40px rgba(255,179,71,.5);
+  }
+  .tube{font-family:'Monoton',cursive;font-weight:400;letter-spacing:.04em}
+
+  @keyframes flick{
+    0%,92%,96%,100%{opacity:1}
+    93%,95%{opacity:.35;text-shadow:none}
+  }
+  .flicker{animation:flick 7s infinite steps(1)}
+  @keyframes blinkStep{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .blink{animation:blinkStep 1.1s infinite}
+  @media (prefers-reduced-motion: reduce){
+    .flicker,.blink{animation:none !important;opacity:1 !important}
+  }
+
+  /* ---------- coin gate ---------- */
+  #coinGate{
+    position:fixed;inset:0;z-index:20;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;
+    background:radial-gradient(ellipse at 50% 40%, #23063f 0%, #0a0118 70%);
+    border:0;width:100%;cursor:pointer;color:var(--ink);
+    font-family:'Chakra Petch',sans-serif;
+    transition:opacity .8s cubic-bezier(0.16,1,0.3,1), visibility .8s;
+    padding:1rem;
+  }
+  #coinGate.open{opacity:0;visibility:hidden;pointer-events:none}
+  #coinGate .logo{font-size:clamp(3rem,10vw,7.5rem);line-height:1}
+  #coinGate .tag{letter-spacing:.5em;text-transform:uppercase;font-size:clamp(.6rem,1.6vw,.85rem);color:var(--dim)}
+  #coinGate .insert{font-size:clamp(1rem,3vw,1.6rem);letter-spacing:.35em;text-transform:uppercase}
+  .slot{
+    width:70px;height:110px;border:2px solid var(--cyan);border-radius:10px;position:relative;
+    box-shadow:0 0 14px rgba(25,230,255,.5), inset 0 0 14px rgba(25,230,255,.25);
+  }
+  .slot::before{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:8px;height:56px;border-radius:4px;background:#050011;
+    box-shadow:inset 0 0 6px #000, 0 0 8px rgba(25,230,255,.6);
+  }
+  .coin{
+    position:absolute;left:50%;top:-56px;transform:translateX(-50%);
+    width:44px;height:44px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--amber) 55%, #b76e14);
+    box-shadow:0 0 16px rgba(255,179,71,.8);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#5c3200;font-size:.7rem;letter-spacing:.05em;
+  }
+  @keyframes coinDrop{
+    0%{top:-56px;transform:translateX(-50%) rotateY(0)}
+    60%{transform:translateX(-50%) rotateY(540deg) scaleX(1)}
+    100%{top:34px;transform:translateX(-50%) rotateY(900deg) scaleX(.18);opacity:0}
+  }
+  #coinGate.inserting .coin{animation:coinDrop .7s cubic-bezier(.5,0,.9,.4) forwards}
+  @media (prefers-reduced-motion: reduce){
+    #coinGate{transition:opacity .2s}
+    #coinGate.inserting .coin{animation:none;opacity:0}
+  }
+
+  /* ---------- layout ---------- */
+  main{position:relative;z-index:2}
+  header.nav{
+    position:fixed;top:0;left:0;right:0;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.9rem 1.4rem;gap:1rem;
+    background:linear-gradient(180deg, rgba(10,1,24,.85), rgba(10,1,24,0));
+  }
+  .nav .wordmark{font-family:'Monoton',cursive;font-size:1.5rem;text-decoration:none}
+  .nav nav{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap}
+  .nav a.link{
+    color:var(--ink);text-decoration:none;text-transform:uppercase;
+    letter-spacing:.25em;font-size:.72rem;padding:.35rem 0;
+    border-bottom:1px solid transparent;transition:all .3s cubic-bezier(0.16,1,0.3,1);
+  }
+  .nav a.link:hover{color:var(--cyan);text-shadow:0 0 8px var(--cyan);border-bottom-color:var(--cyan)}
+  #muteBtn{
+    background:none;border:1px solid var(--dim);color:var(--dim);border-radius:6px;
+    font-family:inherit;font-size:.68rem;letter-spacing:.2em;padding:.4rem .7rem;cursor:pointer;
+    text-transform:uppercase;transition:all .3s;
+  }
+  #muteBtn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  section{position:relative;padding:0 clamp(1.2rem,6vw,5rem)}
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;gap:1.6rem;padding-top:5rem;
+  }
+  .hero h1{font-size:clamp(3.2rem,12vw,9rem);line-height:1}
+  .hero .sub{
+    font-size:clamp(.8rem,2.2vw,1.05rem);letter-spacing:.45em;text-transform:uppercase;color:var(--dim);
+    max-width:34ch;line-height:2;
+  }
+  .hero .press{margin-top:2.5rem;font-size:.8rem;letter-spacing:.35em;text-transform:uppercase}
+  .hero .press a{color:var(--ink);text-decoration:none;border:1.5px solid var(--magenta);padding:1rem 2.2rem;border-radius:4px;
+    box-shadow:0 0 18px rgba(255,45,149,.45), inset 0 0 18px rgba(255,45,149,.15);
+    transition:all .35s cubic-bezier(0.16,1,0.3,1);display:inline-block}
+  .hero .press a:hover{box-shadow:0 0 34px rgba(255,45,149,.8), inset 0 0 26px rgba(255,45,149,.3);transform:translateY(-3px)}
+
+  .panel{
+    max-width:1060px;margin:0 auto;
+    background:linear-gradient(160deg, rgba(18,4,43,.88), rgba(43,10,77,.72));
+    border:1px solid rgba(25,230,255,.28);
+    border-radius:14px;
+    box-shadow:0 0 34px rgba(25,230,255,.12), inset 0 0 60px rgba(255,45,149,.05);
+    padding:clamp(1.4rem,4vw,3.2rem);
+    backdrop-filter:blur(3px);
+  }
+  .band{padding-top:14vh;padding-bottom:14vh}
+  h2.title{font-size:clamp(1.6rem,4.5vw,2.8rem);margin-bottom:.6rem}
+  .kicker{letter-spacing:.5em;text-transform:uppercase;font-size:.68rem;color:var(--cyan);margin-bottom:1.1rem}
+  p.lede{color:var(--ink);max-width:62ch;line-height:1.85;font-weight:300;font-size:1.02rem}
+  p.lede strong{color:#fff;font-weight:600}
+
+  /* high scores */
+  table.scores{width:100%;border-collapse:collapse;margin-top:1.8rem;font-variant-numeric:tabular-nums}
+  .scores caption{text-align:left;letter-spacing:.4em;color:var(--dim);font-size:.68rem;text-transform:uppercase;padding-bottom:.9rem}
+  .scores th{
+    text-align:left;font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);
+    padding:.55rem .6rem;border-bottom:1px solid rgba(25,230,255,.35);font-weight:600;
+  }
+  .scores td{
+    padding:.72rem .6rem;font-size:clamp(.72rem,1.8vw,.95rem);letter-spacing:.06em;
+    border-bottom:1px dashed rgba(157,143,199,.25);
+    transition:all .25s;
+  }
+  .scores td.ini{font-weight:700;color:var(--amber);letter-spacing:.3em}
+  .scores td.num{text-align:right;color:var(--cyan)}
+  .scores tbody tr:hover td{background:rgba(255,45,149,.08);text-shadow:0 0 8px rgba(255,45,149,.7)}
+  .scores .rank{color:var(--magenta);font-weight:700}
+  .scores .ach{color:var(--ink)}
+
+  /* attract mode / events marquee */
+  .attract{overflow:hidden;border-block:1px solid rgba(255,45,149,.4);padding:1.1rem 0;margin-top:3rem}
+  .attract .strip{display:flex;gap:4rem;width:max-content;animation:marquee 26s linear infinite}
+  .attract span{white-space:nowrap;letter-spacing:.35em;text-transform:uppercase;font-size:.78rem}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){
+    .attract .strip{animation:none;flex-wrap:wrap;width:auto;gap:1.2rem 2.4rem}
+  }
+
+  /* cabinets grid */
+  .cabinets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.4rem;margin-top:2rem}
+  .cab{
+    border:1px solid rgba(255,45,149,.4);border-radius:12px;padding:1.5rem 1.3rem 1.6rem;
+    background:linear-gradient(180deg, rgba(43,10,77,.6), rgba(10,1,24,.85));
+    transition:transform .4s cubic-bezier(0.16,1,0.3,1), box-shadow .4s;
+    position:relative;overflow:hidden;
+  }
+  .cab::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(25,230,255,.09) 50%,transparent 70%);transform:translateX(-110%);transition:transform .8s}
+  .cab:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(255,45,149,.28)}
+  .cab:hover::before{transform:translateX(110%)}
+  .cab h3{font-size:1rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:.7rem}
+  .cab p{font-size:.85rem;line-height:1.7;color:var(--dim);font-weight:300}
+  .cab .marq{font-family:'Monoton',cursive;font-size:1.5rem;margin-bottom:.9rem}
+
+  footer{
+    position:relative;z-index:2;text-align:center;padding:3.5rem 1.5rem 4rem;
+    color:var(--dim);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;line-height:2.4;
+  }
+  footer a{color:var(--cyan);text-decoration:none}
+  footer a:hover{text-shadow:0 0 10px var(--cyan)}
+
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(0.16,1,0.3,1), transform .9s cubic-bezier(0.16,1,0.3,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  @media (max-width:600px){
+    .nav nav{gap:.8rem}
+    .nav a.link{letter-spacing:.15em;font-size:.62rem}
+    .nav .wordmark{font-size:1.15rem}
+    .scores th:nth-child(4),.scores td:nth-child(4){display:none}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+
+<button id="coinGate" aria-label="Insert coin and enter the vixxiv arcade">
+  <div class="logo tube neon-magenta flicker">vixxiv</div>
+  <div class="tag">AI strategy · digital transformation · done with you</div>
+  <div class="slot" aria-hidden="true"><div class="coin">25¢</div></div>
+  <div class="insert neon-cyan blink">insert coin</div>
+  <div class="tag" style="letter-spacing:.3em">press any key · tap anywhere · 1 credit = free forever</div>
+</button>
+
+<header class="nav">
+  <a class="wordmark neon-magenta" href="./index.html" aria-label="vixxiv arcade home">vixxiv</a>
+  <nav aria-label="Main">
+    <a class="link" href="./arcade.html">Level Select</a>
+    <a class="link" href="./guide.html">How It Was Built</a>
+    <a class="link" href="../index.html">← Showcase</a>
+    <button id="muteBtn" aria-label="Toggle sound" aria-pressed="false">Sound: Off</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-label="Intro">
+    <p class="kicker neon-cyan" style="margin:0">Now entering the community</p>
+    <h1 class="tube neon-magenta flicker">vixxiv</h1>
+    <p class="sub">The done-with-you arcade for businesses not ready to hire an agency — run by people who actually play the game.</p>
+    <p class="press"><a href="./arcade.html">▶ Press Start — choose your level</a></p>
+  </section>
+
+  <section class="band" aria-label="About the community">
+    <div class="panel reveal">
+      <p class="kicker">Player briefing</p>
+      <h2 class="title tube neon-cyan">No gurus in this cabinet</h2>
+      <p class="lede">Most agencies want your quarters and your controller. <strong>vixxiv hands you the joystick.</strong> We're an AI strategy, digital transformation, branding and marketing crew — but our soul is a community where we do the work <strong>with</strong> you, level by level, until you can beat the boss on your own. DOru.tv, the vixxiv podcast, an active forum, and seventeen live events a year keep your combo meter running.</p>
+      <div class="attract" aria-label="Annual events ticker">
+        <div class="strip">
+          <span class="neon-magenta">Tuesday 2 — every 2nd Tuesday, 2pm</span>
+          <span class="neon-cyan">DOruBash Primavera</span>
+          <span class="neon-amber">DOruBash Verano</span>
+          <span class="neon-cyan">DOruBash Invierno</span>
+          <span class="neon-magenta">The vixxies — annual awards livestream</span>
+          <span class="neon-amber">vixx24 — 24-hour telethon</span>
+          <span class="neon-magenta">Tuesday 2 — every 2nd Tuesday, 2pm</span>
+          <span class="neon-cyan">DOruBash Primavera</span>
+          <span class="neon-amber">DOruBash Verano</span>
+          <span class="neon-cyan">DOruBash Invierno</span>
+          <span class="neon-magenta">The vixxies — annual awards livestream</span>
+          <span class="neon-amber">vixx24 — 24-hour telethon</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Community high scores">
+    <div class="panel reveal">
+      <p class="kicker">Community leaderboard</p>
+      <h2 class="title tube neon-amber">High Scores</h2>
+      <p class="lede">Real wins from real members. Every score on this board was earned done-with-you — nobody bought their way to the top.</p>
+      <table class="scores">
+        <caption>Today's top doers · resets never</caption>
+        <thead>
+          <tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Achievement unlocked</th><th scope="col">Level</th><th scope="col">Score</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="rank">1st</td><td class="ini">MAR</td><td class="ach">Shipped first AI-assisted client workflow</td><td>Co-op Mode</td><td class="num" data-count="74250">74,250</td></tr>
+          <tr><td class="rank">2nd</td><td class="ini">DEV</td><td class="ach">Rebranded solo studio during a DOruBash sprint</td><td>Player One</td><td class="num" data-count="68900">68,900</td></tr>
+          <tr><td class="rank">3rd</td><td class="ini">LUZ</td><td class="ach">Cut proposal time from 3 days to 3 hours</td><td>Co-op Mode</td><td class="num" data-count="61480">61,480</td></tr>
+          <tr><td class="rank">4th</td><td class="ini">KAI</td><td class="ach">First 1,000 podcast downloads — launched at Tuesday 2</td><td>Player One</td><td class="num" data-count="55020">55,020</td></tr>
+          <tr><td class="rank">5th</td><td class="ini">RIO</td><td class="ach">Raised $12k for the vixx24 telethon</td><td>Boss Mode</td><td class="num" data-count="48770">48,770</td></tr>
+          <tr><td class="rank">6th</td><td class="ini">ANA</td><td class="ach">Automated onboarding — 14 hours back per week</td><td>Co-op Mode</td><td class="num" data-count="42310">42,310</td></tr>
+          <tr><td class="rank">7th</td><td class="ini">TOM</td><td class="ach">Won a vixxie for Best Community Comeback</td><td>Player One</td><td class="num" data-count="37660">37,660</td></tr>
+          <tr><td class="rank">8th</td><td class="ini">YOU</td><td class="ach">This seat is open. Insert coin.</td><td>—</td><td class="num" data-count="0">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band" aria-label="What's in the arcade">
+    <div class="panel reveal">
+      <p class="kicker">The cabinets</p>
+      <h2 class="title tube neon-magenta">Pick a machine</h2>
+      <div class="cabinets">
+        <article class="cab">
+          <div class="marq neon-cyan">DOru.tv</div>
+          <h3>Video, no gurus</h3>
+          <p>Like guru — but made by people who actually DO the things they teach. Screen-share honesty, real builds, real budgets.</p>
+        </article>
+        <article class="cab">
+          <div class="marq neon-magenta">Podcast</div>
+          <h3>The vixxiv podcast</h3>
+          <p>Doers talking shop. Strategy, brand, AI in production — recorded like a co-op run, not a keynote.</p>
+        </article>
+        <article class="cab">
+          <div class="marq neon-amber">Forum</div>
+          <h3>Blog + forum</h3>
+          <p>The always-on cabinet. Post your blocker before lunch, ship the fix before close. Active daily.</p>
+        </article>
+        <article class="cab">
+          <div class="marq neon-cyan">Sponsors</div>
+          <h3>SaaS &amp; AI allies</h3>
+          <p>Our sponsors don't run ads — they run workshops. Tools that teach inside the community they back.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Call to action" style="padding-bottom:20vh">
+    <div class="panel reveal" style="text-align:center">
+      <h2 class="title tube neon-cyan">Continue?</h2>
+      <p class="lede" style="margin:0 auto 2rem">9… 8… 7… Your business doesn't need another agency holding the controller. It needs a crew shouting directions from the same couch.</p>
+      <p class="press" style="margin:0"><a href="./arcade.html">Choose your player level →</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · VI XX IV · done with you, not for you</p>
+  <p><a href="./arcade.html">Level Select</a> · <a href="./guide.html">Build Guide</a> · <a href="../index.html">← Showcase</a></p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- audio (synth bleeps, opt-in) ---------------- */
+  var audioOn = false, actx = null;
+  function beep(freq, dur, type, vol){
+    if(!audioOn) return;
+    try{
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.06, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + (dur || 0.15));
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + (dur || 0.15) + 0.02);
+    }catch(e){}
+  }
+  var muteBtn = document.getElementById('muteBtn');
+  muteBtn.addEventListener('click', function(){
+    audioOn = !audioOn;
+    muteBtn.textContent = audioOn ? 'Sound: On' : 'Sound: Off';
+    muteBtn.setAttribute('aria-pressed', String(audioOn));
+    if(audioOn){ beep(880, .08); }
+  });
+
+  /* ---------------- coin gate ---------------- */
+  var gate = document.getElementById('coinGate');
+  var opened = false;
+  function openGate(){
+    if(opened) return; opened = true;
+    beep(1046, .09); setTimeout(function(){ beep(1568, .18); }, 90);
+    if(reduced){ gate.classList.add('open'); }
+    else{
+      gate.classList.add('inserting');
+      setTimeout(function(){ gate.classList.add('open'); }, 620);
+    }
+    setTimeout(function(){ gate.setAttribute('hidden',''); }, 1500);
+  }
+  gate.addEventListener('click', openGate);
+  window.addEventListener('keydown', function(e){
+    if(!opened && e.key !== 'Tab'){ openGate(); }
+  });
+
+  /* ---------------- canvas synthwave scene ---------------- */
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var mouseX = 0.5, targetMouseX = 0.5;
+  var t = 0, rafId = null, running = false;
+  var stars = [];
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = [];
+    for(var i = 0; i < 90; i++){
+      stars.push({x: Math.random(), y: Math.random() * 0.5, r: Math.random() * 1.4 + 0.3, tw: Math.random() * Math.PI * 2});
+    }
+    if(reduced) draw(0);
+  }
+
+  function draw(time){
+    var horizon = H * 0.56;
+    var cx = W * 0.5 + (mouseX - 0.5) * 40;
+
+    /* sky */
+    var sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#0a0118');
+    sky.addColorStop(0.6, '#1c0536');
+    sky.addColorStop(1, '#3d0d5e');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, horizon + 1);
+
+    /* stars */
+    ctx.save();
+    for(var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var a = 0.35 + 0.65 * Math.abs(Math.sin(s.tw + time * 0.0012));
+      ctx.globalAlpha = a * 0.8;
+      ctx.fillStyle = '#cfe8ff';
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    /* sun glow halo */
+    var sunR = Math.min(W, H) * 0.24;
+    var sunY = horizon - sunR * 0.25;
+    var halo = ctx.createRadialGradient(cx, sunY, sunR * 0.2, cx, sunY, sunR * 2.4);
+    halo.addColorStop(0, 'rgba(255,90,60,0.5)');
+    halo.addColorStop(0.4, 'rgba(255,45,149,0.22)');
+    halo.addColorStop(1, 'rgba(255,45,149,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - sunR * 2.6, sunY - sunR * 2.6, sunR * 5.2, sunR * 2.6 + (horizon - (sunY - sunR * 2.6)));
+
+    /* banded sun (clipped at horizon) */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, horizon);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.arc(cx, sunY, sunR, 0, Math.PI * 2);
+    ctx.clip();
+    var sg = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
+    sg.addColorStop(0, '#ffd23f');
+    sg.addColorStop(0.35, '#ff8c42');
+    sg.addColorStop(0.7, '#ff2d95');
+    sg.addColorStop(1, '#d4127e');
+    ctx.fillStyle = sg;
+    ctx.fillRect(cx - sunR, sunY - sunR, sunR * 2, sunR * 2);
+    /* horizontal gap bands, widening toward bottom, drifting slowly */
+    ctx.fillStyle = '#12042b';
+    var bandShift = reduced ? 0 : (time * 0.008) % 26;
+    for(var b = 0; b < 9; b++){
+      var by = sunY - sunR * 0.05 + b * (sunR * 0.13) + bandShift * 0.5;
+      var bh = 2 + b * 1.7;
+      ctx.fillRect(cx - sunR, by, sunR * 2, bh);
+    }
+    ctx.restore();
+
+    /* ground */
+    var gnd = ctx.createLinearGradient(0, horizon, 0, H);
+    gnd.addColorStop(0, '#1c063a');
+    gnd.addColorStop(1, '#0a0118');
+    ctx.fillStyle = gnd;
+    ctx.fillRect(0, horizon, W, H - horizon);
+
+    /* grid */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, horizon, W, H - horizon);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(25,230,255,0.75)';
+    ctx.shadowColor = '#19e6ff';
+    ctx.shadowBlur = 6;
+    ctx.lineWidth = 1.2;
+
+    /* horizontal lines: perspective rows scrolling toward viewer */
+    var speed = reduced ? 0 : time * 0.0006;
+    var rows = 22;
+    for(var r = 0; r < rows; r++){
+      var z = r + 1 - (speed % 1);
+      var p = 1 / (z * 0.28 + 0.12);       /* perspective factor */
+      var y = horizon + (H - horizon) * (1 - Math.min(p, 1));
+      /* invert: near rows lower */
+      y = horizon + (H - horizon) * (1 / z) * 1.15;
+      if(y > H + 4 || y < horizon) continue;
+      var fade = Math.max(0, Math.min(1, (y - horizon) / (H - horizon)));
+      ctx.globalAlpha = 0.15 + fade * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+    /* vertical lines converging on vanishing point */
+    ctx.globalAlpha = 0.55;
+    var lanes = 17;
+    var spreadBottom = W * 1.6;
+    for(var v = 0; v <= lanes; v++){
+      var f = v / lanes - 0.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, horizon);
+      ctx.lineTo(cx + f * spreadBottom * 2, H + 30);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* horizon glow line */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,45,149,0.9)';
+    ctx.shadowColor = '#ff2d95';
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon);
+    ctx.lineTo(W, horizon);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop(time){
+    rafId = requestAnimationFrame(loop);
+    mouseX += (targetMouseX - mouseX) * 0.06;
+    t = time;
+    draw(time);
+  }
+  function start(){
+    if(running || reduced) return;
+    running = true;
+    rafId = requestAnimationFrame(loop);
+  }
+  function stop(){
+    running = false;
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', function(e){
+    targetMouseX = e.clientX / Math.max(1, window.innerWidth);
+  }, {passive:true});
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) stop(); else start();
+  });
+
+  resize();
+  if(reduced){ draw(0); } else { start(); }
+
+  /* ---------------- reveals + score count-up ---------------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  var counted = false;
+  function countScores(){
+    if(counted) return; counted = true;
+    var cells = document.querySelectorAll('.scores td.num');
+    cells.forEach(function(cell){
+      var target = parseInt(cell.getAttribute('data-count'), 10) || 0;
+      if(reduced || target === 0){ cell.textContent = target.toLocaleString(); return; }
+      var startT = null;
+      function step(ts){
+        if(startT === null) startT = ts;
+        var k = Math.min(1, (ts - startT) / 1200);
+        var eased = 1 - Math.pow(1 - k, 3);
+        cell.textContent = Math.round(target * eased).toLocaleString();
+        if(k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('in');
+          if(en.target.querySelector('.scores')) countScores();
+          io.unobserve(en.target);
+        }
+      });
+    }, {threshold: 0.18});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+    countScores();
+  }
+
+  /* hover bleeps on cabinets */
+  document.querySelectorAll('.cab').forEach(function(cab, i){
+    cab.addEventListener('pointerenter', function(){ beep(440 + i * 110, .07, 'triangle', .04); });
+  });
+})();
+</script>
+</body>
+</html>

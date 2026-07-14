@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vixxiv — field notes · how the growing site was built</title>
+<meta name="description" content="Build methodology for the vixxiv organic-growth concept: recursive branching on 2D canvas, scroll-linked growth, bloom-triggered content reveals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Cabin:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f2e3; --paper-2:#efe8d3; --forest:#1e3a26; --moss:#4d7a52;
+    --chloro:#5da03f; --bright:#79c352; --ink:#22331f; --soft:#5d6b52;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--paper);color:var(--ink);font-family:'Cabin',sans-serif;overflow-x:hidden}
+  ::selection{background:var(--chloro);color:#fff}
+  :focus-visible{outline:2px solid var(--chloro);outline-offset:3px}
+  h1,h2,h3{font-family:'Fraunces',serif}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.35;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.38 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+  header.nav{
+    position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;
+    padding:1.1rem clamp(1.2rem,4vw,2.6rem);
+    background:linear-gradient(180deg, rgba(247,242,227,.96), rgba(247,242,227,.85));
+    border-bottom:1px solid rgba(77,122,82,.18);backdrop-filter:blur(6px);
+  }
+  .wordmark{font-family:'Fraunces',serif;font-weight:600;font-size:1.45rem;color:var(--forest);text-decoration:none;display:flex;align-items:center;gap:.5rem}
+  .wordmark svg{width:22px;height:22px}
+  nav.links{display:flex;gap:clamp(.9rem,3vw,2rem);flex-wrap:wrap}
+  nav.links a{
+    color:var(--forest);text-decoration:none;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+    border-bottom:2px solid transparent;padding-bottom:.15rem;transition:all .4s cubic-bezier(0.16,1,0.3,1);
+  }
+  nav.links a:hover{border-bottom-color:var(--chloro);color:var(--chloro)}
+
+  main{position:relative;z-index:2;max-width:780px;margin:0 auto;padding:4.5rem clamp(1.2rem,4vw,3rem) 5rem}
+  .kicker{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;font-weight:600;color:var(--moss);display:block;margin-bottom:1rem}
+  h1{font-size:clamp(2.3rem,6.5vw,4.2rem);font-weight:300;line-height:1.1;color:var(--forest);margin-bottom:1.2rem}
+  h1 em{font-style:italic;color:var(--chloro)}
+  .lede{color:var(--soft);line-height:2;font-size:1.05rem}
+  .lede strong{color:var(--forest)}
+
+  section.leaf{
+    margin-top:3.2rem;background:rgba(255,252,242,.85);border:1px solid rgba(77,122,82,.3);
+    border-radius:4px 22px 4px 22px;padding:clamp(1.4rem,4vw,2.4rem);
+    box-shadow:0 10px 30px rgba(30,58,38,.07);
+  }
+  section.leaf h2{font-size:1.5rem;font-weight:400;color:var(--forest);margin-bottom:1rem}
+  section.leaf h2 .n{
+    display:block;font-size:.66rem;letter-spacing:.4em;text-transform:uppercase;color:var(--chloro);
+    font-family:'Cabin',sans-serif;font-weight:600;margin-bottom:.5rem;
+  }
+  section.leaf p{color:var(--soft);line-height:1.95;font-size:.96rem;margin-bottom:1rem}
+  section.leaf p strong{color:var(--forest)}
+  code{
+    font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:.82em;
+    background:rgba(93,160,63,.12);border:1px solid rgba(93,160,63,.25);
+    padding:.1em .4em;border-radius:5px;color:#2c5a1f;
+  }
+  pre{
+    background:#1e3a26;border-radius:14px;padding:1.2rem 1.3rem;overflow-x:auto;margin:1.2rem 0;
+  }
+  pre code{background:none;border:0;padding:0;color:#cfe8b8;font-size:.78rem;line-height:1.75}
+  ul.notes{list-style:none}
+  ul.notes li{
+    color:var(--soft);font-size:.94rem;line-height:1.85;padding:.55rem 0 .55rem 1.8rem;position:relative;
+    border-bottom:1px dashed rgba(77,122,82,.3);
+  }
+  ul.notes li::before{
+    content:"";position:absolute;left:0;top:.95em;width:12px;height:12px;
+    background:radial-gradient(circle at 35% 35%, var(--bright), var(--chloro));
+    border-radius:50% 0 50% 50%;transform:rotate(-45deg);
+  }
+  ul.notes li strong{color:var(--forest)}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin-top:1.2rem}
+  .sw{border-radius:12px;overflow:hidden;border:1px solid rgba(77,122,82,.35)}
+  .sw .chip{height:66px}
+  .sw .meta{padding:.65rem .8rem;background:#fffcf2}
+  .sw .meta b{display:block;font-size:.78rem;font-weight:600;color:var(--forest)}
+  .sw .meta span{font-size:.72rem;color:var(--soft);font-family:ui-monospace,Consolas,monospace}
+
+  footer{
+    position:relative;z-index:2;padding:3rem 1.5rem 4rem;text-align:center;color:var(--soft);
+    font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;line-height:2.6;
+  }
+  footer a{color:var(--forest);text-decoration:none;border-bottom:1px solid rgba(77,122,82,.4)}
+  footer a:hover{color:var(--chloro);border-bottom-color:var(--chloro)}
+  @media (max-width:700px){ nav.links a{font-size:.7rem;letter-spacing:.08em} }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="wordmark" href="./index.html" aria-label="vixxiv home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M12 9C12 5 9 3 5 3c0 5 3 7 7 6zm0 4c0-4 3-6 7-6 0 5-3 7-7 6z" fill="none" stroke="#1e3a26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    vixxiv
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="./index.html">Grow With Us</a>
+    <a href="./community.html">The Garden</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main id="main">
+  <span class="kicker">Field notes · site 13</span>
+  <h1>How to grow <em>a website</em></h1>
+  <p class="lede">The brand promise — <strong>done-with-you growth over done-for-you dependency</strong> — became the site's literal mechanic: nothing on the page exists until you scroll it into existence. A generative vine grows down the document, and each chapter blooms only when a branch reaches it. These are the gardener's notes.</p>
+
+  <section class="leaf">
+    <h2><span class="n">01 · Concept</span>The reader is the sunlight</h2>
+    <p>Done-for-you agencies hand over finished plants and keep the roots. vixxiv teaches you to grow your own. So the site refuses to be "finished" on load — <strong>your scroll is the growth input.</strong> Stop scrolling, and growth pauses exactly where you are. The metaphor holds all the way down: chapters are named seed → soil → cultivars → seasons → canopy, and the final section reveals the trick: the vine you grew <em>is</em> the community.</p>
+  </section>
+
+  <section class="leaf">
+    <h2><span class="n">02 · The algorithm</span>Recursive branching on 2D canvas</h2>
+    <p>The vine is a pre-generated skeleton of ~1,500 short line segments in <strong>document coordinates</strong>, produced by a recursive branch function (a stochastic space-colonization cousin of an L-system, depth 3):</p>
+    <pre><code>function branch(x, y, angle, len, depth, t0, tSpan){
+  steps = len / 16
+  for each step:
+    angle += (random() - .5) * 0.42        // organic wobble
+    push segment {x1,y1,x2,y2, w: depth,   // width tapers with depth
+                  t: t0 + tSpan * i/steps} // birth time along growth
+    maybe push leaf at this node
+    at 45% and 100% of length:
+      branch(x, y, angle ± (0.55..1.05),
+             len * 0.42..0.62, depth-1, t, tSpan * 0.55)
+}</code></pre>
+    <p>The trunk meanders down the full document height with two superimposed sine waves (<code>sin(y·0.0035)</code> + <code>sin(y·0.0011)</code>), sprouting a side branch every 150–280px. Every segment and leaf carries a normalized birth time <code>t ∈ [0,1]</code> mapped to its document depth — that single number is the whole growth system.</p>
+  </section>
+
+  <section class="leaf">
+    <h2><span class="n">03 · Growth</span>Scroll as time, lerp as sap</h2>
+    <ul class="notes">
+      <li><strong>Progress:</strong> <code>target = scrollY / (docHeight − viewport) + 0.12</code> — growth stays slightly ahead of the reader, and it's monotonic (<code>max()</code>-latched): plants don't ungrow when you scroll back up.</li>
+      <li><strong>Easing:</strong> actual progress chases the target with a lerp of <code>0.045</code> per frame — sap rising, not a scrubbed video.</li>
+      <li><strong>Sprouting segments</strong> draw partially: the segment endpoint interpolates by <code>k = (progress − t)/0.015</code>, so every twig visibly extends rather than popping in.</li>
+      <li><strong>Leaves unfurl</strong> with a springy overshoot ease (<code>1 + 1.4(1−k)² sin(kπ)</code>) — the little bounce of a leaf snapping open.</li>
+      <li><strong>Culling:</strong> only segments within viewport ± 120px are drawn each frame; the canvas is fixed-position and translated by <code>−scrollY</code>, so document-space geometry renders in screen space for free.</li>
+    </ul>
+  </section>
+
+  <section class="leaf">
+    <h2><span class="n">04 · Blooms</span>Content anchored to branches</h2>
+    <p>Each chapter carries a <code>data-bloom</code> attribute. On every frame the loop compares growth progress against the section's own normalized depth (<code>(offsetTop − 0.35·viewport) / span</code>). When the vine arrives, the section gains <code>.bloomed</code>: the text bed rises 28px into place on a <code>cubic-bezier(0.16,1,0.3,1)</code> and its inline-SVG bud icon scales from 0 while rotating 90° — <strong>the label literally blooms.</strong> No IntersectionObserver here; the vine itself is the observer.</p>
+  </section>
+
+  <section class="leaf">
+    <h2><span class="n">05 · Type &amp; texture</span>Botanical print, not app</h2>
+    <p><strong>Fraunces</strong> (an old-style serif with soft, wonky terminals — variable optical size 9–144) carries headlines and the italic accents; <strong>Cabin</strong>, a humanist sans, does the body work. The paper is a warm cream with an SVG <code>feTurbulence</code> grain at 35% opacity — pulp, not pixels. Every icon (buds, sprouts, the wordmark leaf) is hand-drawn inline SVG in the same 1.4–1.6px stroke, so illustration and canvas share one line quality.</p>
+  </section>
+
+  <section class="leaf">
+    <h2><span class="n">06 · Palette</span>Chlorophyll on cream</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#f7f2e3"></div><div class="meta"><b>Cream paper</b><span>#f7f2e3</span></div></div>
+      <div class="sw"><div class="chip" style="background:#1e3a26"></div><div class="meta"><b>Deep forest</b><span>#1e3a26</span></div></div>
+      <div class="sw"><div class="chip" style="background:#4d7a52"></div><div class="meta"><b>Moss</b><span>#4d7a52</span></div></div>
+      <div class="sw"><div class="chip" style="background:#5da03f"></div><div class="meta"><b>Chlorophyll</b><span>#5da03f</span></div></div>
+      <div class="sw"><div class="chip" style="background:#79c352"></div><div class="meta"><b>New leaf</b><span>#79c352</span></div></div>
+      <div class="sw"><div class="chip" style="background:#8a6d47"></div><div class="meta"><b>Soil</b><span>#8a6d47</span></div></div>
+    </div>
+  </section>
+
+  <section class="leaf">
+    <h2><span class="n">07 · Performance &amp; access</span>A garden that doesn't wilt</h2>
+    <ul class="notes">
+      <li>Geometry is generated <strong>once</strong> per resize, never per frame; frames only draw, and only when progress actually changed (dirty-flag rendering).</li>
+      <li><code>devicePixelRatio</code> capped at 2; RAF loop suspends on <code>visibilitychange</code>.</li>
+      <li><code>prefers-reduced-motion</code>: the vine renders fully grown as a static botanical illustration, all chapters pre-bloomed, sway and unfurl animations disabled — the page is a finished print instead of a time-lapse.</li>
+      <li>No JS? The canvas stays empty but every chapter's text is real HTML in source order — fully readable.</li>
+      <li>Landmarks, focus-visible rings in chlorophyll, and forest-on-cream body text at ~9:1 contrast. The garden page's stage filter is a proper <code>aria-pressed</code> button group.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>vixxiv · grown together since seed · done with you, not for you</p>
+  <p><a href="./index.html">Grow With Us</a> · <a href="./community.html">The Garden</a> · <a href="../index.html">← Showcase</a></p>
+</footer>
+</body>
+</html>

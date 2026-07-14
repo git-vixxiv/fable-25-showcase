@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Vaporwave Plaza (site 16)</title>
+<meta name="description" content="How the DOruBash Verano dreamplaza was built: Three.js, canvas textures, shader sun, and vaporwave design decisions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Noto+Sans+JP:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#2b1055; --sky-mid:#7a2a8f; --sky-pink:#ff6ea9; --sky-orange:#ffb36b;
+    --teal:#19e3c2; --lavender:#c9a5ec; --ink:#1c0b33; --paper:#fff4fb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Noto Sans JP',sans-serif;color:var(--paper);
+    background:linear-gradient(180deg,var(--sky-top),#3a1560 40%,#1c0b33);
+    background-attachment:fixed;min-height:100vh;overflow-x:hidden;
+  }
+  ::selection{background:var(--teal);color:var(--ink)}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+  header{display:flex;justify-content:space-between;align-items:center;padding:1.4rem clamp(1.2rem,4vw,3rem)}
+  .wordmark{font-family:'Bodoni Moda',serif;font-size:1.5rem;font-weight:700;letter-spacing:.14em;text-decoration:none}
+  .wordmark small{display:block;font-size:.55rem;font-weight:300;letter-spacing:.5em;color:var(--lavender)}
+  nav{display:flex;gap:clamp(.8rem,2.5vw,1.8rem);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+  nav a{text-decoration:none;border-bottom:1px solid transparent;padding:.35rem 0;transition:all .4s cubic-bezier(.16,1,.3,1)}
+  nav a:hover{border-color:var(--teal);color:var(--teal)}
+
+  main{max-width:880px;margin:0 auto;padding:clamp(2rem,6vh,4rem) clamp(1.2rem,5vw,2.5rem) 5rem}
+  .kanji{font-size:.8rem;letter-spacing:.9em;color:var(--lavender);font-weight:300}
+  h1{font-family:'Bodoni Moda',serif;font-size:clamp(2rem,6vw,3.8rem);font-weight:700;line-height:1.05;margin:.7rem 0 1.2rem;
+    text-shadow:0 0 40px rgba(255,110,169,.4)}
+  .lede{font-weight:300;line-height:1.95;color:#eedcf9;font-size:1.02rem;max-width:60ch}
+  h2{font-family:'Bodoni Moda',serif;font-size:clamp(1.4rem,3.4vw,2.1rem);font-weight:600;margin:3.4rem 0 1rem;
+    padding-top:2.2rem;border-top:1px solid rgba(201,165,236,.3)}
+  h2 .jp{display:block;font-family:'Noto Sans JP';font-size:.62rem;font-weight:300;letter-spacing:.55em;color:var(--teal);margin-bottom:.5rem}
+  p{font-weight:300;line-height:1.95;color:#e6d2f6;font-size:.93rem;margin-bottom:1rem}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.84em;color:var(--teal);background:rgba(25,227,194,.08);padding:.1em .4em;border-radius:3px}
+  ul{margin:0 0 1rem 1.2rem}
+  li{font-weight:300;line-height:1.9;color:#e6d2f6;font-size:.93rem;margin-bottom:.5rem}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin:1.6rem 0}
+  .swatch{border:1px solid rgba(201,165,236,.35)}
+  .swatch .chip{height:74px}
+  .swatch figcaption{padding:.7rem .8rem;font-size:.68rem;letter-spacing:.12em;line-height:1.7}
+  .swatch b{display:block;color:var(--paper);font-weight:500}
+
+  .note{border-left:2px solid var(--sky-pink);padding:.9rem 1.2rem;margin:1.6rem 0;background:rgba(255,110,169,.07)}
+  .note p{margin:0}
+  footer{border-top:1px solid rgba(201,165,236,.25);padding:2rem clamp(1.2rem,5vw,3rem);
+    display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;font-size:.72rem;letter-spacing:.2em;color:var(--lavender)}
+  footer a{text-decoration:none}
+  footer a:hover{color:var(--teal)}
+  @media (max-width:640px){nav{gap:.7rem;font-size:.62rem}}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="vixxiv — DOruBash Verano home">vixxiv<small>ビクシブ</small></a>
+  <nav aria-label="Site">
+    <a href="./index.html">Plaza</a>
+    <a href="./verano.html">Lineup</a>
+    <a href="../index.html">←&nbsp;Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kanji" lang="ja">制作ノート</p>
+  <h1>Building the Dreamplaza</h1>
+  <p class="lede">Site 16 reimagines vixxiv's summer conference, DOruBash Verano, as a vaporwave plaza that recedes forever. The concept: summer as a place you drift through, not a page you read. Everything on screen is procedural — no image files, no build step, one permitted library.</p>
+
+  <h2><span class="jp" lang="ja">概念</span>Concept narrative</h2>
+  <p>Vaporwave is nostalgia for a summer that never happened — which is exactly the emotional register of a great conference teaser. The plaza borrows the genre's canon (banded sun, infinite checkerboard, floating classical-adjacent solids, palms) but rewires the copy to vixxiv's anti-guru voice: the monoliths on the lineup page are sessions, the drifting primitives are the community's guilds, and the Japanese accent labels (ベラーノ = "Verano") play the genre's bilingual typography straight.</p>
+
+  <h2><span class="jp" lang="ja">技術</span>Techniques used</h2>
+  <ul>
+    <li><strong>Three.js r128</strong> (the one permitted external script) renders the plaza: <code>PerspectiveCamera</code>, <code>Fog</code>, <code>HemisphereLight</code> + <code>DirectionalLight</code>.</li>
+    <li><strong>Infinite floor</strong> — a single 600×600 <code>PlaneGeometry</code> with a 512px checkerboard drawn on an offscreen canvas, wrapped as a <code>CanvasTexture</code> with <code>RepeatWrapping</code> (60×60). Scrolling <code>texture.offset.y</code> each frame fakes forward motion for free — no geometry moves.</li>
+    <li><strong>Banded sun</strong> — a <code>CircleGeometry</code> carrying a custom <code>ShaderMaterial</code>. The fragment shader mixes pink→gold by <code>vUv.y</code>, then discards horizontal bands below the midline; band width widens toward the bottom (<code>w = (0.5 − y) · 0.95 + 0.05</code>) and drifts with <code>uTime</code>, so the sun slowly "sets" through its own stripes.</li>
+    <li><strong>Floating primitives</strong> — seven meshes (icosahedron, torus, cone, octahedron, box, torus knot, dodecahedron) alternating wireframe <code>MeshBasicMaterial</code> and lit <code>MeshLambertMaterial</code>. Each stores <code>baseY / spin / bob / phase</code> in <code>userData</code>; rotation and bob are pure functions of elapsed time, so the scene is deterministic and pause-safe.</li>
+    <li><strong>Camera drift</strong> — pointer position lerped at 0.05 (<code>mx += (tx − mx) · 0.05</code>) into camera x/y, with a fixed <code>lookAt</code> deep in the fog. Pointer events cover mouse and touch.</li>
+    <li><strong>Lavender haze</strong> — <code>THREE.Fog(0xc9a5ec, 26, 150)</code> over an alpha-transparent renderer, so geometry dissolves into the CSS sky gradient behind the canvas.</li>
+    <li><strong>Palms</strong> — inline SVG silhouettes (hand-drawn bézier fronds), swaying via a CSS <code>rotate</code> keyframe, disabled under reduced motion.</li>
+    <li><strong>Lineup monoliths</strong> (verano.html) — a CSS <code>perspective</code> grid; each slab bobs on an offset keyframe and tilts in 3D on hover/focus with <code>cubic-bezier(0.16, 1, 0.3, 1)</code>, with a radial-gradient "reflection" pseudo-element grounding it on the plaza.</li>
+  </ul>
+
+  <h2><span class="jp" lang="ja">色彩</span>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#2b1055"></div><figcaption><b>#2B1055</b>midnight violet — sky apex</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#7a2a8f"></div><figcaption><b>#7A2A8F</b>dusk magenta — sky mid</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#ff6ea9"></div><figcaption><b>#FF6EA9</b>sunset pink — sun, glow</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#ffb36b"></div><figcaption><b>#FFB36B</b>horizon orange — sun base</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#19e3c2"></div><figcaption><b>#19E3C2</b>plaza teal — checker, CTAs</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#c9a5ec"></div><figcaption><b>#C9A5EC</b>lavender haze — fog, labels</figcaption></figure>
+  </div>
+
+  <h2><span class="jp" lang="ja">活字</span>Type system</h2>
+  <p><strong>Bodoni Moda</strong> (variable optical size 6–96) plays the wide-serif "resort hotel" headline role — high-contrast strokes catch the sunset glow convincingly. <strong>Noto Sans JP</strong> at weight 300 carries body copy and the Japanese accent labels (ベラーノ, 第一日, 開幕…), letter-spaced hard to read as signage rather than sentences.</p>
+
+  <h2><span class="jp" lang="ja">性能</span>Performance &amp; resilience</h2>
+  <ul>
+    <li><code>devicePixelRatio</code> capped at 2; single rAF loop cancelled on <code>document.hidden</code> and resumed with a delta reset so time never jumps.</li>
+    <li>One draw call per mesh, ~10 meshes total, zero per-frame allocations. Texture scroll replaces geometry translation.</li>
+    <li><strong>Reduced motion</strong>: the loop never starts — one static frame renders, and pointer moves re-render single frames (parallax without autonomous animation). CSS sway/bob keyframes are disabled by media query.</li>
+    <li><strong>WebGL fallback</strong>: a pure-CSS sky, repeating-gradient banded sun, and a <code>rotateX</code>-perspective checkerboard sit underneath the canvas at all times; if <code>getContext('webgl')</code> or the CDN fails, the canvas hides and the CSS plaza stands alone.</li>
+  </ul>
+
+  <div class="note"><p><strong>Why not a full shader?</strong> A raw fragment-shader raymarched plaza was prototyped mentally and rejected: the checkerboard + sun read better with crisp geometry and fog, and Lambert-lit solids give the "toy plaza" plasticity that vaporwave imagery leans on.</p></div>
+</main>
+
+<footer>
+  <span>© 2026 vixxiv — VI · XX · IV</span>
+  <span><a href="./index.html">plaza</a> · <a href="./verano.html">lineup</a> · <a href="../index.html">← Showcase</a></span>
+</footer>
+</body>
+</html>

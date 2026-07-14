@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Guide — Aurora Fields (DOruBash Invierno)</title>
+<meta name="description" content="How the Aurora Fields concept site was built: raw WebGL fbm curtains, hash stars, and frost-thin typography.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --frost:#eaf4f7;--frost-dim:rgba(234,244,247,.62);--teal:#3ef2c6;--violet:#9a7bff;--night:#02050e;
+    --ease:cubic-bezier(0.16,1,0.3,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:linear-gradient(to top,#04101c,#020610 45%,#01030a) fixed;color:var(--frost);
+    font-family:'Outfit',system-ui,sans-serif;font-weight:200;line-height:1.7;overflow-x:hidden}
+  header{display:flex;justify-content:space-between;align-items:center;padding:clamp(1.2rem,3vw,2.2rem) clamp(1.2rem,5vw,4rem)}
+  .wordmark{font-weight:300;letter-spacing:.42em;font-size:1.05rem;color:var(--frost);text-decoration:none}
+  .wordmark em{font-style:normal;color:var(--teal)}
+  nav{display:flex;gap:clamp(.9rem,2.5vw,2.2rem);flex-wrap:wrap;justify-content:flex-end}
+  nav a{color:var(--frost-dim);text-decoration:none;font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;
+    padding:.35rem 0;border-bottom:1px solid transparent;transition:color .5s var(--ease),border-color .5s var(--ease)}
+  nav a:hover{color:var(--frost);border-color:var(--teal)}
+  a:focus-visible{outline:1.5px solid var(--teal);outline-offset:4px;border-radius:2px}
+
+  main{max-width:52rem;margin:0 auto;padding:clamp(2.5rem,6vw,5rem) clamp(1.2rem,5vw,3rem) 6rem}
+  .kicker{font-size:.8rem;letter-spacing:.5em;text-transform:uppercase;color:var(--teal);margin-bottom:1.2rem}
+  h1{font-weight:100;font-size:clamp(2.2rem,6vw,4rem);letter-spacing:.04em;line-height:1.1;margin-bottom:1.2rem}
+  h2{font-weight:200;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:.06em;margin:3.2rem 0 1rem;
+    padding-top:2.4rem;border-top:1px solid rgba(234,244,247,.12)}
+  p{color:var(--frost-dim);margin-bottom:1rem;max-width:44rem}
+  strong{color:var(--frost);font-weight:400}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:var(--teal);
+    background:rgba(62,242,198,.08);padding:.12em .4em;border-radius:4px}
+  ul{margin:0 0 1rem 1.2rem;color:var(--frost-dim)}
+  li{margin-bottom:.55rem}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem;margin:1.4rem 0}
+  .swatch{border:1px solid rgba(234,244,247,.14);border-radius:6px;overflow:hidden}
+  .swatch .chip{height:4.4rem}
+  .swatch figcaption{padding:.7rem .8rem;font-size:.74rem;letter-spacing:.12em;color:var(--frost-dim)}
+  .swatch figcaption b{display:block;color:var(--frost);font-weight:300;letter-spacing:.2em;text-transform:uppercase;font-size:.7rem;margin-bottom:.2rem}
+
+  footer{padding:2.6rem clamp(1.2rem,7vw,6rem);border-top:1px solid rgba(234,244,247,.1);
+    display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+  footer p{font-size:.8rem;letter-spacing:.14em;margin:0}
+  @media (max-width:640px){header{flex-direction:column;gap:1rem;align-items:flex-start}nav{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./index.html" aria-label="DOruBash Invierno home">vi<em>xx</em>iv</a>
+  <nav aria-label="Primary">
+    <a href="./index.html">Invierno</a>
+    <a href="./invierno.html">Schedule</a>
+    <a href="../index.html">← Showcase</a>
+  </nav>
+</header>
+
+<main>
+  <p class="kicker">Build guide · site 06</p>
+  <h1>Aurora Fields</h1>
+  <p>Concept: <strong>DOruBash Invierno</strong>, the vixxiv winter conference, staged under a living aurora borealis. Winter is the community's "season of finishing," so the whole site is one long arctic night — a full-screen raw WebGL sky that the content drifts across, with frost-thin typography floating above it like breath.</p>
+
+  <h2>Concept narrative</h2>
+  <p>The other DOruBash conferences get sun. Invierno gets the dark — and the dark, done right, is the most atmospheric canvas there is. The aurora carries the brand's warmth into a cold setting: the sky itself is alive and moving, the way the community is alive even in the quiet season. The palindrome wordmark <code>vi·xx·iv</code> sits symmetric in the nav, its central <code>xx</code> tinted aurora-teal.</p>
+
+  <h2>Techniques (the actual machinery)</h2>
+  <ul>
+    <li><strong>Raw WebGL 1 fragment shader</strong> on a fullscreen triangle strip — no Three.js, no libraries. Uniforms: <code>u_time</code>, <code>u_resolution</code>, <code>u_mouse</code>.</li>
+    <li><strong>Value-noise fbm</strong> (5 octaves, lacunarity 2.03, gain 0.5) built on a <code>fract(sin(dot(…)))</code> hash. Two fbm fields per curtain: a low-frequency ridge that positions the curtain vertically, and a high-frequency field that modulates brightness into vertical "rays."</li>
+    <li><strong>Three layered curtains</strong>, each with its own drift speed, phase offset, and color (teal, emerald, violet). The curtain cross-section is an asymmetric double exponential — <code>exp(-max(d,0)·3.2)·exp(-max(-d,0)·9.5)</code> — sharp on the lower edge, long glow above, like real auroral emission.</li>
+    <li><strong>Hash-cell stars</strong>: 3-pixel grid cells, one hash per cell; the rare high hashes become stars with radial falloff and per-star sinusoidal twinkle.</li>
+    <li><strong>Mouse-as-wind</strong>: pointer position is lerped (factor 0.045) in JS and fed to the shader, where it offsets curtain phase horizontally — the sky leans away from your cursor like wind is pushing it.</li>
+    <li><strong>Night-sky timeline</strong> (invierno.html): a 2D-canvas twinkle field plus an <code>IntersectionObserver</code>-driven constellation — each session is a glowing star node on a vertical meridian that lights up as it enters the viewport.</li>
+  </ul>
+
+  <h2>Design decisions</h2>
+  <ul>
+    <li><strong>Type as frost</strong>: Outfit variable at weights 100–300 only. The h1 pairs a solid line with a stroked-outline line (<code>-webkit-text-stroke</code>) — ice over water.</li>
+    <li><strong>Scrim, not opacity</strong>: content sections sit on soft gradient bands (<code>rgba(2,5,14,.72)</code>) so the aurora stays visible at the edges while body text keeps readable contrast.</li>
+    <li><strong>Motion language</strong>: everything eases on <code>cubic-bezier(0.16,1,0.3,1)</code> — long, cold decelerations. Nothing bounces; this is a still night.</li>
+  </ul>
+
+  <h2>Palette</h2>
+  <div class="swatches">
+    <figure class="swatch"><div class="chip" style="background:#02050e"></div><figcaption><b>Arctic night</b>#02050E</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#3ef2c6"></div><figcaption><b>Aurora teal</b>#3EF2C6</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#1ab359"></div><figcaption><b>Emerald band</b>#1AB359</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#9a7bff"></div><figcaption><b>High violet</b>#9A7BFF</figcaption></figure>
+    <figure class="swatch"><div class="chip" style="background:#eaf4f7"></div><figcaption><b>Frost white</b>#EAF4F7</figcaption></figure>
+  </div>
+
+  <h2>Performance &amp; resilience</h2>
+  <ul>
+    <li><code>devicePixelRatio</code> capped at 2; the shader is a single fullscreen pass with 5-octave fbm — comfortably 60fps on integrated GPUs.</li>
+    <li>The render loop pauses on <code>document.hidden</code> and clamps the per-frame delta so tab-switches never cause a time jump.</li>
+    <li><strong>Reduced motion</strong>: one frame is rendered at a fixed time and the loop never starts; the timeline reveals become static.</li>
+    <li><strong>WebGL fallback</strong>: if context creation or shader compilation fails, a layered-CSS radial-gradient aurora (blurred, slowly drifting) takes over — never a blank page.</li>
+    <li>Fonts are a single variable Outfit request; there are no images, no audio, no third-party scripts.</li>
+  </ul>
+</main>
+
+<footer>
+  <p style="color:var(--frost-dim)">vixxiv · Aurora Fields build guide</p>
+  <p><a href="../index.html" style="color:var(--frost-dim)">← Showcase</a></p>
+</footer>
+</body>
+</html>
